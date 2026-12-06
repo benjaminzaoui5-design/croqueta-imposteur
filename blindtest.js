@@ -1,0 +1,123 @@
+// Jeu : Blind test (extraits officiels Deezer de 30 secondes)
+const { TRACKS } = require('./tracks');
+const { shuffle, clean, matches } = require('./util');
+const CATS = ['Tout mélanger', ...Object.keys(TRACKS)];
+const REVEAL_MS = 7000;
+
+const cache = new Map(); // recherche -> {at, data}
+async function lookup(q) {
+  const hit = cache.get(q);
+  if (hit && Date.now() - hit.at < 12 * 60 * 1000) return hit.data;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const r = await fetch('https://api.deezer.com/search?limit=3&q=' + encodeURIComponent(q));
+      const j = await r.json();
+      const t = (j.data || []).find(x => x.preview);
+      if (t) { const data = { preview: t.preview, cover: t.album && t.album.cover_medium, dzTitle: t.title_short, dzArtist: t.artist && t.artist.name }; cache.set(q, { at: Date.now(), data }); return data; }
+      if (j.data) return null;
+    } catch (e) { /* on réessaie */ }
+    await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+  }
+  return null;
+}
+
+function queueFor(room) {
+  const s = room.settings;
+  const cats = s.cat === 'Tout mélanger' ? Object.keys(TRACKS) : [s.cat];
+  return shuffle(cats.flatMap(c => TRACKS[c].map(t => ({ cat: c, q: t[0], music: c === 'Musique', title: t[1], artist: t[2] || null }))));
+}
+
+async function prepareNext(room) {
+  const g = room.g;
+  while (g.queue.length) {
+    const item = g.queue.shift();
+    const d = await lookup(item.q);
+    if (d) return { ...item, ...d };
+  }
+  return null;
+}
+
+async function nextTrack(room, ctx) {
+  const g = room.g, token = g.token;
+  clearTimeout(room.timer);
+  if (g.index + 1 >= room.settings.rounds) { room.phase = 'result'; room.deadline = 0; ctx.broadcast(room); return; }
+  room.phase = 'loading'; ctx.broadcast(room);
+  const t = g.prefetch ? await g.prefetch : await prepareNext(room);
+  g.prefetch = null;
+  if (g.token !== token || !rooms_alive(room)) return;
+  if (!t) { room.phase = 'result'; room.deadline = 0; ctx.broadcast(room); return; }
+  g.index++; g.track = t; g.found = {}; g.firsts = {};
+  room.phase = 'play';
+  room.deadline = Date.now() + room.settings.time * 1000;
+  room.timer = setTimeout(() => reveal(room, ctx), room.settings.time * 1000);
+  ctx.broadcast(room);
+  if (g.index + 1 < room.settings.rounds) g.prefetch = prepareNext(room);
+}
+const rooms_alive = room => room.players.length > 0;
+
+function reveal(room, ctx) {
+  if (room.phase !== 'play') return;
+  clearTimeout(room.timer);
+  room.phase = 'reveal'; room.deadline = Date.now() + REVEAL_MS;
+  room.timer = setTimeout(() => nextTrack(room, ctx), REVEAL_MS);
+  ctx.broadcast(room);
+}
+
+function allDone(room) {
+  const g = room.g, need = g.track.music ? ['title', 'artist'] : ['work'];
+  const on = room.players.filter(p => p.online);
+  return on.length && on.every(p => need.every(k => g.found[p.id] && g.found[p.id][k]));
+}
+
+module.exports = {
+  name: 'Blind test', min: 1,
+  defaults: () => ({ cat: 'Tout mélanger', rounds: 10, time: 30 }),
+  cats: CATS,
+  settings(room, s) {
+    const st = room.settings;
+    if (CATS.includes(s.cat)) st.cat = s.cat;
+    if ([5, 10, 15, 20, 30].includes(s.rounds)) st.rounds = s.rounds;
+    if ([15, 20, 30].includes(s.time)) st.time = s.time;
+  },
+  start(room, ctx) {
+    if (!room.players.some(p => p.online)) return 'Personne de connecté.';
+    room.players.forEach(p => { p.score = 0; });
+    room.g = { queue: queueFor(room), index: -1, track: null, found: {}, firsts: {}, prefetch: null, token: Math.random() };
+    nextTrack(room, ctx);
+  },
+  view(room, me) {
+    const g = room.g; if (!g) return {};
+    const t = g.track, show = room.phase === 'reveal' || room.phase === 'result';
+    return {
+      index: g.index, rounds: room.settings.rounds,
+      track: t && room.phase !== 'loading' ? {
+        cat: t.cat, music: t.music, preview: t.preview,
+        cover: show ? t.cover : null,
+        title: show ? t.title.split('|')[0] : null,
+        artist: show && t.artist ? t.artist.split('|')[0] : null
+      } : null,
+      found: g.found, mine: me ? g.found[me.id] || {} : {}
+    };
+  },
+  events: {
+    guess(room, me, text, ctx) {
+      const g = room.g;
+      if (room.phase !== 'play') return;
+      const guess = clean(text, 80); if (!guess) return;
+      const t = g.track, f = g.found[me.id] = g.found[me.id] || {};
+      const got = [];
+      const award = (key, first, other) => { f[key] = true; const pts = g.firsts[key] ? other : first; g.firsts[key] = g.firsts[key] || me.id; me.score += pts; got.push({ key, pts }); };
+      if (t.music) {
+        if (!f.title && matches(guess, t.title)) award('title', 2, 1);
+        if (!f.artist && matches(guess, t.artist)) award('artist', 2, 1);
+      } else if (!f.work && matches(guess, t.title)) award('work', 3, 2);
+      ctx.emitTo(me, 'guessResult', { got, text: guess });
+      ctx.broadcast(room);
+      if (got.length && allDone(room)) reveal(room, ctx);
+    },
+    skip(room, me, _, ctx) { if (me.id === room.hostId && room.phase === 'play') reveal(room, ctx); }
+  },
+  leave(room, p, ctx) { if (room.phase === 'play' && room.g && room.g.track && allDone(room)) reveal(room, ctx); },
+  offline(room, p, ctx) { module.exports.leave(room, p, ctx); },
+  stop(room) { if (room.g) room.g.token = Math.random(); }
+};
