@@ -226,7 +226,8 @@ function render(){
 function renderScores(){
  const sorted=S.players.slice().sort((a,b)=>b.score-a.score);
  const hideHost=S.game==='jeopardy';
- $('board').innerHTML=`<h3 style="font-size:20px;margin-bottom:6px">Joueurs · salon ${esc(S.code)}</h3><ul class="plist score">${sorted.map(p=>`<li class="${p.online?'':'off'}"><span class="av">${ini(p.name)}</span><span class="nm">${esc(p.name)}${p.id===me()?' (toi)':''}</span>${p.id===S.hostId?`<span class="tag">${hideHost?'Animateur':'Hôte'}</span>`:''}<b>${hideHost&&p.id===S.hostId?'':p.score}</b></li>`).join('')}</ul>`;
+ $('board').innerHTML=`<h3 style="font-size:20px;margin-bottom:6px">Joueurs · salon ${esc(S.code)}</h3><ul class="plist score">${sorted.map(p=>`<li class="${p.online?'':'off'}"><span class="av">${ini(p.name)}</span><span class="nm">${esc(p.name)}${p.id===me()?' (toi)':''}</span>${p.id===S.hostId?`<span class="tag">${hideHost?'Animateur':'Hôte'}</span>`:''}<b>${hideHost&&p.id===S.hostId?'':p.score}</b></li>`).join('')}</ul><button class="btn alt sm" id="lv2">Quitter le salon</button>`;
+ $('lv2').onclick=leave;
 }
 
 function timer(){
@@ -347,11 +348,12 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&S&&S.game==='jeopar
 
 /* ---------- Blind test ---------- */
 let audioOk=false;
-function unlockAudio(){if(audioOk)return;try{au.muted=true;const p=au.play();if(p)p.then(()=>{au.pause();au.muted=false;audioOk=true}).catch(()=>{au.muted=false})}catch(e){}}
+function unlockAudio(){/* le clic sur Lancer suffit à autoriser le son ensuite */}
 function stopAudio(){try{au.pause()}catch(e){}}
 function playTrack(url){
  if(au.dataset.src!==url){au.dataset.src=url;au.src=url;au.currentTime=0}
  const p=au.play();if(p)p.then(()=>{audioOk=true;const b=$('snd');if(b)b.hidden=true}).catch(()=>{const b=$('snd');if(b)b.hidden=false});
+ setTimeout(()=>{const b=$('snd');if(b&&au.paused&&S&&S.phase==='play')b.hidden=false},1500);
 }
 function bt(){
  const g=S.g;
