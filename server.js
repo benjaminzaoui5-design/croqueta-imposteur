@@ -9,6 +9,7 @@ const GAMES = { imposteur: require('./imposteur'), jeopardy: require('./jeopardy
 
 const app = express();
 app.get(['/', '/index.html'], (_, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/dishes.js', (_, res) => res.type('application/javascript').sendFile(path.join(__dirname, 'dishes.js')));
 app.get('/health', (_, res) => res.send('ok'));
 const server = http.createServer(app);
 const io = new Server(server);

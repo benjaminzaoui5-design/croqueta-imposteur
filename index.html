@@ -114,6 +114,29 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 footer{text-align:center;padding:22px;color:var(--mute);font-size:14px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;z-index:9;max-width:90vw;text-align:center}
 .toast.good{background:var(--good)}
+/* Foodle */
+.fd-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.fd-in{position:relative;margin-bottom:14px}
+.fd-sug{position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--card);border:2px solid var(--line);border-radius:12px;margin:4px 0 0;padding:4px;list-style:none;max-height:260px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.fd-sug li{padding:10px 12px;border-radius:8px;cursor:pointer}
+.fd-sug li[aria-selected=true],.fd-sug li:hover{background:var(--soft)}
+.fd-sug small{color:var(--mute)}
+.fd-grid{display:grid;grid-template-columns:minmax(110px,1.6fr) repeat(6,minmax(62px,1fr));gap:5px;min-width:560px}
+.fd-grid .h{font-size:12px;font-weight:700;color:var(--mute);text-align:center;padding:0 2px}
+.fd-c{border-radius:10px;min-height:56px;display:grid;place-items:center;text-align:center;font-size:13px;font-weight:700;padding:6px 4px;line-height:1.2;color:#fff;animation:flip .4s ease both}
+.fd-c.name{background:var(--navy);justify-items:start;text-align:left;padding-inline:10px}
+.fd-c.g{background:#1f8a4c}.fd-c.o{background:#e08a00}.fd-c.r{background:#b3263b}
+@keyframes flip{from{transform:rotateX(90deg)}to{transform:none}}
+.fd-hint{background:var(--soft);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.fd-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin:14px 0}
+.fd-stats b{display:block;font-family:"Luckiest Guy";font-size:28px;color:var(--acc)}
+.fd-stats span{font-size:13px;color:var(--mute)}
+.fd-dist{display:grid;gap:4px;margin-bottom:14px}
+.fd-dist div{display:flex;gap:8px;align-items:center;font-size:14px}
+.fd-dist i{display:block;background:var(--navy);color:#fff;font-style:normal;font-weight:700;padding:2px 8px;border-radius:6px;min-width:24px;text-align:right}
+.fd-dist i.me{background:var(--good)}
+.fd-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.fd-leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px;background:var(--c)}
 </style>
 </head>
 <body>
@@ -131,6 +154,7 @@ footer{text-align:center;padding:22px;color:var(--mute);font-size:14px}
  <button class="tab" role="tab" data-g="imposteur">L'Imposteur</button>
  <button class="tab" role="tab" data-g="jeopardy">Jeopardy</button>
  <button class="tab" role="tab" data-g="blindtest">Blind test</button>
+ <button class="tab" role="tab" data-g="foodle">Foodle</button>
 </nav>
 </header>
 
@@ -151,6 +175,7 @@ footer{text-align:center;padding:22px;color:var(--mute);font-size:14px}
 <footer>Les jeux de La Croqueta · communauté e-sportive multi-gaming · extraits musicaux fournis par Deezer</footer>
 
 <script src="/socket.io/socket.io.js"></script>
+<script src="/dishes.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -164,6 +189,7 @@ const GAMES={
   rules:[["Le mot","Tout le monde reçoit le même mot, sauf l'imposteur qui reçoit un mot proche. Il ne sait pas lui-même qu'il est l'imposteur."],["Les tours","Chacun votre tour, écrivez un mot en lien avec votre mot secret. Tous les mots sont visibles."],["Le vote","À la fin des tours, chacun vote pour l'imposteur. On ne peut pas voter pour soi."],["Victoire","L'imposteur gagne s'il n'est pas le plus voté (égalité en tête comprise) : +3 points. Sinon, chaque autre joueur gagne 1 point."]]},
  jeopardy:{name:'Jeopardy',pitch:"Un tableau de thèmes et de questions de 100 à 500 points. L'hôte anime, les autres buzzent.",min:"1 animateur + 2 joueurs et plus",
   rules:[["L'animateur","L'hôte du salon anime : il voit les réponses, valide ou refuse, et ne marque pas de points."],["Le tableau","Le joueur qui a la main choisit un thème et une valeur. La question s'affiche pour tout le monde."],["Le buzzer","Le premier qui buzze répond (à l'oral ou en l'écrivant). Bonne réponse : il gagne les points et prend la main. Mauvaise : il les perd et les autres peuvent buzzer."],["Fin","Quand le tableau est vide, le plus gros score gagne."]]},
+ foodle:{name:'Foodle',rules:[["Un plat par jour","Le même plat mystère pour tout le monde, il change chaque nuit à minuit (heure de Paris)."],["6 essais","Proposez un plat de la liste. Chaque case indique si l'origine, le type, l'ingrédient principal, la cuisson, la température et le piquant correspondent."],["Les couleurs","Vert : exact. Orange : proche (même région du monde, ou même famille d'ingrédient). Rouge : faux. Les flèches disent si le plat mystère est plus ou moins piquant."],["Indices","Un indice apparaît après 3 essais ratés, puis la première lettre après 5. Le mode entraînement permet de rejouer sans limite."]]},
  blindtest:{name:'Blind test',pitch:"Des extraits de 30 secondes : musique, films, jeux vidéo, séries et animés. Le plus rapide marque le plus.",min:'1 joueur et plus',
   rules:[["L'extrait","Un extrait officiel de 30 secondes se lance chez tout le monde en même temps. Montez le son !"],["Musique","Trouvez le titre et l'artiste : 2 points pour le premier qui trouve, 1 point pour les suivants, pour chacun des deux."],["Films, jeux, séries","Trouvez le nom de l'œuvre : 3 points pour le premier, 2 pour les suivants."],["Réponses","Tapez autant d'essais que vous voulez. Les fautes légères, accents et majuscules sont tolérés."]]}
 };
@@ -199,6 +225,7 @@ function tabs(){
 
 function home(){
  main.className='solo';side.hidden=true;tabs();clearInterval(tick);
+ if(tab==='foodle')return foodle();
  const G=GAMES[tab],hash=(location.hash||'').replace('#','').toUpperCase().slice(0,4);
  app.innerHTML=`<div class="pitch"><div><b>${esc(G.name)}</b><p>${esc(G.pitch)}</p><p class="sub" style="margin:4px 0 0">${esc(G.min)}</p></div></div>
  <label for="nm">Pseudo</label><input id="nm" maxlength="16" value="${esc(store.get('croq-name')||'')}" autocomplete="nickname">
@@ -381,6 +408,90 @@ function bt(){
  app.innerHTML=`<h2>${num}</h2><div class="reveal"><div class="disc">${t.cover?`<img src="${esc(t.cover)}" alt="">`:''}</div>
  <div class="tt">${esc(t.title)}</div>${t.artist?`<p style="margin:4px 0 14px;font-weight:700">${esc(t.artist)}</p>`:'<p></p>'}</div>
  <div class="found">${status}</div><p class="sub" style="text-align:center">Extrait suivant dans quelques secondes…</p>`;
+}
+
+
+/* ---------- Foodle ---------- */
+const D=window.DISHES||[];
+const GROUP={"Bœuf":"Viande","Porc":"Viande","Poulet":"Viande","Agneau":"Viande","Canard":"Viande","Poisson":"Mer","Fruits de mer":"Mer","Légumes":"Végétal","Légumineuses":"Végétal","Fruits":"Végétal","Riz":"Féculent","Pâtes":"Féculent","Nouilles":"Féculent","Pain/pâte":"Féculent","Semoule":"Féculent","Fromage":"Laitier","Crème":"Laitier","Œufs":"Laitier","Chocolat":"Sucré"};
+const SPICE=['Doux','Relevé','Épicé','Très épicé'];
+const fnorm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function parisDay(){
+ const [y,m,d]=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);
+ return Math.round((Date.UTC(y,m-1,d)-Date.UTC(2026,11,7))/864e5)+1;
+}
+const ORDER=(()=>{let a=D.map((_,i)=>i),t=2525;const r=()=>{t|=0;t=t+0x6D2B79F5|0;let x=Math.imul(t^t>>>15,1|t);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
+let F={mode:'daily',practice:null,practiceGuesses:[],sel:0};
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function fState(){
+ if(F.mode==='practice'){if(F.practice==null)F.practice=Math.floor(Math.random()*D.length);return{num:null,ans:D[F.practice],guesses:F.practiceGuesses}}
+ const num=parisDay(),ans=D[ORDER[((num-1)%D.length+D.length)%D.length]];
+ return{num,ans,guesses:jget('foodle-'+num,[])};
+}
+function compare(g,a){
+ const cell=(v,c)=>({v,c});
+ return [
+  cell(g[1],g[1]===a[1]?'g':g[2]===a[2]?'o':'r'),
+  cell(g[3],g[3]===a[3]?'g':'r'),
+  cell(g[4],g[4]===a[4]?'g':GROUP[g[4]]===GROUP[a[4]]?'o':'r'),
+  cell(g[5],g[5]===a[5]?'g':'r'),
+  cell(g[6],g[6]===a[6]?'g':'r'),
+  cell(SPICE[g[7]]+(g[7]===a[7]?'':a[7]>g[7]?' ↑':' ↓'),g[7]===a[7]?'g':'r')
+ ];
+}
+const findDish=n=>D.find(d=>d[0]===n);
+function foodle(){
+ const st=fState(),{ans,guesses}=st,won=guesses.includes(ans[0]),over=won||guesses.length>=6,miss=guesses.length-(won?1:0);
+ const rows=guesses.map(n=>{const g=findDish(n);if(!g)return '';const cs=compare(g,ans);return `<div class="fd-c name ${n===ans[0]?'g':''}">${esc(n)}</div>${cs.map(c=>`<div class="fd-c ${c.c}">${esc(c.v)}</div>`).join('')}`}).join('');
+ const hints=[];
+ if(!over&&miss>=3)hints.push(`<b>Indice :</b> ${esc(ans[8])}`);
+ if(!over&&miss>=5)hints.push(`<b>Première lettre :</b> ${esc(ans[0][0])} · ${ans[0].length} caractères`);
+ const title=F.mode==='daily'?`Foodle n°${st.num}`:'Foodle · entraînement';
+ let end='';
+ if(over){
+  end=`<div class="banner"><h3>${won?'Bien joué !':'Raté…'}</h3><p style="margin:6px 0 0">Le plat était <b>${esc(ans[0])}</b> (${esc(ans[1])}).<br>${esc(ans[8])}</p></div>`;
+  if(F.mode==='daily'){
+   const S2=jget('foodle-stats',{played:0,wins:0,streak:0,max:0,dist:[0,0,0,0,0,0]});
+   end+=`<div class="fd-stats"><div><b>${S2.played}</b><span>Parties</span></div><div><b>${S2.played?Math.round(100*S2.wins/S2.played):0}%</b><span>Victoires</span></div><div><b>${S2.streak}</b><span>Série</span></div><div><b>${S2.max}</b><span>Record</span></div></div>
+   <div class="fd-dist">${S2.dist.map((n,i)=>`<div>${i+1} <i class="${won&&guesses.length===i+1?'me':''}" style="width:${Math.max(6,100*n/Math.max(1,...S2.dist))}%">${n}</i></div>`).join('')}</div>
+   <div class="row"><button class="btn spot" id="fshare">Copier mon résultat</button><button class="btn alt" id="fpr">Mode entraînement</button><span class="sub" style="margin:0">Prochain plat dans <b id="fcd"></b></span></div>`;
+  }else end+=`<div class="row"><button class="btn spot" id="fnew">Un autre plat</button><button class="btn alt" id="fday">Revenir au plat du jour</button></div>`;
+ }
+ app.innerHTML=`<div class="fd-top"><div><h2>${title}</h2><p class="sub" style="margin:0">${over?'':`Devine le plat mystère · essai ${guesses.length+1} sur 6`}</p></div>
+ ${F.mode==='daily'?(over?'':'<button class="btn alt sm" id="fpr">Entraînement</button>'):'<button class="btn alt sm" id="fday">Plat du jour</button>'}</div>
+ ${over?'':`<div class="fd-in"><input id="fi" autocomplete="off" placeholder="Tape un plat : pizza, ramen, couscous…" aria-label="Ton plat" role="combobox" aria-expanded="false" aria-controls="fsug"><ul class="fd-sug" id="fsug" role="listbox" hidden></ul></div>`}
+ ${hints.map(h=>`<div class="fd-hint">${h}</div>`).join('')}
+ ${end}
+ ${guesses.length?`<div class="scroll" style="margin-top:14px"><div class="fd-grid"><div class="h">Plat</div><div class="h">Origine</div><div class="h">Type</div><div class="h">Ingrédient</div><div class="h">Cuisson</div><div class="h">Servi</div><div class="h">Piquant</div>${rows}</div></div>`:`<p class="sub">${D.length} plats du monde entier. Le premier essai ne donne que des indices : lance-toi !</p>`}
+ <div class="fd-leg"><span style="--c:#1f8a4c">Exact</span><span style="--c:#e08a00">Proche</span><span style="--c:#b3263b">Faux</span></div>`;
+ const pr=$('fpr');if(pr)pr.onclick=()=>{F.mode='practice';F.practice=null;F.practiceGuesses=[];foodle()};
+ const dy=$('fday');if(dy)dy.onclick=()=>{F.mode='daily';foodle()};
+ const nw=$('fnew');if(nw)nw.onclick=()=>{F.practice=null;F.practiceGuesses=[];foodle()};
+ const sh=$('fshare');if(sh)sh.onclick=()=>{
+  const grid=guesses.map(n=>compare(findDish(n),ans).map(c=>({g:'🟩',o:'🟧',r:'🟥'})[c.c]).join('')).join('\n');
+  const txt=`Foodle n°${st.num} ${won?guesses.length:'X'}/6\n${grid}\n${location.origin}`;
+  navigator.clipboard?.writeText(txt).then(()=>toast('Résultat copié, colle-le sur Discord !','good'),()=>toast('Copie impossible'));
+ };
+ if($('fcd')){clearInterval(tick);const up=()=>{const p=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Paris'}));const s=86400-(p.getHours()*3600+p.getMinutes()*60+p.getSeconds());$('fcd')&&($('fcd').textContent=`${Math.floor(s/3600)} h ${String(Math.floor(s%3600/60)).padStart(2,'0')} min`)};up();tick=setInterval(up,30000)}
+ if(over)return;
+ const fi=$('fi'),sug=$('fsug');
+ const list=()=>{const q=fnorm(fi.value);if(!q)return[];return D.filter(d=>!guesses.includes(d[0])&&(fnorm(d[0]).includes(q)||fnorm(d[1]).startsWith(q))).sort((a,b)=>fnorm(a[0]).indexOf(q)-fnorm(b[0]).indexOf(q)).slice(0,8)};
+ const draw=()=>{const L=list();F.sel=Math.min(F.sel,Math.max(0,L.length-1));sug.hidden=!L.length;fi.setAttribute('aria-expanded',L.length?'true':'false');sug.innerHTML=L.map((d,i)=>`<li role="option" data-n="${esc(d[0])}" aria-selected="${i===F.sel}">${esc(d[0])} <small>· ${esc(d[1])}</small></li>`).join('');sug.querySelectorAll('li').forEach(li=>li.onmousedown=e=>{e.preventDefault();submit(li.dataset.n)})};
+ const submit=n=>{
+  const d=findDish(n);if(!d||guesses.includes(n))return;
+  guesses.push(n);
+  if(F.mode==='daily'){
+   jset('foodle-'+st.num,guesses);
+   const done=n===ans[0]||guesses.length>=6;
+   if(done){const S2=jget('foodle-stats',{played:0,wins:0,streak:0,max:0,dist:[0,0,0,0,0,0],last:0});if(S2.last!==st.num){S2.played++;if(n===ans[0]){S2.wins++;S2.dist[guesses.length-1]++;S2.streak=S2.last===st.num-1?S2.streak+1:1;S2.max=Math.max(S2.max,S2.streak)}else S2.streak=0;S2.last=st.num;jset('foodle-stats',S2)}}
+  }
+  F.sel=0;foodle();const f2=$('fi');if(f2)f2.focus();
+ };
+ fi.oninput=()=>{F.sel=0;draw()};
+ fi.onkeydown=e=>{const L=list();if(e.key==='ArrowDown'){e.preventDefault();F.sel=Math.min(F.sel+1,L.length-1);draw()}else if(e.key==='ArrowUp'){e.preventDefault();F.sel=Math.max(F.sel-1,0);draw()}else if(e.key==='Enter'){e.preventDefault();if(L[F.sel])submit(L[F.sel][0])}else if(e.key==='Escape'){sug.hidden=true}};
+ fi.onblur=()=>setTimeout(()=>{sug.hidden=true},150);
+ fi.focus();
 }
 
 function renderChat(){
