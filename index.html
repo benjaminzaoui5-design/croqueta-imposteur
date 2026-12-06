@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L'Imposteur – La Croqueta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffbe8,#121212);--card:light-dark(#fff,#1e1e1e);--ink:light-dark(#0b1f3a,#f3f3f3);--mute:light-dark(#4b5b78,#b0b0b0);--navy:#0c3a6b;--acc:light-dark(#0c3a6b,#f9d71c);--soft:light-dark(#fde98a,#262626);--spot:#f9d71c;--line:light-dark(#f0dc7c,#333);--bad:#c0263f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Luckiest Guy",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select{font:inherit}
+.btn{min-height:46px;padding:10px 20px;border-radius:999px;border:0;background:var(--navy);color:#fff;font-weight:800;cursor:pointer}
+.btn.spot{background:var(--spot);color:#0b1f3a}.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.sm{min-height:36px;padding:6px 14px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--spot);outline-offset:2px}
+input,select{width:100%;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sub{color:var(--mute);margin:0 0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.hero{background:linear-gradient(120deg,#fae41a,#f5b820);color:#0b1f3a;padding:22px max(5vw,16px)}
+.hero .in{max-width:1100px;margin:auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero .k{font-family:"Luckiest Guy",Impact,sans-serif;color:var(--navy);margin:0;font-size:16px}
+.hero h1{font-size:clamp(36px,6vw,60px);color:var(--navy);-webkit-text-stroke:2px #061a33;paint-order:stroke fill;letter-spacing:.02em}
+.hero svg{width:74px;height:74px;flex:none}
+.hero .st{margin-inline-start:auto;font-weight:700;font-size:14px}
+
+main{max-width:1100px;margin:auto;padding:clamp(20px,3vw,40px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+main.solo{grid-template-columns:minmax(0,560px);justify-content:center}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px)}
+.panel h2{font-size:28px;margin-bottom:6px}
+.err{color:var(--bad);font-weight:600;min-height:1.5em;margin:8px 0 0}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);margin:18px 0}
+.or::before,.or::after{content:"";flex:1;border-top:2px solid var(--line)}
+
+.code{font-family:"Luckiest Guy";font-size:44px;letter-spacing:.12em;color:var(--acc)}
+.plist{list-style:none;padding:0;margin:12px 0 18px;display:grid;gap:6px}
+.plist li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--bg)}
+.av{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-family:"Luckiest Guy";color:var(--acc);flex:none}
+.plist .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.off{opacity:.45}
+.cur{outline:3px solid var(--spot)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+
+.mine{background:var(--navy);color:#fff;border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.mine b{font-family:"Luckiest Guy";font-size:28px;color:var(--spot);letter-spacing:.02em}
+.mine .t{margin-inline-start:auto;font-weight:800;font-variant-numeric:tabular-nums}
+.turn{font-size:18px;margin:0 0 10px}
+.wform{display:flex;gap:10px;margin-bottom:16px}.wform input{flex:1}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:14px 0}
+.vbtn{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:12px;cursor:pointer;display:grid;justify-items:center;gap:6px;min-height:96px}
+.vbtn.on{border-color:var(--navy);background:var(--spot);color:#0b1f3a}
+.banner{background:var(--spot);color:#0b1f3a;border-radius:16px;padding:18px;text-align:center;margin-bottom:16px}
+.banner h3{font-size:28px}
+
+.chat{display:flex;flex-direction:column;height:min(560px,70vh);padding:0;overflow:hidden}
+.chat h3{font-size:20px;padding:14px 16px 8px}
+.msgs{flex:1;overflow-y:auto;padding:0 16px;display:grid;gap:6px;align-content:start}
+.msgs p{margin:0;overflow-wrap:anywhere}.msgs b{color:var(--acc)}
+.chat form{display:flex;gap:8px;padding:12px;border-top:2px solid var(--line)}.chat form input{flex:1}.chat form .btn{flex:none}
+@media(max-width:860px){.chat{height:340px}}
+
+.rules{background:var(--soft);padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.rules .in{max-width:1100px;margin:auto}.rules h2{font-size:30px;margin-bottom:16px}
+.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.rg div{background:var(--card);border-radius:16px;padding:18px}.rg h3{font-size:18px;color:var(--acc);margin-bottom:6px}.rg p{margin:0;font-size:15px}
+footer{text-align:center;padding:22px;color:var(--mute);font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;z-index:9}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+ <svg viewBox="-120 -120 240 240" aria-hidden="true">
+  <path fill="#0c3a6b" d="M0-118L22-92L52-108L58-74L94-76L84-42L116-30L94-2L116 26L84 38L94 72L58 70L52 104L22 88L0 116L-22 88L-52 104L-58 70L-94 72L-84 38L-116 26L-94-2L-116-30L-84-42L-94-76L-58-74L-52-108L-22-92Z"/>
+  <path d="M-52-70h104l-14 96q-4 22-38 26v30h26v12h-76v-12h26v-30q-34-4-38-26z" fill="#ffe066" stroke="#061a33" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="-40" y="-34" width="80" height="22" rx="3" fill="#0c3a6b" stroke="#fff" stroke-width="2"/>
+  <text y="-17" text-anchor="middle" font-family="Impact,sans-serif" font-size="15" fill="#fff">CROQUETA</text>
+ </svg>
+ <div><p class="k">La Croqueta présente</p><h1>L'Imposteur</h1></div>
+ <span class="st" id="net">Connexion…</span>
+</div></header>
+
+<main id="main" class="solo">
+ <section class="panel" id="app" aria-live="polite"></section>
+ <section class="panel chat" id="chat" hidden>
+  <h3>Discussion</h3>
+  <div class="msgs" id="msgs"></div>
+  <form id="cf"><input id="ci" maxlength="200" placeholder="Écris un message…" aria-label="Message" autocomplete="off"><button class="btn sm">Envoyer</button></form>
+ </section>
+</main>
+
+<section class="rules"><div class="in">
+ <h2>Les règles</h2>
+ <div class="rg">
+  <div><h3>Le mot</h3><p>Tout le monde a le même mot, sauf une personne : l'imposteur, qui reçoit un mot proche. Il ne sait pas lui-même qu'il est l'imposteur.</p></div>
+  <div><h3>Les tours</h3><p>Chacun votre tour, écrivez un mot en lien avec votre mot secret pour prouver que vous n'êtes pas l'imposteur. Tous les mots sont visibles.</p></div>
+  <div><h3>Le vote</h3><p>À la fin des tours, chacun vote pour celui qu'il pense être l'imposteur. On ne peut pas voter pour soi.</p></div>
+  <div><h3>Victoire</h3><p>L'imposteur gagne s'il n'est pas le plus voté. Sinon, les autres joueurs gagnent. En cas d'égalité en tête, l'imposteur gagne.</p></div>
+ </div>
+</div></section>
+<footer>L'Imposteur · par La Croqueta, communauté e-sportive multi-gaming</footer>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini=n=>esc((String(n).trim()[0]||'?').toUpperCase());
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let token=store.get('croq-token');if(!token){token=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);store.set('croq-token',token)}
+let S=null,err='',code=null,lastChat=0;
+const app=$('app'),main=$('main'),chat=$('chat');
+const socket=io();
+
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)};
+socket.on('connect',()=>{$('net').textContent='En ligne';const c=store.get('croq-room');if(c&&!S)socket.emit('join',{code:c,name:store.get('croq-name')||'',token})});
+socket.on('disconnect',()=>{$('net').textContent='Reconnexion…'});
+socket.on('joined',d=>{code=d.code;store.set('croq-room',d.code);try{history.replaceState(null,'','#'+d.code)}catch(e){}});
+socket.on('errorMsg',m=>{if(!S){store.del('croq-room');err=m;home()}else toast(m)});
+socket.on('kicked',()=>{S=null;store.del('croq-room');err="L'hôte t'a retiré du salon.";home()});
+socket.on('state',st=>{S=st;err='';render()});
+
+function home(){
+ main.className='solo';chat.hidden=true;
+ const hash=(location.hash||'').replace('#','').toUpperCase().slice(0,4);
+ app.innerHTML=`<h2>Jouer</h2><p class="sub">Choisis un pseudo, puis rejoins une partie ou crée la tienne et invite tes potes.</p>
+ <label for="nm">Pseudo</label><input id="nm" maxlength="16" value="${esc(store.get('croq-name')||'')}" autocomplete="nickname">
+ <div class="row" style="margin-top:14px"><button class="btn spot" id="qk">Rejoindre une partie</button><button class="btn" id="cr">Créer une partie privée</button></div>
+ <div class="or">ou avec un code</div>
+ <form id="jf" class="row"><input id="cd" maxlength="4" placeholder="ABCD" value="${esc(hash)}" style="flex:1;text-transform:uppercase;letter-spacing:.2em" aria-label="Code du salon"><button class="btn alt">Rejoindre</button></form>
+ <p class="err">${esc(err)}</p>`;
+ const nm=()=>{const v=$('nm').value.trim();if(!v){err='Choisis un pseudo.';home();return null}store.set('croq-name',v);return v};
+ $('qk').onclick=()=>{const n=nm();if(n)socket.emit('quick',{name:n,token})};
+ $('cr').onclick=()=>{const n=nm();if(n)socket.emit('create',{name:n,token,isPublic:false})};
+ $('jf').onsubmit=e=>{e.preventDefault();const n=nm();const c=$('cd').value.trim().toUpperCase();if(!n)return;if(c.length!==4){err='Le code fait 4 lettres.';home();return}socket.emit('join',{code:c,name:n,token})};
+ (hash?$('nm'):$('nm')).focus();
+}
+
+const P=id=>S.players.find(p=>p.id===id);
+const nameOf=id=>P(id)?.name||'Joueur parti';
+const isHost=()=>S.you&&S.hostId===S.you.id;
+
+function render(){
+ main.className='';chat.hidden=false;renderChat();
+ ({lobby,write:game,vote,result})[S.phase]();
+}
+
+function plist(extra){
+ return `<ul class="plist">${S.players.map(p=>`<li class="${p.online?'':'off'}"><span class="av">${ini(p.name)}</span><span class="nm">${esc(p.name)}${p.id===S.you.id?' (toi)':''}</span>${p.id===S.hostId?'<span class="tag">Hôte</span>':''}${p.online?'':'<span class="tag">Déconnecté</span>'}${extra?extra(p):''}</li>`).join('')}</ul>`;
+}
+
+function lobby(){
+ const h=isHost(),st=S.settings,link=location.origin+location.pathname+'#'+S.code;
+ app.innerHTML=`<h2>Salon</h2><p class="sub">Partage le code ou le lien. ${S.players.length}/${S.maxPlayers} joueurs.</p>
+ <div class="row" style="justify-content:space-between"><span class="code">${esc(S.code)}</span><div class="row"><button class="btn spot sm" id="cp">Copier le lien d'invitation</button><button class="btn alt sm" id="lv">Quitter</button></div></div>
+ <p class="sub" style="margin-top:6px;overflow-wrap:anywhere">${esc(link)}</p>
+ ${plist(p=>h&&p.id!==S.you.id?`<button class="btn alt sm" data-k="${esc(p.id)}" aria-label="Retirer ${esc(p.name)}">Retirer</button>`:'')}
+ <h3 style="font-size:20px;margin-bottom:10px">Réglages${h?'':' (choisis par l\'hôte)'}</h3>
+ <div class="set">
+  <div><label for="s-cat">Thème des mots</label><select id="s-cat" ${h?'':'disabled'}>${S.cats.map(c=>`<option ${c===st.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+  <div><label for="s-t">Tours d'écriture</label><select id="s-t" ${h?'':'disabled'}>${[1,2,3,4,5].map(n=>`<option value="${n}" ${n===st.tours?'selected':''}>${n}</option>`).join('')}</select></div>
+  <div><label for="s-tt">Temps par mot</label><select id="s-tt" ${h?'':'disabled'}>${[[0,'Illimité'],[30,'30 s'],[45,'45 s'],[60,'60 s'],[90,'90 s']].map(([v,l])=>`<option value="${v}" ${v===st.turnTime?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div><label for="s-pub">Visibilité</label><select id="s-pub" ${h?'':'disabled'}><option value="0" ${S.isPublic?'':'selected'}>Privée (code)</option><option value="1" ${S.isPublic?'selected':''}>Publique</option></select></div>
+ </div>
+ ${st.cat==='Mes mots'&&h?`<div class="set"><div><label for="w1">Mot des joueurs</label><input id="w1" maxlength="30" value="${esc(st.custom[0])}"></div><div><label for="w2">Mot de l'imposteur</label><input id="w2" maxlength="30" value="${esc(st.custom[1])}"></div></div>`:''}
+ ${h?`<button class="btn spot" id="go" ${S.players.filter(p=>p.online).length<3?'disabled':''}>Lancer la partie</button><p class="sub" style="margin-top:8px">${S.players.filter(p=>p.online).length<3?'Il faut au moins 3 joueurs.':'Tout le monde est prêt ?'}</p>`:'<p class="sub">En attente du lancement par l\'hôte…</p>'}`;
+ $('cp').onclick=()=>{navigator.clipboard?.writeText(link).then(()=>toast('Lien copié !'),()=>toast('Copie impossible, sélectionne le lien.'))};
+ $('lv').onclick=leave;
+ if(h){
+  const send=o=>socket.emit('settings',o);
+  $('s-cat').onchange=e=>send({cat:e.target.value});
+  $('s-t').onchange=e=>send({tours:+e.target.value});
+  $('s-tt').onchange=e=>send({turnTime:+e.target.value});
+  $('s-pub').onchange=e=>send({isPublic:e.target.value==='1'});
+  if($('w1')){const cw=()=>send({custom:[$('w1').value,$('w2').value]});$('w1').onchange=cw;$('w2').onchange=cw}
+  $('go').onclick=()=>socket.emit('start');
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>socket.emit('kick',b.dataset.k));
+ }
+}
+
+function leave(){socket.emit('leave');S=null;store.del('croq-room');try{history.replaceState(null,'',location.pathname)}catch(e){}home()}
+
+let tick=null;
+function timer(){
+ clearInterval(tick);const el=$('tm');if(!el||!S.deadline)return;
+ const skew=Date.now()-S.now;
+ const up=()=>{const s=Math.max(0,Math.ceil((S.deadline+skew-Date.now())/1000));el.textContent=s+' s'};
+ up();tick=setInterval(up,500);
+}
+
+function wordsTable(){
+ const T=S.settings.tours;
+ return `<div class="scroll"><table><thead><tr><th>Joueur</th>${Array.from({length:T},(_,k)=>`<th>Tour ${k+1}</th>`).join('')}</tr></thead><tbody>${S.order.map(id=>`<tr><td><b>${esc(nameOf(id))}</b></td>${Array.from({length:T},(_,k)=>{const w=S.words.find(x=>x.pid===id&&x.tour===k+1);return `<td>${w?esc(w.text):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+function mine(){return `<div class="mine"><span>Ton mot :</span><b>${esc(S.you.word)}</b><span class="t" id="tm"></span></div>`}
+
+function game(){
+ const n=S.order.length,cur=S.order[S.turn%n],tour=Math.floor(S.turn/n)+1,me=cur===S.you.id;
+ const keep=$('wi')&&me?$('wi').value:'';
+ app.innerHTML=`${mine()}<h2>Tour ${tour} / ${S.settings.tours}</h2>
+ <p class="turn">${me?'<b>À toi !</b> Écris un mot pour prouver que tu n\'es pas l\'imposteur.':`C'est à <b>${esc(nameOf(cur))}</b> d'écrire…`}</p>
+ ${me?`<form class="wform" id="wf"><input id="wi" maxlength="30" autocomplete="off" aria-label="Ton mot" value="${esc(keep)}"><button class="btn spot">Valider</button></form>`:''}
+ ${wordsTable()}`;
+ if(me){const wi=$('wi');if(document.activeElement!==$('ci'))wi.focus();$('wf').onsubmit=e=>{e.preventDefault();const v=wi.value.trim();if(v)socket.emit('word',v)}}
+ timer();
+}
+
+function vote(){
+ const mv=S.you.vote,left=S.players.filter(p=>p.online&&!p.voted).length;
+ app.innerHTML=`${mine()}<h2>Vote</h2><p class="sub">${mv?`Tu as voté pour <b>${esc(nameOf(mv))}</b>. En attente de ${left} joueur${left>1?'s':''}…`:'Qui est l\'imposteur ? Discutez, puis votez.'}</p>
+ <div class="vgrid">${S.players.filter(p=>p.id!==S.you.id).map(p=>`<button class="vbtn ${mv===p.id?'on':''}" data-v="${esc(p.id)}" ${mv?'disabled':''}><span class="av">${ini(p.name)}</span>${esc(p.name)}<small>${p.voted?'a voté ✓':''}</small></button>`).join('')}</div>
+ ${wordsTable()}`;
+ app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>socket.emit('vote',b.dataset.v));
+ timer();
+}
+
+function result(){
+ clearInterval(tick);
+ const r=S.result,imp=nameOf(r.impId),youImp=r.impId===S.you.id;
+ const won=youImp?!r.caught:r.caught;
+ app.innerHTML=`<div class="banner"><h3>${r.caught?'Les joueurs gagnent !':'L\'imposteur gagne !'}</h3>
+ <p style="margin:6px 0 0">L'imposteur était <b>${esc(imp)}</b>${!r.caught&&r.tie?' (égalité en tête des votes)':''}.<br>Mot des joueurs : <b>${esc(r.word)}</b> · Mot de l'imposteur : <b>${esc(r.impWord)}</b></p>
+ <p style="margin:8px 0 0;font-weight:800">${won?'Tu as gagné 🎉':'Tu as perdu'}</p></div>
+ <div class="scroll"><table><thead><tr><th>Joueur</th><th class="n">Votes reçus</th></tr></thead><tbody>${S.players.slice().sort((a,b)=>b.votes-a.votes).map(p=>`<tr><td>${esc(p.name)}${p.id===r.impId?' <span class="tag">Imposteur</span>':''}</td><td class="n">${p.votes}</td></tr>`).join('')}</tbody></table></div>
+ <h3 style="font-size:20px;margin:18px 0 8px">Mots écrits</h3>${wordsTable()}
+ <div class="row" style="margin-top:18px">${isHost()?'<button class="btn spot" id="again">Rejouer</button><button class="btn alt" id="lb">Retour au salon</button>':'<span class="sub" style="margin:0">L\'hôte peut relancer une manche.</span>'}<button class="btn alt" id="lv">Quitter</button></div>`;
+ if(isHost()){$('again').onclick=()=>socket.emit('start');$('lb').onclick=()=>socket.emit('lobby')}
+ $('lv').onclick=leave;
+}
+
+function renderChat(){
+ const m=$('msgs'),last=S.chat.length?S.chat[S.chat.length-1].at:0;
+ if(last===lastChat&&m.childElementCount)return;lastChat=last;
+ const atBottom=m.scrollHeight-m.scrollTop-m.clientHeight<40;
+ m.innerHTML=S.chat.length?S.chat.map(c=>`<p><b>${esc(c.name)}</b> ${esc(c.text)}</p>`).join(''):'<p class="sub">Pas encore de message.</p>';
+ if(atBottom)m.scrollTop=m.scrollHeight;
+}
+$('cf').onsubmit=e=>{e.preventDefault();const v=$('ci').value.trim();if(v){socket.emit('chat',v);$('ci').value=''}};
+
+home();
+}
+</script>
+</body>
+</html>
