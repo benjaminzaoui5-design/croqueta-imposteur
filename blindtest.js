@@ -1,7 +1,7 @@
 // Jeu : Blind test (extraits officiels Deezer de 30 secondes)
-const { TRACKS } = require('./tracks');
+const { TRACKS, MUSIC_CATS } = require('./tracks');
 const { shuffle, clean, matches } = require('./util');
-const CATS = ['Tout mélanger', ...Object.keys(TRACKS)];
+const CATS = ['Tout mélanger', 'Musique (tout)', ...Object.keys(TRACKS)];
 const REVEAL_MS = 7000;
 
 const cache = new Map(); // recherche -> {at, data}
@@ -23,14 +23,20 @@ async function lookup(q) {
 
 function queueFor(room) {
   const s = room.settings;
-  const cats = s.cat === 'Tout mélanger' ? Object.keys(TRACKS) : [s.cat];
-  return shuffle(cats.flatMap(c => TRACKS[c].map(t => ({ cat: c, q: t[0], music: c === 'Musique', title: t[1], artist: t[2] || null }))));
+  const cats = s.cat === 'Tout mélanger' ? Object.keys(TRACKS) : s.cat === 'Musique (tout)' ? MUSIC_CATS : TRACKS[s.cat] ? [s.cat] : Object.keys(TRACKS);
+  const all = cats.flatMap(c => TRACKS[c].map(t => ({ cat: c, q: t[0], music: MUSIC_CATS.includes(c), title: t[1], artist: t[2] || null })));
+  // pas de répétition dans un salon tant qu'il reste des morceaux jamais joués
+  room.btUsed = room.btUsed || new Set();
+  let fresh = all.filter(t => !room.btUsed.has(t.q));
+  if (fresh.length < s.rounds) { all.forEach(t => room.btUsed.delete(t.q)); fresh = all; }
+  return shuffle(fresh);
 }
 
 async function prepareNext(room) {
   const g = room.g;
   while (g.queue.length) {
     const item = g.queue.shift();
+    room.btUsed && room.btUsed.add(item.q);
     const d = await lookup(item.q);
     if (d) return { ...item, ...d };
   }

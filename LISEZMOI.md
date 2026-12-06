@@ -18,9 +18,9 @@ Adresse : https://croqueta-imposteur.onrender.com
 ## Ajouter du contenu
 
 - **Une paire de mots** dans `words.js` : `["Mot 1","Mot 2"]`
-- **Un thème Jeopardy** dans `questions.js` : un nom de thème et 5 lignes `["Question ?", "Réponse"]`, de la plus facile à la plus dure.
+- **Des questions Jeopardy** dans `questions.js` : ajoutez 5 lignes `["Question ?", "Réponse"]` à la suite d'un thème (100, 200, 300, 400, 500 points), ou créez un nouveau thème. Le site pioche des questions jamais jouées dans le salon.
 - **Un morceau** dans `tracks.js` :
-  - Musique : `["recherche Deezer", "Titre", "Artiste"]`
+  - Musique (Rap FR, Variété française, Hits internationaux) : `["Titre", "Artiste"]` (la recherche Deezer se fait toute seule)
   - Films, jeux, séries : `["recherche Deezer", "Nom de l'œuvre|autre nom accepté"]`
   - Astuce : testez la recherche sur deezer.com avant de l'ajouter.
 

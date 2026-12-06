@@ -21,15 +21,24 @@ module.exports = {
     const cs = contestants(room).filter(p => p.online);
     if (cs.length < 2) return "Il faut l'animateur (l'hôte) et au moins 2 joueurs.";
     const cats = shuffle(Object.keys(JEOPARDY)).slice(0, room.settings.themes);
+    room.jUsed = room.jUsed || new Set();
+    // pour chaque thème et chaque valeur, une question pas encore jouée dans ce salon
+    const qs = cats.map(c => VALUES.map((_, i) => {
+      const cand = JEOPARDY[c].map((x, k) => ({ x, k })).filter(o => o.k % 5 === i);
+      let pool = cand.filter(o => !room.jUsed.has(c + '#' + o.k));
+      if (!pool.length) { cand.forEach(o => room.jUsed.delete(c + '#' + o.k)); pool = cand; }
+      const pick = pool[rnd(pool.length)]; room.jUsed.add(c + '#' + pick.k);
+      return pick.x;
+    }));
     room.players.forEach(p => { p.score = 0; });
-    room.g = { cats, used: cats.map(() => VALUES.map(() => false)), controller: cs[rnd(cs.length)].id, cur: null, buzzer: null, failed: [], proposal: '', lastOk: null };
+    room.g = { cats, qs, used: cats.map(() => VALUES.map(() => false)), controller: cs[rnd(cs.length)].id, cur: null, buzzer: null, failed: [], proposal: '', lastOk: null };
     room.phase = 'board'; ctx.broadcast(room);
   },
   view(room, me) {
     const g = room.g; if (!g) return {};
     const host = me && me.id === room.hostId;
-    const cur = g.cur ? { cat: g.cats[g.cur.c], value: VALUES[g.cur.i], q: JEOPARDY[g.cats[g.cur.c]][g.cur.i][0] } : null;
-    if (cur && (host || room.phase === 'reveal')) cur.a = JEOPARDY[g.cats[g.cur.c]][g.cur.i][1];
+    const cur = g.cur ? { cat: g.cats[g.cur.c], value: VALUES[g.cur.i], q: g.qs[g.cur.c][g.cur.i][0] } : null;
+    if (cur && (host || room.phase === 'reveal')) cur.a = g.qs[g.cur.c][g.cur.i][1];
     return { cats: g.cats, values: VALUES, used: g.used, controller: g.controller, cur, buzzer: g.buzzer, failed: g.failed, proposal: g.proposal, lastOk: g.lastOk };
   },
   events: {

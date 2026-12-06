@@ -1,81 +1,185 @@
-// Jeopardy : chaque thème a 5 questions, de 100 à 500 points. [question, réponse]
+// Jeopardy : chaque thème a des séries de 5 questions, de 100 à 500 points (dans cet ordre).
+// La 1re ligne vaut 100, la 2e 200… la 6e repart à 100, etc. Ajoutez 5 lignes à la fois.
 const JEOPARDY = {
   "Jeux vidéo": [
     ["Quel plombier moustachu est la mascotte de Nintendo ?", "Mario"],
     ["Dans quel jeu de Mojang construit-on un monde avec des blocs ?", "Minecraft"],
     ["Comment s'appelle la princesse que Link doit souvent sauver ?", "Zelda"],
     ["Quel éditeur français est derrière la série Assassin's Creed ?", "Ubisoft"],
-    ["En quelle année la première PlayStation est-elle sortie en Europe ?", "1995"]
+    ["En quelle année la première PlayStation est-elle sortie en Europe ?", "1995"],
+    ["Quel hérisson bleu de Sega court très vite ?", "Sonic"],
+    ["Dans quel jeu 100 joueurs sautent-ils d'un bus volant ?", "Fortnite"],
+    ["Comment s'appelle le frère de Mario ?", "Luigi"],
+    ["Quelle console portable Nintendo est sortie en 1989 avec Tetris ?", "La Game Boy"],
+    ["Quel jeu de Rockstar raconte l'histoire d'Arthur Morgan ?", "Red Dead Redemption 2"]
   ],
   "Cinéma": [
     ["Quel film de James Cameron raconte le naufrage d'un paquebot en 1912 ?", "Titanic"],
     ["Quel jeune sorcier porte une cicatrice en forme d'éclair ?", "Harry Potter"],
     ["Comment s'appelle le lionceau héros du Roi Lion ?", "Simba"],
     ["Qui a réalisé Pulp Fiction ?", "Quentin Tarantino"],
-    ["Quel film coréen de Bong Joon-ho a reçu l'Oscar du meilleur film en 2020 ?", "Parasite"]
+    ["Quel film coréen de Bong Joon-ho a reçu l'Oscar du meilleur film en 2020 ?", "Parasite"],
+    ["Quel ogre vert vit dans un marais ?", "Shrek"],
+    ["Quel super-héros est surnommé l'homme-araignée ?", "Spider-Man"],
+    ["Dans Star Wars, qui est le père de Luke Skywalker ?", "Dark Vador (Anakin Skywalker)"],
+    ["Quel acteur joue Jack Sparrow dans Pirates des Caraïbes ?", "Johnny Depp"],
+    ["Quel film français de 2011 avec Omar Sy et François Cluzet a dépassé les 19 millions d'entrées ?", "Intouchables"]
   ],
   "Séries": [
     ["Dans quelle série des braqueurs portent des masques de Dalí ?", "La Casa de Papel"],
     ["Dans quelle petite ville se déroule Stranger Things ?", "Hawkins"],
     ["Quel professeur de chimie est le héros de Breaking Bad ?", "Walter White"],
     ["Combien de saisons compte Game of Thrones ?", "8"],
-    ["Comment s'appelle le café où se retrouvent les personnages de Friends ?", "Central Perk"]
+    ["Comment s'appelle le café où se retrouvent les personnages de Friends ?", "Central Perk"],
+    ["Dans quelle série des enfants affrontent-ils le Démogorgon ?", "Stranger Things"],
+    ["Quelle série coréenne de Netflix met en scène des jeux d'enfants mortels ?", "Squid Game"],
+    ["Quel est le prénom du héros de la série Lupin, joué par Omar Sy ?", "Assane"],
+    ["Dans quelle ville anglaise se déroule Peaky Blinders ?", "Birmingham"],
+    ["Quel acteur joue Walter White dans Breaking Bad ?", "Bryan Cranston"]
   ],
   "Musique": [
     ["Quel chanteur belge a sorti « Alors on danse » ?", "Stromae"],
     ["De quel pays vient le groupe BTS ?", "Corée du Sud"],
     ["Quel rappeur marseillais a réuni des dizaines d'artistes sur « 13'Organisé » ?", "Jul"],
     ["Quel duo français jouait avec des casques de robots ?", "Daft Punk"],
-    ["Quel album de Michael Jackson sorti en 1982 est le plus vendu de l'histoire ?", "Thriller"]
+    ["Quel album de Michael Jackson sorti en 1982 est le plus vendu de l'histoire ?", "Thriller"],
+    ["Quelle chanteuse a sorti « Djadja » ?", "Aya Nakamura"],
+    ["Quel groupe britannique chante « Bohemian Rhapsody » ?", "Queen"],
+    ["Quel rappeur américain s'appelle en réalité Marshall Mathers ?", "Eminem"],
+    ["Quel duo de frères rappeurs a sorti « Au DD » ?", "PNL"],
+    ["En quelle année Michael Jackson est-il mort ?", "2009"]
   ],
   "Manga & anime": [
     ["Quel ninja blond rêve de devenir Hokage ?", "Naruto"],
     ["Quel pirate au chapeau de paille veut devenir le roi des pirates ?", "Luffy"],
     ["Que faut-il réunir pour invoquer Shenron dans Dragon Ball ?", "Les 7 Dragon Balls (boules de cristal)"],
     ["Dans Death Note, comment s'appelle le shinigami qui accompagne Light ?", "Ryuk"],
-    ["Quel studio japonais a produit Le Voyage de Chihiro ?", "Studio Ghibli"]
+    ["Quel studio japonais a produit Le Voyage de Chihiro ?", "Studio Ghibli"],
+    ["Quel Pokémon jaune est le compagnon de Sacha ?", "Pikachu"],
+    ["Dans quel anime Tanjiro combat-il des démons ?", "Demon Slayer (Kimetsu no Yaiba)"],
+    ["Quel est le nom complet du héros de Dragon Ball ?", "Son Goku"],
+    ["Dans L'Attaque des Titans, comment s'appelle le héros ?", "Eren Jäger (Yeager)"],
+    ["Quel mangaka a créé One Piece ?", "Eiichirō Oda"]
   ],
   "Sport": [
     ["Combien de joueurs une équipe de football a-t-elle sur le terrain ?", "11"],
     ["Quelle ville a accueilli les Jeux olympiques d'été 2024 ?", "Paris"],
     ["Quel club Kylian Mbappé a-t-il rejoint en 2024 ?", "Real Madrid"],
     ["Combien de Coupes du monde de football l'équipe de France masculine a-t-elle gagnées ?", "2 (1998 et 2018)"],
-    ["Quel joueur détient le record de victoires à Roland-Garros ?", "Rafael Nadal"]
+    ["Quel joueur détient le record de victoires à Roland-Garros ?", "Rafael Nadal"],
+    ["Dans quel sport utilise-t-on un ballon ovale ?", "Le rugby"],
+    ["Quel pays a remporté la Coupe du monde de football 2022 ?", "L'Argentine"],
+    ["Quel sprinteur jamaïcain détient le record du monde du 100 m ?", "Usain Bolt"],
+    ["Combien de joueurs une équipe de basket a-t-elle sur le terrain ?", "5"],
+    ["Quel joueur a remporté le plus de Ballons d'or ?", "Lionel Messi"]
   ],
   "Internet & streaming": [
     ["Quel réseau social a pour logo un fantôme jaune ?", "Snapchat"],
     ["Quelle plateforme de streaming en direct appartient à Amazon ?", "Twitch"],
     ["Quel événement caritatif de streamers français a été créé par ZeratoR ?", "Le ZEvent"],
     ["Quel youtubeur français a gravi l'Everest pour son film Kaizen ?", "Inoxtag"],
-    ["En quelle année YouTube a-t-il été créé ?", "2005"]
+    ["En quelle année YouTube a-t-il été créé ?", "2005"],
+    ["Quel réseau social de vidéos courtes a une page « Pour toi » ?", "TikTok"],
+    ["Quelle messagerie au logo vert appartient à Meta ?", "WhatsApp"],
+    ["Quel streameur a fondé la Karmine Corp avec Prime ?", "Kameto"],
+    ["Quelle entreprise a créé ChatGPT ?", "OpenAI"],
+    ["Quel était l'ancien nom du réseau social X ?", "Twitter"]
   ],
   "Culture G": [
     ["Quelle est la capitale de l'Espagne ?", "Madrid"],
     ["Combien de côtés a un hexagone ?", "6"],
     ["Quelle planète est surnommée la planète rouge ?", "Mars"],
     ["Qui a peint La Joconde ?", "Léonard de Vinci"],
-    ["Quel est le plus long fleuve de France ?", "La Loire"]
+    ["Quel est le plus long fleuve de France ?", "La Loire"],
+    ["Combien de jours compte une année bissextile ?", "366"],
+    ["Quelle est la capitale de l'Italie ?", "Rome"],
+    ["Quel est le plus grand animal du monde ?", "La baleine bleue"],
+    ["Qui a écrit Les Misérables ?", "Victor Hugo"],
+    ["Quel est le symbole chimique de l'or ?", "Au"]
   ],
   "Bouffe": [
     ["De quel pays vient la pizza ?", "Italie"],
     ["Quel fruit est l'ingrédient principal du guacamole ?", "L'avocat"],
     ["Comment dit-on « croquette » en espagnol ?", "Croqueta"],
     ["Dans quel pays les ramen sont-ils devenus un plat national ?", "Japon"],
-    ["Quelle ville française a donné son nom à une célèbre moutarde ?", "Dijon"]
+    ["Quelle ville française a donné son nom à une célèbre moutarde ?", "Dijon"],
+    ["Avec quel légume fait-on les frites ?", "La pomme de terre"],
+    ["De quelle région française vient la tartiflette ?", "La Savoie"],
+    ["Quel fromage met-on sur une pizza margherita ?", "La mozzarella"],
+    ["De quel pays vient la paella ?", "L'Espagne"],
+    ["Quelle épice est la plus chère du monde ?", "Le safran"]
   ],
   "Géographie": [
     ["Quel est le plus grand océan du monde ?", "Le Pacifique"],
     ["Dans quel pays se trouve la tour de Pise ?", "Italie"],
     ["Quelle est la capitale du Japon ?", "Tokyo"],
     ["Quel est le plus haut sommet du monde ?", "L'Everest"],
-    ["Quel pays est le plus peuplé du monde depuis 2023 ?", "L'Inde"]
+    ["Quel pays est le plus peuplé du monde depuis 2023 ?", "L'Inde"],
+    ["Quelle est la capitale du Royaume-Uni ?", "Londres"],
+    ["Sur quel continent se trouve l'Égypte ?", "L'Afrique"],
+    ["Quel est le plus grand désert chaud du monde ?", "Le Sahara"],
+    ["Quelle est la capitale du Canada ?", "Ottawa"],
+    ["Combien de pays compte l'Union européenne en 2024 ?", "27"]
   ],
   "Dessins animés": [
     ["Quelle éponge vit dans un ananas sous la mer ?", "Bob l'éponge"],
     ["Comment s'appelle la famille jaune de Springfield ?", "Les Simpson"],
     ["Quel chat chasse les cafards Joey, Marky et Dee Dee ?", "Oggy"],
     ["Dans Code Lyoko, comment s'appelle le programme ennemi ?", "XANA"],
-    ["Quel studio a créé Toy Story, premier long métrage entièrement en images de synthèse ?", "Pixar"]
+    ["Quel studio a créé Toy Story, premier long métrage entièrement en images de synthèse ?", "Pixar"],
+    ["Quelle souris est la mascotte de Disney ?", "Mickey"],
+    ["Quel chat orange adore les lasagnes ?", "Garfield"],
+    ["Comment s'appellent les trois Totally Spies ?", "Sam, Clover et Alex"],
+    ["Comment s'appelle le meilleur ami étoile de mer de Bob l'éponge ?", "Patrick"],
+    ["Comment s'appelle le patron d'Homer Simpson à la centrale nucléaire ?", "M. Burns"]
+  ],
+  "Rap FR": [
+    ["Quel rappeur marseillais est surnommé « l'Ovni » ?", "Jul"],
+    ["Quel rappeur belge a sorti l'album « Ipséité » ?", "Damso"],
+    ["Quel rappeur est surnommé « le Duc de Boulogne » ?", "Booba"],
+    ["Quel rappeur caennais a sorti « Basique » ?", "Orelsan"],
+    ["De quel groupe faisaient partie Gims et Black M ?", "Sexion d'Assaut"],
+    ["Quel rappeur a sorti « Jefe » ?", "Ninho"],
+    ["Quel rappeur a sorti « Réseaux » ?", "Niska"],
+    ["Quel rappeur a sorti l'album « Feu » en 2015 ?", "Nekfeu"],
+    ["Quel groupe marseillais a sorti « Je danse le mia » ?", "IAM"],
+    ["Quel rappeur a sorti « Moulaga » avec Jul ?", "Heuss l'Enfoiré"]
+  ],
+  "Disney & Pixar": [
+    ["Quel poisson-clown se perd dans un film Pixar ?", "Nemo"],
+    ["Comment s'appelle la reine aux pouvoirs de glace de La Reine des neiges ?", "Elsa"],
+    ["Comment s'appelle le cow-boy de Toy Story ?", "Woody"],
+    ["Dans Le Roi Lion, comment s'appelle l'oncle de Simba ?", "Scar"],
+    ["Quel est le premier long métrage d'animation de Disney, sorti en 1937 ?", "Blanche-Neige et les Sept Nains"],
+    ["Quelle princesse aux très longs cheveux vit enfermée dans une tour ?", "Raiponce"],
+    ["Comment s'appelle le rat cuisinier de Ratatouille ?", "Rémy"],
+    ["Dans quel film Pixar une maison s'envole-t-elle grâce à des ballons ?", "Là-haut"],
+    ["Quel petit robot nettoie la Terre dans un film Pixar ?", "WALL-E"],
+    ["Comment s'appelle le jeune héros de Coco ?", "Miguel"]
+  ],
+  "Football": [
+    ["Quel club joue au Parc des Princes ?", "Le PSG"],
+    ["Quel joueur portugais célèbre ses buts en criant « Siuuu » ?", "Cristiano Ronaldo"],
+    ["Qui était le capitaine de l'équipe de France championne du monde en 2018 ?", "Hugo Lloris"],
+    ["Quel club français a gagné la Ligue des champions en 1993 ?", "L'Olympique de Marseille"],
+    ["Quel joueur a marqué un triplé en finale de la Coupe du monde 2022 ?", "Kylian Mbappé"],
+    ["Combien de minutes dure un match de foot, hors prolongations ?", "90 minutes"],
+    ["Quel pays a gagné le plus de Coupes du monde ?", "Le Brésil (5)"],
+    ["Quel sélectionneur a mené la France au titre mondial en 2018 ?", "Didier Deschamps"],
+    ["Dans quel club Zinédine Zidane a-t-il terminé sa carrière de joueur ?", "Le Real Madrid"],
+    ["Quel attaquant norvégien de Manchester City enchaîne les records de buts ?", "Erling Haaland"]
+  ],
+  "Pokémon": [
+    ["Quel Pokémon est le starter de type Feu de la 1re génération ?", "Salamèche"],
+    ["Comment s'appelle le professeur qui donne son premier Pokémon à Sacha ?", "Le professeur Chen"],
+    ["En quoi Pikachu évolue-t-il avec une Pierre Foudre ?", "Raichu"],
+    ["Quel Pokémon légendaire porte le numéro 150 du Pokédex ?", "Mewtwo"],
+    ["Combien de Pokémon comptait la première génération ?", "151"],
+    ["Quelle équipe de méchants essaie toujours de voler Pikachu ?", "La Team Rocket"],
+    ["Quel Pokémon tortue est un starter de type Eau ?", "Carapuce"],
+    ["Quel Pokémon géant dort en bloquant la route ?", "Ronflex"],
+    ["Quels sont les deux types d'Ectoplasma ?", "Spectre et Poison"],
+    ["Dans quelle région se déroulent les premiers jeux Pokémon ?", "Kanto"]
   ]
 };
 module.exports = { JEOPARDY };
