@@ -102,8 +102,13 @@ const banned = (l, text) => { const t = String(text || '').toLowerCase(); return
 /* ---------------- source 1 : lignes FLEURS via l'API Hugging Face ---------------- */
 const src = {}; // cfg -> { mode: 'rows'|'tar', splits: { validation: total, ... } }
 async function rows(cfg, split, offset, length) {
-  const r = await fetchT(`${HF_ROWS}&config=${cfg}&split=${split}&offset=${offset}&length=${length}`);
-  const j = await r.json();
+  let r;
+  for (let k = 0; k < 3; k++) {
+    r = await fetchT(`${HF_ROWS}&config=${cfg}&split=${split}&offset=${offset}&length=${length}`);
+    if (r.status !== 429 && r.status < 500) break;
+    await new Promise(ok => setTimeout(ok, 1200 * (k + 1)));
+  }
+  const j = await r.json().catch(() => ({ error: 'HF ' + r.status }));
   if (!j.rows) { const e = new Error(j.error || 'HF ' + r.status); e.scan = /scan size/i.test(j.error || ''); throw e; }
   return j;
 }
@@ -121,7 +126,7 @@ async function clipFromRows(l, st, r) {
   const j = await rows(l.cfg, sp, off, 10);
   const cands = j.rows.map(x => x.row).filter(x => x.num_samples / 16000 >= MIN_S && !banned(l, x.raw_transcription));
   const pick = cands[Math.floor(r() * cands.length)] || j.rows.map(x => x.row).find(x => !banned(l, x.raw_transcription));
-  if (!pick) throw new Error('aucun extrait');
+  if (!pick) throw new Error('aucun extrait dans ce lot');
   return { key: `${l.cfg}|${sp}|${pick.id}|${pick.num_samples}`, gender: ['h', 'f', 'x'][pick.gender] || 'x', load: async () => {
     const a = await fetchT(pick.audio[0].src, {}, 30000);
     if (!a.ok) throw new Error('audio ' + a.status);
@@ -187,7 +192,7 @@ async function fillTar(l, split, want = 14) {
         gz.on('end', resolve);
       });
     } finally { clearTimeout(timer); }
-    if (!out.length) throw new Error('archive vide');
+    if (!out.length) { const e = new Error('archive vide'); e.permanent = true; throw e; }
     tarPools[cfg] = tarPools[cfg] || {}; tarPools[cfg][split] = out;
     return out;
   })();
@@ -239,9 +244,11 @@ async function getClip(l, r, opts = {}) {
   if (adminClips(l.id).length) tries.push(() => clipFromAdmin(l, r));
   let last;
   for (const t of tries) {
-    try { const c = await t(); await cacheGet(c.key, c); return c; } catch (e) { last = e; }
+    try { const c = await t(); await cacheGet(c.key, c); return c; } catch (e) { last = e; console.warn('[langue]', l.id, l.cfg, (e && e.message || e).toString().slice(0, 160)); }
   }
-  unavailable.set(l.id, Date.now() + 15 * 60000);
+  // panne durable (archive vide, fichier absent) : 30 min ; panne passagère (réseau, limite de requêtes) : 1 min
+  const permanent = last && (last.permanent || /404|archive vide/.test(last.message || ''));
+  unavailable.set(l.id, Date.now() + (permanent ? 30 : 1) * 60000);
   throw last || new Error('langue indisponible');
 }
 function issueToken(key, clip) {
@@ -294,10 +301,10 @@ async function makeRound(mode, n, used, seed) {
   if (forced && !cand.some(l => l.id === forced) && pool.some(l => l.id === forced)) cand = [pool.find(l => l.id === forced), ...cand];
   const order = shuffle(cand, r).sort((a, b) => (b.id === forced) - (a.id === forced));
   let lang, clip;
-  for (const l of order.slice(0, 6)) {
+  for (const l of order.slice(0, 10)) {
     try { clip = await getClip(l, r, { exclude: used.clips, seeded: !!seed }); lang = l; break; } catch (e) { /* langue suivante */ }
   }
-  if (!lang) throw new Error('Impossible de charger un extrait audio pour le moment. Réessaie dans un instant.');
+  if (!lang) { console.warn('[langue] aucune langue chargée pour la manche', n, mode); throw new Error('Impossible de charger un extrait audio pour le moment. Réessaie dans un instant.'); }
   used.langs.add(lang.id); used.clips.add(clip.key);
   const mc = MODES[mode] || MODES.facile;
   const choicePool = mode === 'expert' ? [] : pool;
