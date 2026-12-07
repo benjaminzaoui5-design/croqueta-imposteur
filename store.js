@@ -6,7 +6,7 @@ const FILE = 'admin-data.json';
 const URL = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
 const headers = () => ({ Authorization: 'Bearer ' + TOKEN, 'User-Agent': 'croqueta-jeux', Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' });
 
-let data = { days: {}, disabled: { tracks: [], jeopardy: [], quiz: [] }, extra: {} };
+let data = { days: {}, disabled: { tracks: [], jeopardy: [], quiz: [] }, extra: {}, boards: [] };
 let sha = null;
 let status = TOKEN ? 'chargement…' : 'Clé GitHub absente : les modifications seront perdues au prochain redémarrage du serveur.';
 let timer = null, saving = Promise.resolve();
@@ -16,7 +16,8 @@ function normalize(d) {
   return {
     days: d.days && typeof d.days === 'object' ? d.days : {},
     disabled: { tracks: [].concat(d.disabled?.tracks || []), jeopardy: [].concat(d.disabled?.jeopardy || []), quiz: [].concat(d.disabled?.quiz || []) },
-    extra: d.extra && typeof d.extra === 'object' ? d.extra : {}
+    extra: d.extra && typeof d.extra === 'object' ? d.extra : {},
+    boards: Array.isArray(d.boards) ? d.boards : []
   };
 }
 

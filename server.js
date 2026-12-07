@@ -47,7 +47,7 @@ app.get('/api/admin/state', auth, (_, res) => {
     tracks: Object.entries(TRACKS).flatMap(([cat, l]) => l.map(t => ({ cat, q: t[0], title: t[1], artist: t[2] || null }))),
     jeopardy: Object.entries(JEOPARDY).flatMap(([cat, l]) => l.map((x, k) => ({ key: cat + '#' + k, cat, value: (k % 5 + 1) * 100, q: x[0], a: x[1] }))),
     quiz: QUIZ.map((q, i) => ({ key: 'q' + i, q: q[0], a: q[1], diff: q[5], cat: q[6] })),
-    data: store.get(), rooms: liveRooms()
+    data: store.get(), rooms: liveRooms(), boards: GAMES.jeopardy.boards()
   });
 });
 app.post('/api/admin/day', auth, (req, res) => {
@@ -76,6 +76,11 @@ app.post('/api/admin/award', auth, (req, res) => {
   const r = rooms.get(code), p = r && r.players.find(x => x.id === pid);
   if (!p || !Number.isInteger(pts) || Math.abs(pts) > 5000) return res.status(400).json({ error: 'Joueur ou points invalides.' });
   p.score += pts; ctx.broadcast(r); res.json({ ok: true });
+});
+app.post('/api/admin/board-del', auth, (req, res) => {
+  const { id } = req.body || {};
+  const d = store.get(); if (typeof id !== 'string' || !id.startsWith('u-')) return res.status(400).json({ error: 'Requête invalide.' });
+  d.boards = (d.boards || []).filter(b => b.id !== id); store.save(); res.json({ ok: true });
 });
 app.post('/api/admin/accept', auth, (req, res) => {
   const { code, rid, key, addAlt } = req.body || {};
@@ -107,12 +112,15 @@ function makeRoom(game, isPublic) {
 }
 
 function view(room, me) {
+  // début du compte à rebours actuel (pour que la barre ne reparte pas à fond à chaque mise à jour)
+  if (room.deadline !== room.dlFor) { room.dlFor = room.deadline; room.dlStart = Date.now(); }
   return {
     code: room.code, game: room.game, isPublic: room.isPublic, hostId: room.hostId, phase: room.phase,
     settings: room.settings, cats: GAMES[room.game].cats, maxPlayers: MAX_PLAYERS,
     players: room.players.map(p => ({ id: p.id, name: p.name, online: p.online, score: p.score, avatar: p.avatar })),
-    deadline: room.deadline, now: Date.now(), you: me ? { id: me.id } : null,
-    chat: room.chat.slice(-60), g: GAMES[room.game].view(room, me)
+    deadline: room.deadline, dur: room.deadline ? Math.max(1, room.deadline - room.dlStart) : 0, now: Date.now(), you: me ? { id: me.id } : null,
+    chat: room.chat.slice(-60), g: GAMES[room.game].view(room, me),
+    boards: room.phase === 'lobby' && GAMES[room.game].boards ? GAMES[room.game].boards() : undefined
   };
 }
 
@@ -208,7 +216,11 @@ io.on('connection', socket => {
     if (!room || !me) return;
     const r = room, p = me;
     p.online = false; p.socketId = null;
-    if (r.hostId === p.id) { const h = r.players.find(x => x.online); if (h) r.hostId = h.id; }
+    // l'hôte qui perd la connexion garde son rôle 20 s (le temps de revenir)
+    if (r.hostId === p.id) setTimeout(() => {
+      if (p.online || r.hostId !== p.id || !r.players.includes(p)) return;
+      const h = r.players.find(x => x.online); if (h) { r.hostId = h.id; ctx.broadcast(r); }
+    }, 20000);
     if (r.phase === 'lobby') setTimeout(() => { if (!p.online && r.players.includes(p)) removePlayer(r, p); }, 30000);
     else if (r.phase !== 'result') GAMES[r.game].offline(r, p, ctx);
     ctx.broadcast(r);

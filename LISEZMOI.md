@@ -48,3 +48,8 @@ Deux variables à créer sur Render (service → Environment → Add Environment
 - `GITHUB_TOKEN` : une clé GitHub pour sauvegarder les réglages dans le fichier `admin-data.json` du dépôt. À créer sur github.com → Settings → Developer settings → Fine-grained tokens : accès au seul dépôt `croqueta-imposteur`, permission « Contents : Read and write ».
 
 Sans `ADMIN_PASSWORD`, la page admin reste fermée. Sans `GITHUB_TOKEN`, les réglages admin s'effacent quand le serveur redémarre.
+
+## Jeopardy : plateaux de la commu
+- `boards.js` : les plateaux intégrés (JEO BY L #2, #3, Croqueta par le L, Esteban Legoat, LeoPARDY 5, JEOPARDY 6).
+- Dans le salon Jeopardy, l'animateur peut coller un lien `jeopardylabs.com/play/…` et cliquer « Importer ». Le plateau est gardé (si la clé GitHub est réglée sur Render) et se supprime depuis la page admin, onglet Jeopardy.
+- Plateau au hasard : réglage « Cases Casino 🎰 » (0, 1 ou 2 cases roulette).

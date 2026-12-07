@@ -92,7 +92,8 @@ function render(){
  }
  if(TAB==='jeo'){
   const list=ST.jeopardy.filter(x=>match(x.cat+' '+x.q+' '+x.a));
-  body=search+`<div class="scroll"><table><thead><tr><th>Thème</th><th>Points</th><th>Question</th><th>Réponse</th><th>Active</th></tr></thead><tbody>${list.map(x=>{const off=d.disabled.jeopardy.includes(x.key);return `<tr class="${off?'off':''}"><td>${esc(x.cat)}</td><td>${x.value}</td><td>${esc(x.q)}</td><td>${esc(x.a)}</td><td><input type="checkbox" aria-label="Active" data-dis="jeopardy|${esc(x.key)}" ${off?'':'checked'}></td></tr>`}).join('')}</tbody></table></div>`;
+  const bl=(ST.boards||[]);
+  body=`<h3 style="margin-top:0">Plateaux de la commu</h3><p>Les plateaux importés depuis JeopardyLabs (bouton « Importer » dans le salon Jeopardy) sont gardés ici.</p><div class="scroll" style="margin-bottom:18px"><table><thead><tr><th>Plateau</th><th>Thèmes</th><th></th></tr></thead><tbody>${bl.map(b=>`<tr><td><b>${esc(b.name)}</b>${b.mine?'':' <span class="tag">intégré</span>'}</td><td>${b.cats.map(esc).join(' · ')}</td><td>${b.mine?`<button class="btn alt sm" data-bdel="${esc(b.id)}">Supprimer</button>`:''}</td></tr>`).join('')}</tbody></table></div><h3>Questions du plateau aléatoire</h3>`+search+`<div class="scroll"><table><thead><tr><th>Thème</th><th>Points</th><th>Question</th><th>Réponse</th><th>Active</th></tr></thead><tbody>${list.map(x=>{const off=d.disabled.jeopardy.includes(x.key);return `<tr class="${off?'off':''}"><td>${esc(x.cat)}</td><td>${x.value}</td><td>${esc(x.q)}</td><td>${esc(x.a)}</td><td><input type="checkbox" aria-label="Active" data-dis="jeopardy|${esc(x.key)}" ${off?'':'checked'}></td></tr>`}).join('')}</tbody></table></div>`;
  }
  if(TAB==='quiz'){
   const list=ST.quiz.filter(x=>match(x.cat+' '+x.q+' '+x.a));
@@ -111,6 +112,7 @@ function bind(){
  app.querySelectorAll('select[data-day]').forEach(s=>s.onchange=async()=>{try{await api('/api/admin/day',{game:s.dataset.g,num:+s.dataset.day,name:s.value||null});toast('Réponse du jour enregistrée');load()}catch(e){toast(e.message)}});
  app.querySelectorAll('[data-dis]').forEach(c=>c.onchange=async()=>{const [kind,...k]=c.dataset.dis.split('|');try{await api('/api/admin/disable',{kind,key:k.join('|'),on:!c.checked});toast(c.checked?'Réactivé':'Désactivé');load()}catch(e){toast(e.message)}});
  app.querySelectorAll('[data-ex]').forEach(i=>i.onchange=async()=>{try{await api('/api/admin/extra',{key:i.dataset.ex,value:i.value});toast('Réponses acceptées enregistrées');ST.data.extra[i.dataset.ex]=i.value}catch(e){toast(e.message)}});
+ app.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=async()=>{if(!confirm('Supprimer ce plateau importé ?'))return;try{await api('/api/admin/board-del',{id:b.dataset.bdel});toast('Plateau supprimé');load()}catch(e){toast(e.message)}});
  app.querySelectorAll('[data-aw]').forEach(b=>b.onclick=async()=>{const [code,pid,pts]=b.dataset.aw.split('|');try{await api('/api/admin/award',{code,pid,pts:+pts});toast('Points modifiés');load()}catch(e){toast(e.message)}});
  app.querySelectorAll('[data-acc]').forEach(b=>b.onclick=async()=>{const [code,rid,key]=b.dataset.acc.split('|');const alt=app.querySelector(`[data-alt="${rid}"]`);try{await api('/api/admin/accept',{code,rid:+rid,key,addAlt:!!(alt&&alt.checked)});toast('Réponse validée');load()}catch(e){toast(e.message)}});
 }
