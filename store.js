@@ -6,7 +6,7 @@ const FILE = 'admin-data.json';
 const URL = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
 const headers = () => ({ Authorization: 'Bearer ' + TOKEN, 'User-Agent': 'croqueta-jeux', Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' });
 
-let data = { days: {}, disabled: { tracks: [], jeopardy: [], quiz: [] }, extra: {}, boards: [] };
+let data = { days: {}, disabled: { tracks: [], jeopardy: [], quiz: [] }, extra: {}, boards: [], lg: {} };
 let sha = null;
 let status = TOKEN ? 'chargement…' : 'Clé GitHub absente : les modifications seront perdues au prochain redémarrage du serveur.';
 let timer = null, saving = Promise.resolve();
@@ -17,7 +17,8 @@ function normalize(d) {
     days: d.days && typeof d.days === 'object' ? d.days : {},
     disabled: { tracks: [].concat(d.disabled?.tracks || []), jeopardy: [].concat(d.disabled?.jeopardy || []), quiz: [].concat(d.disabled?.quiz || []) },
     extra: d.extra && typeof d.extra === 'object' ? d.extra : {},
-    boards: Array.isArray(d.boards) ? d.boards : []
+    boards: Array.isArray(d.boards) ? d.boards : [],
+    lg: d.lg && typeof d.lg === 'object' ? d.lg : {}
   };
 }
 
@@ -52,7 +53,17 @@ function save() {
   timer = setTimeout(() => { saving = saving.then(push); }, 1200);
 }
 
+// Ajoute un fichier (ex. un extrait audio importé) dans le dépôt GitHub
+async function putFile(path, base64, message) {
+  if (!TOKEN) throw new Error('Clé GitHub absente (variable GITHUB_TOKEN sur Render).');
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, { method: 'PUT', headers: headers(), body: JSON.stringify({ message, content: base64 }) });
+  const j = await r.json();
+  if (!j.content) throw new Error('Erreur GitHub : ' + (j.message || r.status));
+  return j.content.path;
+}
+
 module.exports = {
+  REPO, putFile,
   load, save,
   get: () => data,
   status: () => status,

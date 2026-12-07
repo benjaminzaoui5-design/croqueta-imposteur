@@ -66,11 +66,51 @@ function login(msg=''){
 async function load(){
  try{ST=await api('/api/admin/state');render()}catch(e){try{sessionStorage.removeItem('croq-admin')}catch(_){}login(e.message)}
 }
+let LGS=null,LGE=null;
+async function lgLoadAdmin(){try{LGS=await api('/api/admin/lg');if(TAB==='langue')render()}catch(e){toast(e.message)}}
+function lgAdmin(){
+ if(!LGS){lgLoadAdmin();return '<p>Chargement…</p>'}
+ const L=LGS.langs.filter(l=>!Q||(l.name+' '+l.id).toLowerCase().includes(Q.toLowerCase())),e=LGE||{};
+ const opt=(sel)=>LGS.langs.map(l=>`<option value="${esc(l.id)}" ${l.id===sel?'selected':''}>${esc(l.name)} (${esc(l.id)})</option>`).join('');
+ const days=[0,1,2,3,4,5,6].map(i=>{const d=new Date(Date.now()+i*864e5);return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)});
+ return `<h2 style="color:var(--navy);font-size:24px;margin-bottom:6px">Langues (${LGS.langs.filter(l=>!l.disabled).length} actives)</h2>
+ <p>Source « rows » ou « tar » : extraits FLEURS (Google, CC BY 4.0) lus en direct. « import » : tes fichiers. « Tester » charge un vrai extrait et te le fait écouter.</p>
+ <div class="row" style="margin-bottom:10px"><label for="q" class="sr">Rechercher</label><input id="q" placeholder="Rechercher une langue…" value="${esc(Q)}" style="flex:1"><audio id="lgtest" controls style="height:36px"></audio></div>
+ <div class="scroll" style="max-height:460px;overflow:auto"><table><thead><tr><th>Langue</th><th>Niveau</th><th>Groupe</th><th>Source</th><th>Importés</th><th>Réussite</th><th></th></tr></thead><tbody>${L.map(l=>`<tr class="${l.disabled?'off':''}"><td><b>${esc(l.name)}</b> <small style="color:var(--mute)">${esc(l.id)}${l.cfg?' · '+esc(l.cfg):''}</small>${l.down?' <span class="tag" style="background:#ffe1d6">indisponible</span>':''}</td><td>${l.tier}</td><td>${esc(l.group)}</td><td>${esc(l.source)}</td><td>${l.clips}</td><td>${l.stats[1]?Math.round(100*l.stats[0]/l.stats[1])+'% ('+l.stats[1]+')':'—'}</td><td class="row"><button class="btn sm" data-lgt="${esc(l.id)}">Tester</button><button class="btn sm alt" data-lge="${esc(l.id)}">Modifier</button><button class="btn sm ${l.disabled?'good':'bad'}" data-lgd="${esc(l.id)}|${l.disabled?0:1}">${l.disabled?'Activer':'Désactiver'}</button>${l.builtin?'':`<button class="btn sm bad" data-lgx="${esc(l.id)}">Supprimer</button>`}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card" style="margin-top:16px"><h2 style="color:var(--navy);font-size:22px">${e.id?'Modifier '+esc(e.name):'Ajouter une langue'}</h2>
+ <form id="lgf" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px">
+ ${[['id','Code court (ex. sq)'],['name','Nom en français'],['native','Nom dans la langue'],['cfg','Config FLEURS (vide si aucune)'],['group','Groupe (langues proches)'],['region','Région (europe, afrique…)'],['speakers','Locuteurs']].map(([k,l])=>`<label>${l}<input name="${k}" value="${esc(e[k]??'')}" ${k==='id'&&e.id?'readonly':''}></label>`).join('')}
+ <label>Niveau<select name="tier">${[1,2,3].map(t=>`<option ${e.tier===t?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label style="grid-column:1/-1">Pays (nom:code ISO numérique; …)<input name="countries" value="${esc((e.countries||[]).map(c=>c[0]+':'+c[1]).join('; '))}"></label>
+ <label style="grid-column:1/-1">Anecdote<input name="fact" value="${esc(e.fact||'')}"></label>
+ <div class="row"><button class="btn">Enregistrer</button>${e.id?'<button type="button" class="btn alt" id="lgnew">Nouvelle langue</button>':''}</div></form></div>
+ <div class="card"><h2 style="color:var(--navy);font-size:22px">Importer un extrait audio</h2><p>WAV, MP3, OGG ou FLAC, 3 Mo maximum, idéalement 10 à 20 secondes, sans prononcer le nom de la langue ni du pays. Le fichier est rangé dans le dépôt GitHub (dossier lg-audio).</p>
+ <form id="lgcf" class="row"><select id="lgcl">${opt('sq')}</select><select id="lgcg"><option value="x">Voix ?</option><option value="h">Homme</option><option value="f">Femme</option></select><input id="lgcfile" type="file" accept="audio/*"><button class="btn">Importer</button></form>
+ ${LGS.clips.length?`<div class="scroll" style="margin-top:10px"><table><tbody>${LGS.clips.map(c=>`<tr><td>${esc((LGS.langs.find(l=>l.id===c.lang)||{}).name||c.lang)}</td><td>${esc(c.file)}</td><td>${c.gender==='h'?'Homme':c.gender==='f'?'Femme':'—'}</td><td><button class="btn sm bad" data-lgcd="${esc(c.id)}">Retirer</button></td></tr>`).join('')}</tbody></table></div>`:''}</div>
+ <div class="card"><h2 style="color:var(--navy);font-size:22px">Défi du jour</h2><p>Par défaut, le défi est tiré au sort chaque jour (le même pour tous). Tu peux imposer jusqu'à 10 langues, dans l'ordre, séparées par des virgules (codes courts : fr, sw, ko…).</p>
+ <div class="scroll"><table><tbody>${days.map(d=>`<tr class="${d===LGS.today?'today':''}"><td>${d.split('-').reverse().join('/')}</td><td style="width:70%"><input data-lgday="${d}" value="${esc((LGS.daily[d]||[]).join(', '))}" placeholder="Tirage au sort"></td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h2 style="color:var(--navy);font-size:22px">Joueurs (${LGS.players.length})</h2><div class="scroll" style="max-height:340px;overflow:auto"><table><thead><tr><th>Pseudo</th><th>Niveau</th><th>XP</th><th>Parties</th><th>Réussite</th><th></th></tr></thead><tbody>${LGS.players.map(p=>`<tr class="${p.banned?'off':''}"><td>${esc(p.name)}</td><td>${p.level}</td><td>${p.xp}</td><td>${p.games}</td><td>${p.pct}%</td><td><button class="btn sm ${p.banned?'good':'bad'}" data-lgb="${esc(p.pid)}|${p.banned?0:1}">${p.banned?'Remettre au classement':'Retirer du classement'}</button></td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h2 style="color:var(--navy);font-size:22px">Derniers scores</h2><div class="scroll" style="max-height:340px;overflow:auto"><table><thead><tr><th>Date</th><th>Pseudo</th><th>Mode</th><th>Bonnes</th><th>Points</th><th></th></tr></thead><tbody>${LGS.scores.map(s=>`<tr><td>${new Date(s.at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</td><td>${esc(s.name)}</td><td>${esc(LGS.modes[s.mode]||s.mode)}</td><td>${s.ok}/${s.n}</td><td>${s.score}</td><td><button class="btn sm bad" data-lgs="${esc(s.id)}">Supprimer</button></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function lgBind(){
+ const go=async(p,b,msg)=>{try{await api(p,b);toast(msg);await lgLoadAdmin()}catch(e){toast(e.message)}};
+ app.querySelectorAll('[data-lgt]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='…';try{const r=await api('/api/admin/lg/test',{id:b.dataset.lgt});toast(`OK : source ${r.source}, ${r.kb} Ko`);const a=$('lgtest');a.src='/lg/a/'+r.token;a.play().catch(()=>{})}catch(e){toast('Échec : '+e.message)}b.disabled=false;b.textContent='Tester'});
+ app.querySelectorAll('[data-lge]').forEach(b=>b.onclick=()=>{LGE=LGS.langs.find(l=>l.id===b.dataset.lge);render();$('lgf').scrollIntoView({behavior:'smooth'})});
+ app.querySelectorAll('[data-lgd]').forEach(b=>b.onclick=()=>{const [id,on]=b.dataset.lgd.split('|');go('/api/admin/lg/lang',{id,disabled:on==='1'},on==='1'?'Langue désactivée':'Langue activée')});
+ app.querySelectorAll('[data-lgx]').forEach(b=>b.onclick=()=>{if(confirm('Supprimer cette langue ?'))go('/api/admin/lg/lang-del',{id:b.dataset.lgx},'Langue supprimée')});
+ app.querySelectorAll('[data-lgcd]').forEach(b=>b.onclick=()=>go('/api/admin/lg/clip-del',{id:b.dataset.lgcd},'Extrait retiré'));
+ app.querySelectorAll('[data-lgb]').forEach(b=>b.onclick=()=>{const [pid,on]=b.dataset.lgb.split('|');go('/api/admin/lg/ban',{pid,on:on==='1'},'Classement mis à jour')});
+ app.querySelectorAll('[data-lgs]').forEach(b=>b.onclick=()=>go('/api/admin/lg/score-del',{id:b.dataset.lgs},'Score supprimé'));
+ app.querySelectorAll('[data-lgday]').forEach(i=>i.onchange=()=>go('/api/admin/lg/daily',{day:i.dataset.lgday,langs:i.value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)},'Défi enregistré'));
+ const f=$('lgf');if(f)f.onsubmit=e=>{e.preventDefault();const b=Object.fromEntries(new FormData(f));b.tier=+b.tier;LGE=null;go('/api/admin/lg/lang',b,'Langue enregistrée')};
+ if($('lgnew'))$('lgnew').onclick=()=>{LGE=null;render()};
+ const cf=$('lgcf');if(cf)cf.onsubmit=e=>{e.preventDefault();const file=$('lgcfile').files[0];if(!file)return toast('Choisis un fichier');if(file.size>3e6)return toast('3 Mo maximum');const rd=new FileReader();rd.onload=()=>go('/api/admin/lg/clip',{lang:$('lgcl').value,gender:$('lgcg').value,data:String(rd.result).split(',')[1]},'Extrait importé');rd.readAsDataURL(file)};
+}
 const GAMES=[['foodle','Foodle'],['rapdle:facile','Rapdle facile'],['rapdle:normal','Rapdle normal'],['rapdle:difficile','Rapdle difficile']];
 function render(){
  const d=ST.data;
  const status=ST.configured&&ST.status==='ok'?`<div class="note ok">Sauvegarde GitHub active : tes modifications sont gardées pour toujours.</div>`:`<div class="note warn">${esc(ST.status)}</div>`;
- const tabs=[['days','Réponses du jour'],['rooms','Salons en direct'],['tracks','Blind test'],['jeo','Jeopardy'],['quiz','Quiz']];
+ const tabs=[['days','Réponses du jour'],['rooms','Salons en direct'],['tracks','Blind test'],['jeo','Jeopardy'],['quiz','Quiz'],['langue','Devine la langue']];
  let body='';
  if(TAB==='days'){
   const opts=g=>(g==='foodle'?ST.dishes:ST.rappers[g.split(':')[1]]);
@@ -99,10 +139,11 @@ function render(){
   const list=ST.quiz.filter(x=>match(x.cat+' '+x.q+' '+x.a));
   body=search+`<div class="scroll"><table><thead><tr><th>Thème</th><th>Niveau</th><th>Question</th><th>Bonne réponse</th><th>Active</th></tr></thead><tbody>${list.map(x=>{const off=d.disabled.quiz.includes(x.key);return `<tr class="${off?'off':''}"><td>${esc(x.cat)}</td><td>${['','Facile','Moyen','Difficile'][x.diff]}</td><td>${esc(x.q)}</td><td>${esc(x.a)}</td><td><input type="checkbox" aria-label="Active" data-dis="quiz|${esc(x.key)}" ${off?'':'checked'}></td></tr>`}).join('')}</tbody></table></div>`;
  }
+ if(TAB==='langue')body=lgAdmin();
  const keep=document.activeElement&&document.activeElement.id==='q';
  app.innerHTML=status+`<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${TAB===k}" data-tab="${k}">${l}</button>`).join('')}<button class="btn alt sm" id="rl" style="margin-inline-start:auto">Actualiser</button></div><div class="card">${body}</div>`;
  if(keep&&$('q')){$('q').focus();$('q').setSelectionRange(Q.length,Q.length)}
- bind();
+ bind();if(TAB==='langue')lgBind();
  clearInterval(refresh);if(TAB==='rooms')refresh=setInterval(()=>{if(!document.querySelector('.rej input:focus'))load()},5000);
 }
 function bind(){

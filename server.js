@@ -7,7 +7,8 @@ const { rnd, clean } = require('./util');
 
 const store = require('./store');
 const daily = require('./daily');
-const GAMES = { imposteur: require('./imposteur'), jeopardy: require('./jeopardy'), blindtest: require('./blindtest'), quiz: require('./quiz') };
+const GAMES = { imposteur: require('./imposteur'), jeopardy: require('./jeopardy'), blindtest: require('./blindtest'), quiz: require('./quiz'), langue: require('./langue') };
+const lg = require('./lg');
 
 const app = express();
 app.get(['/', '/index.html'], (_, res) => res.sendFile(path.join(__dirname, 'index.html')));
@@ -16,7 +17,25 @@ app.get('/rappers.js', (_, res) => res.type('application/javascript').sendFile(p
 app.get('/health', (_, res) => res.send('ok'));
 app.get('/api/daily', (_, res) => res.json(daily.todayOverrides()));
 app.get('/admin', (_, res) => res.sendFile(path.join(__dirname, 'admin.html')));
-app.use(express.json({ limit: '64kb' }));
+const jsonSmall = express.json({ limit: '64kb' }), jsonBig = express.json({ limit: '5mb' });
+app.use((req, res, next) => (req.path === '/api/admin/lg/clip' ? jsonBig : jsonSmall)(req, res, next));
+
+// ---------- Devine la langue (solo) ----------
+const hits = new Map();
+const limit = (req, res, next) => {
+  const k = req.ip + req.path, now = Date.now(), h = (hits.get(k) || []).filter(t => now - t < 60000);
+  if (h.length >= 40) return res.status(429).json({ error: 'Trop de requêtes, patiente un peu.' });
+  h.push(now); hits.set(k, h); next();
+};
+const api = fn => async (req, res) => { try { res.json(await fn(req.body || {}, req)); } catch (e) { res.status(400).json({ error: e.message || 'Erreur' }); } };
+app.get('/lg/a/:t', lg.serveAudio);
+app.post('/api/lg/start', limit, api(b => lg.soloStart(b)));
+app.post('/api/lg/go', api(b => lg.soloGo(b)));
+app.post('/api/lg/answer', api(b => lg.soloAnswer(b)));
+app.post('/api/lg/next', limit, api(b => lg.soloNext(b)));
+app.post('/api/lg/profile', api(b => lg.profile(lg.pidOf(b.token))));
+app.post('/api/lg/board', api(b => lg.board(['day', 'week', 'all'].includes(b.period) ? b.period : 'day', lg.MODES[b.mode] ? b.mode : 'facile', b.token ? lg.pidOf(b.token) : null)));
+app.get('/api/lg/info', (_, res) => res.json({ modes: Object.fromEntries(Object.entries(lg.MODES).map(([k, v]) => [k, { label: v.label, choices: v.choices, rounds: v.rounds === Infinity ? null : v.rounds, lives: v.lives || null }])), count: lg.playableLangs().length, today: lg.dayKey() }));
 
 // ---------- Page admin ----------
 const { TRACKS } = require('./tracks');
@@ -77,6 +96,20 @@ app.post('/api/admin/award', auth, (req, res) => {
   if (!p || !Number.isInteger(pts) || Math.abs(pts) > 5000) return res.status(400).json({ error: 'Joueur ou points invalides.' });
   p.score += pts; ctx.broadcast(r); res.json({ ok: true });
 });
+app.get('/api/admin/lg', auth, (_, res) => res.json(lg.adminState()));
+const adm = fn => async (req, res) => { try { res.json({ ok: true, ...(await fn(req.body || {})) }); } catch (e) { res.status(400).json({ error: e.message }); } };
+app.post('/api/admin/lg/lang', auth, adm(b => lg.adminLang(b)));
+app.post('/api/admin/lg/lang-del', auth, adm(b => lg.adminLangDel(String(b.id || ''))));
+app.post('/api/admin/lg/test', auth, adm(b => lg.testLang(String(b.id || ''))));
+app.post('/api/admin/lg/clip', auth, adm(async b => ({ id: await lg.adminClip(b) })));
+app.post('/api/admin/lg/clip-del', auth, adm(b => { const g = lg.D(); g.clips = g.clips.filter(c => c.id !== b.id); lg.save(); }));
+app.post('/api/admin/lg/score-del', auth, adm(b => { const g = lg.D(); g.scores = g.scores.filter(s => s.id !== b.id); lg.save(); }));
+app.post('/api/admin/lg/ban', auth, adm(b => { const g = lg.D(); g.banned = g.banned.filter(x => x !== b.pid); if (b.on) g.banned.push(String(b.pid)); lg.save(); }));
+app.post('/api/admin/lg/daily', auth, adm(b => {
+  const g = lg.D(); if (!/^\d{4}-\d{2}-\d{2}$/.test(b.day || '')) throw new Error('Date invalide.');
+  const ids = [].concat(b.langs || []).filter(id => lg.langs().some(l => l.id === id)).slice(0, 10);
+  if (ids.length) g.daily[b.day] = ids; else delete g.daily[b.day]; lg.save();
+}));
 app.post('/api/admin/board-del', auth, (req, res) => {
   const { id } = req.body || {};
   const d = store.get(); if (typeof id !== 'string' || !id.startsWith('u-')) return res.status(400).json({ error: 'Requête invalide.' });
@@ -116,7 +149,7 @@ function view(room, me) {
   if (room.deadline !== room.dlFor) { room.dlFor = room.deadline; room.dlStart = Date.now(); }
   return {
     code: room.code, game: room.game, isPublic: room.isPublic, hostId: room.hostId, phase: room.phase,
-    settings: room.settings, cats: GAMES[room.game].cats, maxPlayers: MAX_PLAYERS,
+    settings: room.settings, cats: GAMES[room.game].cats, maxPlayers: GAMES[room.game].max || MAX_PLAYERS,
     players: room.players.map(p => ({ id: p.id, name: p.name, online: p.online, score: p.score, avatar: p.avatar })),
     deadline: room.deadline, dur: room.deadline ? Math.max(1, room.deadline - room.dlStart) : 0, now: Date.now(), you: me ? { id: me.id } : null,
     chat: room.chat.slice(-60), g: GAMES[room.game].view(room, me),
@@ -158,7 +191,7 @@ io.on('connection', socket => {
     if (back) { me = back; me.name = name; me.avatar = avatar; me.online = true; me.socketId = socket.id; }
     else {
       if (r.phase !== 'lobby') return fail('La partie a déjà commencé. Attends la fin pour entrer.');
-      if (r.players.length >= MAX_PLAYERS) return fail('Ce salon est plein.');
+      if (r.players.length >= (GAMES[r.game].max || MAX_PLAYERS)) return fail('Ce salon est plein.');
       if (r.players.some(p => p.name.toLowerCase() === name.toLowerCase())) return fail('Ce pseudo est déjà pris dans ce salon.');
       me = { id: Math.random().toString(36).slice(2, 10), token: clean(token, 40) || Math.random().toString(36).slice(2), name, socketId: socket.id, online: true, score: 0, avatar };
       r.players.push(me);
@@ -178,7 +211,7 @@ io.on('connection', socket => {
   });
   socket.on('quick', ({ game, name, token, avatar } = {}) => {
     if (room || !GAMES[game]) return;
-    const open = [...rooms.values()].filter(r => r.game === game && r.isPublic && r.phase === 'lobby' && r.players.length < MAX_PLAYERS)
+    const open = [...rooms.values()].filter(r => r.game === game && r.isPublic && r.phase === 'lobby' && r.players.length < (GAMES[game].max || MAX_PLAYERS))
       .sort((a, b) => b.players.length - a.players.length)[0];
     enter(open || makeRoom(game, true), name, token, avatar);
   });

@@ -53,3 +53,11 @@ Sans `ADMIN_PASSWORD`, la page admin reste fermée. Sans `GITHUB_TOKEN`, les ré
 - `boards.js` : les plateaux intégrés (JEO BY L #2, #3, Croqueta par le L, Esteban Legoat, LeoPARDY 5, JEOPARDY 6).
 - Dans le salon Jeopardy, l'animateur peut coller un lien `jeopardylabs.com/play/…` et cliquer « Importer ». Le plateau est gardé (si la clé GitHub est réglée sur Render) et se supprime depuis la page admin, onglet Jeopardy.
 - Plateau au hasard : réglage « Cases Casino 🎰 » (0, 1 ou 2 cases roulette).
+
+## Devine la langue
+- `lgdata.js` : le catalogue des langues (nom, niveau 1 à 3, groupe de langues proches, pays avec code ISO numérique pour la carte, locuteurs, anecdote). Ajouter une langue = ajouter une ligne, ou passer par la page admin, onglet « Devine la langue ».
+- `lg.js` : le moteur (extraits, manches, points, XP, succès, classements). `langue.js` : le mode multijoueur (salons de 2 à 10).
+- Audio : jeu de données FLEURS de Google (licence CC BY 4.0, réutilisation commerciale autorisée avec mention de la source), lu en direct sur Hugging Face par le serveur. Les joueurs ne voient qu'un lien anonyme (/lg/a/…), jamais le nom de la langue.
+- L'albanais et le basque n'existent pas dans FLEURS : importe des extraits pour eux dans l'admin (WAV, MP3, OGG ou FLAC, 3 Mo max). Les fichiers sont rangés dans le dossier `lg-audio` du dépôt GitHub.
+- Scores, XP, succès et classements sont gardés dans `admin-data.json` (même sauvegarde GitHub que le reste). Sans `GITHUB_TOKEN` sur Render, ils sont effacés à chaque redémarrage du serveur.
+- Les joueurs sont reconnus par leur navigateur (pas de compte) : en changeant de navigateur, on repart de zéro.
