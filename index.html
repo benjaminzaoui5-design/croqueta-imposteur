@@ -1093,7 +1093,7 @@ function lgHome(){
  if(LG.view==='game')return lgGame();
  if(LG.view==='end')return lgEnd();
  lgStop();
- const p=LG.profile,lv=p?p.level:{level:1,from:0,to:100},xp=p?p.xp:0,rec=p&&p.records||{};
+ const p=LG.profile,lv=p&&p.level||{level:1,from:0,to:100},xp=p&&p.xp||0,rec=p&&p.records||{};
  app.innerHTML=`<div class="lghead"><div><h2>Devine la langue</h2><p class="tagline">Écoute une personne parler, trouve la langue. ${LG.count?LG.count+' langues, ':''}de vrais locuteurs natifs.</p></div></div>
  <div class="lgme">${avSVG(MYAV,46,false)}<label for="lgn" class="sr">Pseudo</label><input id="lgn" maxlength="16" placeholder="Ton pseudo" value="${esc(lgName())}"><div class="lvl"><b>${lv.level}</b><div style="flex:1"><div class="xpbar"><i style="width:${Math.min(100,100*(xp-lv.from)/Math.max(1,lv.to-lv.from))}%"></i></div><small>Niveau ${lv.level} · ${fnum(xp)} XP · prochain niveau à ${fnum(lv.to)}</small></div></div></div>
  <div class="modes">${LGM.map(([k,n,d,ic,c1,c2],i)=>`<button type="button" class="mode" data-m="${k}" style="--c1:${c1};--c2:${c2};animation-delay:${i*.06}s" ${k==='defi'&&p&&p.dailyDone!=null?'disabled':''}><i aria-hidden="true">${ic}</i><b>${n}</b><span>${d}</span>${k==='defi'&&p&&p.dailyDone!=null?`<span class="rec">Déjà joué aujourd'hui : ${fnum(p.dailyDone)} pts</span>`:rec[k]?`<span class="rec">Record : ${fnum(rec[k])}</span>`:''}</button>`).join('')}</div>
