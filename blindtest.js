@@ -52,7 +52,7 @@ async function nextTrack(room, ctx) {
   g.prefetch = null;
   if (g.token !== token || !rooms_alive(room)) return;
   if (!t) { room.phase = 'result'; room.deadline = 0; ctx.broadcast(room); return; }
-  g.index++; g.track = t; g.found = {}; g.firsts = {};
+  g.index++; g.track = t; g.found = {}; g.firsts = {}; g.startedAt = Date.now();
   room.phase = 'play';
   room.deadline = Date.now() + room.settings.time * 1000;
   room.timer = setTimeout(() => reveal(room, ctx), room.settings.time * 1000);
@@ -112,7 +112,7 @@ module.exports = {
       const guess = clean(text, 80); if (!guess) return;
       const t = g.track, f = g.found[me.id] = g.found[me.id] || {};
       const got = [];
-      const award = (key, first, other) => { f[key] = true; const pts = g.firsts[key] ? other : first; g.firsts[key] = g.firsts[key] || me.id; me.score += pts; got.push({ key, pts }); };
+      const award = (key, first, other) => { f[key] = true; if (!f.t) f.t = Math.round((Date.now() - g.startedAt) / 100) / 10; const pts = g.firsts[key] ? other : first; g.firsts[key] = g.firsts[key] || me.id; me.score += pts; got.push({ key, pts }); };
       if (t.music) {
         if (!f.title && matches(guess, t.title)) award('title', 2, 1);
         if (!f.artist && matches(guess, t.artist)) award('artist', 2, 1);

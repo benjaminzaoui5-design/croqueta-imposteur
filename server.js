@@ -15,12 +15,19 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 const MAX_PLAYERS = 16;
+const TINTS = ['#e9a23b', '#f9d71c', '#f08a3c', '#f08a8a', '#b9a4f0', '#7fc8f8', '#9ad08a', '#c9ced6'];
+const FACES = ['smile', 'wink', 'sus', 'shock'];
+const HATS = ['none', 'cap', 'crown', 'headset', 'chef', 'spy'];
+function cleanAvatar(a) {
+  a = a && typeof a === 'object' ? a : {};
+  return { tint: TINTS.includes(a.tint) ? a.tint : TINTS[rnd(TINTS.length)], face: FACES.includes(a.face) ? a.face : 'smile', hat: HATS.includes(a.hat) ? a.hat : 'none' };
+}
 const rooms = new Map();
 
 const newCode = () => { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c; do { c = Array.from({ length: 4 }, () => L[rnd(L.length)]).join(''); } while (rooms.has(c)); return c; };
 
 function makeRoom(game, isPublic) {
-  const room = { code: newCode(), game, isPublic, hostId: null, phase: 'lobby', players: [], settings: GAMES[game].defaults(), g: null, timer: null, deadline: 0, chat: [], created: Date.now() };
+  const room = { code: newCode(), game, isPublic, hostId: null, phase: 'lobby', players: [], settings: { ...GAMES[game].defaults(), theme: 'A' }, g: null, timer: null, deadline: 0, chat: [], created: Date.now() };
   rooms.set(room.code, room);
   return room;
 }
@@ -29,7 +36,7 @@ function view(room, me) {
   return {
     code: room.code, game: room.game, isPublic: room.isPublic, hostId: room.hostId, phase: room.phase,
     settings: room.settings, cats: GAMES[room.game].cats, maxPlayers: MAX_PLAYERS,
-    players: room.players.map(p => ({ id: p.id, name: p.name, online: p.online, score: p.score })),
+    players: room.players.map(p => ({ id: p.id, name: p.name, online: p.online, score: p.score, avatar: p.avatar })),
     deadline: room.deadline, now: Date.now(), you: me ? { id: me.id } : null,
     chat: room.chat.slice(-60), g: GAMES[room.game].view(room, me)
   };
@@ -61,16 +68,17 @@ io.on('connection', socket => {
   const fail = msg => socket.emit('errorMsg', msg);
   const isHost = () => room && me && room.hostId === me.id;
 
-  function enter(r, name, token) {
+  function enter(r, name, token, avatar) {
     name = clean(name, 16);
+    avatar = cleanAvatar(avatar);
     if (!name) return fail('Choisis un pseudo.');
     const back = token && r.players.find(p => p.token === token);
-    if (back) { me = back; me.name = name; me.online = true; me.socketId = socket.id; }
+    if (back) { me = back; me.name = name; me.avatar = avatar; me.online = true; me.socketId = socket.id; }
     else {
       if (r.phase !== 'lobby') return fail('La partie a déjà commencé. Attends la fin pour entrer.');
       if (r.players.length >= MAX_PLAYERS) return fail('Ce salon est plein.');
       if (r.players.some(p => p.name.toLowerCase() === name.toLowerCase())) return fail('Ce pseudo est déjà pris dans ce salon.');
-      me = { id: Math.random().toString(36).slice(2, 10), token: clean(token, 40) || Math.random().toString(36).slice(2), name, socketId: socket.id, online: true, score: 0 };
+      me = { id: Math.random().toString(36).slice(2, 10), token: clean(token, 40) || Math.random().toString(36).slice(2), name, socketId: socket.id, online: true, score: 0, avatar };
       r.players.push(me);
     }
     room = r;
@@ -79,23 +87,24 @@ io.on('connection', socket => {
     ctx.broadcast(room);
   }
 
-  socket.on('create', ({ game, name, token, isPublic } = {}) => { if (!room && GAMES[game]) enter(makeRoom(game, !!isPublic), name, token); });
-  socket.on('join', ({ code, name, token } = {}) => {
+  socket.on('create', ({ game, name, token, isPublic, avatar } = {}) => { if (!room && GAMES[game]) enter(makeRoom(game, !!isPublic), name, token, avatar); });
+  socket.on('join', ({ code, name, token, avatar } = {}) => {
     if (room) return;
     const r = rooms.get(clean(code, 4).toUpperCase());
     if (!r) return fail('Salon introuvable. Vérifie le code.');
-    enter(r, name, token);
+    enter(r, name, token, avatar);
   });
-  socket.on('quick', ({ game, name, token } = {}) => {
+  socket.on('quick', ({ game, name, token, avatar } = {}) => {
     if (room || !GAMES[game]) return;
     const open = [...rooms.values()].filter(r => r.game === game && r.isPublic && r.phase === 'lobby' && r.players.length < MAX_PLAYERS)
       .sort((a, b) => b.players.length - a.players.length)[0];
-    enter(open || makeRoom(game, true), name, token);
+    enter(open || makeRoom(game, true), name, token, avatar);
   });
 
   socket.on('settings', s => {
     if (!isHost() || room.phase !== 'lobby' || !s || typeof s !== 'object') return;
     if (typeof s.isPublic === 'boolean') room.isPublic = s.isPublic;
+    if (['A', 'B', 'C'].includes(s.theme)) room.settings.theme = s.theme;
     GAMES[room.game].settings(room, s);
     ctx.broadcast(room);
   });
