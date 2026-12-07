@@ -68,26 +68,33 @@ function tidyWav(buf) {
     let off = 12, fmt = null, data = null;
     while (off + 8 <= buf.length) {
       const id = buf.toString('ascii', off, off + 4), size = buf.readUInt32LE(off + 4);
-      if (id === 'fmt ') fmt = { format: buf.readUInt16LE(off + 8), ch: buf.readUInt16LE(off + 10), rate: buf.readUInt32LE(off + 12), bits: buf.readUInt16LE(off + 22) };
+      if (id === 'fmt ') {
+        fmt = { format: buf.readUInt16LE(off + 8), ch: buf.readUInt16LE(off + 10), rate: buf.readUInt32LE(off + 12), bits: buf.readUInt16LE(off + 22) };
+        if (fmt.format === 0xFFFE && size >= 26) fmt.format = buf.readUInt16LE(off + 8 + 24); // WAVE_FORMAT_EXTENSIBLE
+      }
       if (id === 'data') { data = buf.subarray(off + 8, Math.min(buf.length, off + 8 + size)); break; }
       off += 8 + size + (size % 2);
     }
-    if (!fmt || !data || fmt.format !== 1 || fmt.bits !== 16) return null;
-    const bps = fmt.rate * fmt.ch * 2, dur = data.length / bps;
-    const keep = Math.min(data.length, Math.floor(MAX_S * fmt.rate) * fmt.ch * 2);
-    const pcm = Buffer.from(data.subarray(0, keep));
-    let peak = 1;
-    for (let i = 0; i < pcm.length; i += 2) { const v = Math.abs(pcm.readInt16LE(i)); if (v > peak) peak = v; }
-    const gain = Math.min(3, 29000 / peak), fade = Math.floor(0.08 * fmt.rate) * fmt.ch, n = pcm.length / 2;
+    if (!fmt || !data || !fmt.ch || !fmt.rate) return null;
+    const pcm16 = fmt.format === 1 && fmt.bits === 16, f32 = fmt.format === 3 && fmt.bits === 32;
+    if (!pcm16 && !f32) return null;
+    const bytes = fmt.bits / 8, frames = Math.floor(data.length / (bytes * fmt.ch)), dur = frames / fmt.rate;
+    const keep = Math.min(frames, Math.floor(MAX_S * fmt.rate)), n = keep; // on garde le 1er canal (mono)
+    const x = new Float32Array(n); let peak = 1e-6;
+    for (let i = 0; i < n; i++) {
+      const o = i * bytes * fmt.ch;
+      const v = f32 ? data.readFloatLE(o) : data.readInt16LE(o) / 32768;
+      x[i] = Number.isFinite(v) ? v : 0; const a = Math.abs(x[i]); if (a > peak) peak = a;
+    }
+    const gain = Math.min(4, 0.89 / peak), fade = Math.floor(0.08 * fmt.rate), out = Buffer.alloc(44 + n * 2);
     for (let i = 0; i < n; i++) {
       let f = gain; if (i < fade) f *= i / fade; else if (i > n - fade) f *= (n - i) / fade;
-      pcm.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(pcm.readInt16LE(i * 2) * f))), i * 2);
+      out.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(x[i] * f * 32767))), 44 + i * 2);
     }
-    const h = Buffer.alloc(44);
-    h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVE', 8); h.write('fmt ', 12);
-    h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(fmt.ch, 22); h.writeUInt32LE(fmt.rate, 24);
-    h.writeUInt32LE(bps, 28); h.writeUInt16LE(fmt.ch * 2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
-    return { buf: Buffer.concat([h, pcm]), dur };
+    out.write('RIFF', 0); out.writeUInt32LE(36 + n * 2, 4); out.write('WAVE', 8); out.write('fmt ', 12);
+    out.writeUInt32LE(16, 16); out.writeUInt16LE(1, 20); out.writeUInt16LE(1, 22); out.writeUInt32LE(fmt.rate, 24);
+    out.writeUInt32LE(fmt.rate * 2, 28); out.writeUInt16LE(2, 32); out.writeUInt16LE(16, 34); out.write('data', 36); out.writeUInt32LE(n * 2, 40);
+    return { buf: out, dur };
   } catch (e) { return null; }
 }
 const banned = (l, text) => { const t = String(text || '').toLowerCase(); return (l.ban || []).some(w => t.includes(w.toLowerCase())); };
@@ -167,9 +174,9 @@ async function fillTar(l, split, want = 14) {
             if ((need.type === '0' || need.type === '\0') && base.endsWith('.wav')) {
               seen++;
               const m = meta[base] || {};
-              if (data.length / 32000 >= MIN_S && !banned(l, m.text)) {
+              if (!banned(l, m.text)) {
                 const t = tidyWav(Buffer.from(data));
-                if (t) { const f = path.join(dir, `${split}-${out.length}.wav`); fs.writeFileSync(f, t.buf); out.push({ key: `${cfg}|${split}|${base}`, file: f, gender: m.gender || 'x' }); }
+                if (t && t.dur >= MIN_S) { const f = path.join(dir, `${split}-${out.length}.wav`); fs.writeFileSync(f, t.buf); out.push({ key: `${cfg}|${split}|${base}`, file: f, gender: m.gender || 'x' }); }
               }
               if (out.length >= want || seen >= want * 3) { need = null; return stop(); }
             }
