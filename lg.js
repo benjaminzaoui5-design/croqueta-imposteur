@@ -144,7 +144,7 @@ async function tsv(cfg, split) {
   for (const line of (await r.text()).split('\n')) { const c = line.split('\t'); if (c.length >= 7) m[c[1]] = { text: c[2], samples: +c[5], gender: /female/i.test(c[6]) ? 'f' : /male/i.test(c[6]) ? 'h' : 'x' }; }
   return m;
 }
-async function fillTar(l, split, want = 14) {
+async function fillTar(l, split, want = 8) {
   const cfg = l.cfg, k = cfg + split;
   if (tarBusy[k]) return tarBusy[k];
   tarBusy[k] = (async () => {
@@ -198,9 +198,17 @@ async function fillTar(l, split, want = 14) {
   })();
   try { return await tarBusy[k]; } finally { delete tarBusy[k]; }
 }
-async function clipFromTar(l, r, seeded) {
-  const sp = seeded ? 'dev' : ['dev', 'test', 'train'][Math.floor(r() * 3)];
-  const pool = (tarPools[l.cfg] && tarPools[l.cfg][sp]) || await fillTar(l, sp);
+const tarReady = cfg => !!(tarPools[cfg] && Object.keys(tarPools[cfg]).length);
+async function clipFromTar(l, r, seeded, fast) {
+  const have = tarPools[l.cfg] || {};
+  let sp = seeded ? 'dev' : ['dev', 'test', 'train'][Math.floor(r() * 3)];
+  if (fast && !have[sp]) {
+    // archive pas encore lue : on la prépare en arrière-plan et on prend un split déjà prêt (ou une autre langue)
+    fillTar(l, sp).catch(() => {});
+    const ready = Object.keys(have); if (!ready.length) { const e = new Error('préparation en cours'); e.warming = true; throw e; }
+    sp = ready[Math.floor(r() * ready.length)];
+  }
+  const pool = have[sp] || await fillTar(l, sp);
   const c = pool[Math.floor(r() * pool.length)];
   return { key: c.key, gender: c.gender, ready: true, load: async () => fs.readFileSync(c.file) };
 }
@@ -237,14 +245,14 @@ async function getClip(l, r, opts = {}) {
   if (l.cfg) tries.push(async () => {
     const st = await probe(l);
     for (let i = 0; i < 3; i++) {
-      const c = st.mode === 'rows' ? await clipFromRows(l, st, r) : await clipFromTar(l, r, opts.seeded);
+      const c = st.mode === 'rows' ? await clipFromRows(l, st, r) : await clipFromTar(l, r, opts.seeded, opts.fast);
       if (!opts.exclude || !opts.exclude.has(c.key) || i === 2) return c;
     }
   });
   if (adminClips(l.id).length) tries.push(() => clipFromAdmin(l, r));
   let last;
   for (const t of tries) {
-    try { const c = await t(); await cacheGet(c.key, c); return c; } catch (e) { last = e; console.warn('[langue]', l.id, l.cfg, (e && e.message || e).toString().slice(0, 160)); }
+    try { const c = await t(); await cacheGet(c.key, c); return c; } catch (e) { last = e; if (e.warming) throw e; console.warn('[langue]', l.id, l.cfg, (e && e.message || e).toString().slice(0, 160)); }
   }
   // panne durable (archive vide, fichier absent) : 30 min ; panne passagère (réseau, limite de requêtes) : 1 min
   const permanent = last && (last.permanent || /404|archive vide/.test(last.message || ''));
@@ -301,8 +309,12 @@ async function makeRound(mode, n, used, seed) {
   if (forced && !cand.some(l => l.id === forced) && pool.some(l => l.id === forced)) cand = [pool.find(l => l.id === forced), ...cand];
   const order = shuffle(cand, r).sort((a, b) => (b.id === forced) - (a.id === forced));
   let lang, clip;
-  for (const l of order.slice(0, 10)) {
-    try { clip = await getClip(l, r, { exclude: used.clips, seeded: !!seed }); lang = l; break; } catch (e) { /* langue suivante */ }
+  // 1er passage : seulement ce qui se charge vite ; 2e passage (rare) : on accepte d'attendre une archive
+  for (const fast of seed ? [false] : [true, false]) {
+    for (const l of order.slice(0, fast ? 14 : 4)) {
+      try { clip = await getClip(l, r, { exclude: used.clips, seeded: !!seed, fast }); lang = l; break; } catch (e) { /* langue suivante */ }
+    }
+    if (lang) break;
   }
   if (!lang) { console.warn('[langue] aucune langue chargée pour la manche', n, mode); throw new Error('Impossible de charger un extrait audio pour le moment. Réessaie dans un instant.'); }
   used.langs.add(lang.id); used.clips.add(clip.key);
@@ -410,6 +422,14 @@ function profile(pid) {
 }
 
 /* ---------------- parties solo ---------------- */
+// Au démarrage, prépare tranquillement les archives des langues courantes qui ne passent pas par l'API rapide
+setTimeout(async () => {
+  for (const l of LANGS.filter(x => x.cfg && x.tier <= 2)) {
+    try { const st = await probe(l); if (st.mode === 'tar' && !tarReady(l.cfg)) await fillTar(l, 'dev'); } catch (e) { /* on réessaiera à la demande */ }
+    await new Promise(ok => setTimeout(ok, 3000));
+  }
+}, 8000).unref();
+
 const sessions = new Map();
 setInterval(() => { for (const [k, s] of sessions) if (Date.now() - s.touched > 3600e3) sessions.delete(k); }, 10 * 60000).unref();
 function prepNext(s) {
