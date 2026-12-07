@@ -1,6 +1,7 @@
 // Jeu : Jeopardy (un animateur, les autres buzzent)
 const { JEOPARDY } = require('./questions');
 const { rnd, shuffle, clean } = require('./util');
+const store = require('./store');
 const VALUES = [100, 200, 300, 400, 500];
 
 const contestants = room => room.players.filter(p => p.id !== room.hostId);
@@ -24,7 +25,8 @@ module.exports = {
     room.jUsed = room.jUsed || new Set();
     // pour chaque thème et chaque valeur, une question pas encore jouée dans ce salon
     const qs = cats.map(c => VALUES.map((_, i) => {
-      const cand = JEOPARDY[c].map((x, k) => ({ x, k })).filter(o => o.k % 5 === i);
+      let cand = JEOPARDY[c].map((x, k) => ({ x, k })).filter(o => o.k % 5 === i);
+      const ok = cand.filter(o => !store.disabled('jeopardy', c + '#' + o.k)); if (ok.length) cand = ok;
       let pool = cand.filter(o => !room.jUsed.has(c + '#' + o.k));
       if (!pool.length) { cand.forEach(o => room.jUsed.delete(c + '#' + o.k)); pool = cand; }
       const pick = pool[rnd(pool.length)]; room.jUsed.add(c + '#' + pick.k);

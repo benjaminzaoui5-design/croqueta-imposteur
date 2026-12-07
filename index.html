@@ -243,6 +243,34 @@ button.pod{cursor:pointer}
 .reveal{text-align:center}.reveal .tt{font-family:var(--lg);font-size:clamp(28px,4vw,46px);color:var(--spot);line-height:1.05}
 .btB .reveal .tt{color:var(--navy)}
 
+/* ===== Quiz rapidité ===== */
+.quizA{background:linear-gradient(160deg,#0c3a6b,#061a33);color:#fff}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.stars{color:var(--spot);letter-spacing:2px;font-size:18px}
+.qcard{background:#fff;color:#0b1f3a;border-radius:22px;padding:clamp(18px,3vw,30px);text-align:center;font-family:var(--lg);font-size:clamp(24px,3.4vw,40px);line-height:1.15;margin-bottom:16px;box-shadow:0 10px 0 #b8860b;animation:flipY .5s both}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.answers{grid-template-columns:1fr}}
+.ansb{position:relative;min-height:92px;border:0;border-radius:18px;color:#fff;font:800 clamp(17px,2vw,22px)/1.2 Outfit,sans-serif;display:flex;align-items:center;gap:14px;padding:14px 18px;text-align:left;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.3);transition:transform .15s,opacity .3s;animation:rise .35s both}
+.ansb:hover:not(:disabled){transform:translateY(-3px)}.ansb:disabled{cursor:default}
+.ansb svg{flex:none}.ansb.dim{opacity:.35}.ansb.mine{outline:5px solid #fff}.ansb.ok{outline:6px solid #9ef0b8}
+.ansb .cnt{margin-inline-start:auto;font-family:var(--lg);font-size:28px}
+.a0{background:#e2343f}.a1{background:#1c6dd0}.a2{background:#d99a0e}.a3{background:#1f8a4c}
+.qres{text-align:center;margin:14px 0}.qres b{font-family:var(--lg);font-size:44px;color:var(--spot);display:block;animation:pop .5s both}
+.answered{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+.lead{display:grid;gap:6px;max-width:520px;margin:10px auto 0}.lead div{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border-radius:12px;padding:4px 12px}.lead b{flex:1}.lead .g{color:#9ef0b8;font-weight:800}
+
+/* ===== Rapdle ===== */
+.rapA{background:radial-gradient(circle at 80% 0%,rgba(249,215,28,.25),transparent 40%),linear-gradient(160deg,#151515,#0c3a6b 120%);color:#fff}
+.rapA .fd-grid{grid-template-columns:minmax(120px,1.6fr) repeat(4,minmax(80px,1fr));min-width:520px}
+.rapA .fd-grid .h{color:#cfd8e6}
+.mic{width:84px;height:84px;flex:none;animation:swing 3s ease-in-out infinite;transform-origin:50% 100%}
+.rhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.rhead h2{font-size:clamp(38px,5vw,56px);color:var(--spot)}
+.diffs{display:flex;gap:8px;flex-wrap:wrap}
+.diffs .chip{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}.diffs .chip[aria-pressed=true]{background:var(--spot);color:#0b1f3a;border-color:var(--spot)}
+.rapA .fd-in input{background:#0b0b0b;color:#fff;border-color:var(--spot)}
+.rapA .fd-hint{background:rgba(249,215,28,.15);color:#fff}
+
 /* ===== Foodle ===== */
 .fdtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .skin{display:flex;gap:6px;flex-wrap:wrap}
@@ -312,7 +340,9 @@ button.pod{cursor:pointer}
  <button class="tab" role="tab" data-g="imposteur">L'Imposteur</button>
  <button class="tab" role="tab" data-g="jeopardy">Jeopardy</button>
  <button class="tab" role="tab" data-g="blindtest">Blind test</button>
+ <button class="tab" role="tab" data-g="quiz">Quiz rapidité</button>
  <button class="tab" role="tab" data-g="foodle">Foodle</button>
+ <button class="tab" role="tab" data-g="rapdle">Rapdle</button>
 </nav>
 </header>
 
@@ -333,6 +363,7 @@ button.pod{cursor:pointer}
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/dishes.js"></script>
+<script src="/rappers.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -376,6 +407,9 @@ const GAMES={
   rules:[["L'animateur","L'hôte du salon anime : il voit les réponses, valide ou refuse, et ne marque pas de points."],["Le tableau","Le joueur qui a la main choisit un thème et une valeur. La question s'affiche pour tout le monde."],["Le buzzer","Le premier qui buzze répond. Bonne réponse : il gagne les points et prend la main. Mauvaise : il les perd et les autres peuvent buzzer."],["Fin","Quand le tableau est vide, le plus gros score gagne."]]},
  blindtest:{name:'Blind test',pitch:"Des extraits de 30 secondes : rap FR, variété, tubes, films, jeux vidéo, séries et animés. Le plus rapide marque le plus.",min:'1 joueur et plus',themes:['Vinyle','Radio cassette','Grande scène'],
   rules:[["L'extrait","Un extrait officiel de 30 secondes se lance chez tout le monde en même temps. Montez le son !"],["Musique","Trouvez le titre et l'artiste : 2 points pour le premier qui trouve, 1 point pour les suivants, pour chacun des deux."],["Films, jeux, séries","Trouvez le nom de l'œuvre : 3 points pour le premier, 2 pour les suivants."],["Réponses","Tapez autant d'essais que vous voulez. Les fautes légères, accents et majuscules sont tolérés."]]},
+ quiz:{name:'Quiz rapidité',pitch:"4 réponses, un chrono, et le plus rapide marque le plus de points. 3 niveaux de difficulté.",min:'1 joueur et plus',themes:null,
+  rules:[["Le principe","Une question, 4 réponses. Clique sur la bonne avant la fin du chrono."],["Les points","Une bonne réponse rapporte jusqu'à 500 (facile), 750 (moyen) ou 1000 points (difficile). Plus tu es rapide, plus tu marques."],["La difficulté","L'hôte choisit Facile, Moyen, Difficile ou Mélange, le nombre de questions et le thème."],["Une seule chance","Ta première réponse est la bonne : pas de retour en arrière !"]]},
+ rapdle:{name:'Rapdle',rules:[["Un rappeur par jour","Un rappeur ou groupe de rap francophone mystère par jour et par niveau, le même pour tout le monde."],["3 niveaux","Facile : les plus connus. Normal : un peu plus large. Difficile : toute la liste, et moins d'indices."],["Les cases","Origine (vert : même département, orange : même région), débuts (orange : à 3 ans près, la flèche dit si c'est plus tôt ou plus tard), format (solo, duo, groupe) et style."],["Indices","Un indice arrive après quelques essais ratés selon le niveau. 6 essais pour trouver."]]},
  foodle:{name:'Foodle',rules:[["Un plat par jour","Le même plat mystère pour tout le monde, il change chaque nuit à minuit (heure de Paris)."],["6 essais","Proposez un plat de la liste. Chaque case indique si l'origine, le type, l'ingrédient principal, la cuisson, la température et le piquant correspondent."],["Les couleurs","Vert : exact. Orange : proche (même région du monde, ou même famille d'ingrédient). Rouge : faux. Les flèches disent si le plat mystère est plus ou moins piquant."],["Indices","Un indice apparaît après 3 essais ratés, puis la première lettre après 5. Choisissez l'ambiance qui vous plaît en haut du jeu."]]}
 };
 
@@ -428,6 +462,7 @@ function bindCreator(){
 function home(){
  main.className='solo';side.hidden=true;tabs();clearInterval(tick);app.className='panel';
  if(tab==='foodle')return foodle();
+ if(tab==='rapdle')return rapdle();
  const G=GAMES[tab],hash=(location.hash||'').replace('#','').toUpperCase().slice(0,4);
  app.innerHTML=`<div class="pitch"><b>${esc(G.name)}</b><p>${esc(G.pitch)}</p><p class="sub" style="margin:4px 0 0">${esc(G.min)}</p></div>
  <label for="nm">Pseudo</label><input id="nm" maxlength="16" value="${esc(store.get('croq-name')||'')}" autocomplete="nickname">
@@ -456,8 +491,8 @@ function render(){
  const sig=JSON.stringify({...S,chat:0,now:0});
  if(sig===lastSig&&app.dataset.room===S.code)return;lastSig=sig;app.dataset.room=S.code;
  if(S.phase==='lobby'){stopAudio();app.className='panel';return lobby()}
- app.className='panel stage '+{imposteur:'imp',jeopardy:'jeo',blindtest:'bt'}[S.game]+TH();
- ({imposteur:imp,jeopardy:jeo,blindtest:bt})[S.game]();
+ app.className='panel stage '+{imposteur:'imp',jeopardy:'jeo',blindtest:'bt',quiz:'quiz'}[S.game]+(S.game==='quiz'?'A':TH());
+ ({imposteur:imp,jeopardy:jeo,blindtest:bt,quiz:quizView})[S.game]();
 }
 
 function renderScores(){
@@ -476,9 +511,10 @@ const timerBar=()=>S.deadline?`<div class="timer"><div class="prog"><i id="pg"><
 
 function lobby(){
  const h=isHost(),link=location.origin+location.pathname+'#'+S.code,on=S.players.filter(p=>p.online).length,st=S.settings,dis=h?'':'disabled';
- const need={imposteur:3,jeopardy:3,blindtest:1}[S.game];
+ const need={imposteur:3,jeopardy:3,blindtest:1,quiz:1}[S.game];
  const sel=(id,lab,opts,val)=>`<div><label for="${id}">${lab}</label><select id="${id}" ${dis}>${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`;
- let sets=sel('s-theme','Ambiance',GAMES[S.game].themes.map((n,i)=>['ABC'[i],n]),TH());
+ let sets=GAMES[S.game].themes?sel('s-theme','Ambiance',GAMES[S.game].themes.map((n,i)=>['ABC'[i],n]),TH()):'';
+ if(S.game==='quiz')sets+=sel('s-level','Difficulté',['Facile','Moyen','Difficile','Mélange'].map(x=>[x,x]),st.level)+sel('s-count','Nombre de questions',[5,10,15,20,30].map(n=>[n,n]),st.count)+sel('s-time','Temps par question',[[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']],st.time)+sel('s-cat','Thème',S.cats.map(c=>[c,c]),st.cat);
  if(S.game==='imposteur')sets+=sel('s-cat','Thème des mots',S.cats.map(c=>[c,c]),st.cat)+sel('s-tours',"Tours d'écriture",[1,2,3,4,5].map(n=>[n,n]),st.tours)+sel('s-turnTime','Temps par mot',[[0,'Illimité'],[30,'30 s'],[45,'45 s'],[60,'60 s'],[90,'90 s']],st.turnTime);
  if(S.game==='jeopardy')sets+=sel('s-themes','Nombre de thèmes',[3,4,5,6].map(n=>[n,n+' thèmes ('+n*5+' questions)']),st.themes);
  if(S.game==='blindtest')sets+=sel('s-cat','Catégorie',S.cats.map(c=>[c,c]),st.cat)+sel('s-rounds',"Nombre d'extraits",[5,10,15,20,30].map(n=>[n,n]),st.rounds)+sel('s-time','Temps par extrait',[[15,'15 s'],[20,'20 s'],[30,'30 s']],st.time);
@@ -666,9 +702,12 @@ function parisDay(){
 }
 const ORDER=(()=>{let a=D.map((_,i)=>i),t=2525;const r=()=>{t|=0;t=t+0x6D2B79F5|0;let x=Math.imul(t^t>>>15,1|t);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
 let F={mode:'daily',practice:null,practiceGuesses:[],sel:0,skin:['A','B','C'].includes(store.get('foodle-skin'))?store.get('foodle-skin'):'A'};
+let OVR={num:null,overrides:{}};
+fetch('/api/daily').then(r=>r.json()).then(j=>{OVR=j;if(!S&&(tab==='foodle'||tab==='rapdle'))home()}).catch(()=>{});
+const ovr=(g,num)=>OVR.num===num&&OVR.overrides?OVR.overrides[g]:null;
 function fState(){
  if(F.mode==='practice'){if(F.practice==null)F.practice=Math.floor(Math.random()*D.length);return{num:null,ans:D[F.practice],guesses:F.practiceGuesses}}
- const num=parisDay(),ans=D[ORDER[((num-1)%D.length+D.length)%D.length]];
+ const num=parisDay(),o=ovr('foodle',num),ans=(o&&findDish(o))||D[ORDER[((num-1)%D.length+D.length)%D.length]];
  return{num,ans,guesses:jget('foodle-'+num,[])};
 }
 function compare(g,a){
@@ -737,6 +776,81 @@ function foodle(){
  fi.onblur=()=>setTimeout(()=>{sug.hidden=true},150);
  const bell=$('bell');if(bell)bell.onclick=()=>{const L=list();if(L[F.sel])submit(L[F.sel][0]);else toast('Choisis un plat dans la liste')};
  fi.focus();
+}
+
+/* ---------- Quiz rapidité ---------- */
+const SHAPES=['<path d="M12 3L22 21H2z"/>','<path d="M12 2L22 12L12 22L2 12z"/>','<circle cx="12" cy="12" r="10"/>','<rect x="3" y="3" width="18" height="18" rx="2"/>'];
+function quizView(){
+ const g=S.g;
+ if(S.phase==='result'){clearInterval(tick);app.innerHTML=`<div class="banner"><h3>Fin du quiz !</h3></div>${podium()}${endButtons()}`;return bindEnd()}
+ if(!g.q){app.innerHTML='<p>Chargement…</p>';return}
+ const rev=S.phase==='reveal',mine=g.mine;
+ const head=`<div class="qhead"><span class="pill">Question ${g.index+1} / ${g.total} · ${esc(g.q.cat)}</span><span class="stars" aria-label="Difficulté ${g.q.diff} sur 3">${'★'.repeat(g.q.diff)}${'☆'.repeat(3-g.q.diff)}</span></div>`;
+ const btns=g.q.choices.map((c,i)=>{const cls=['ansb','a'+i,mine===i?'mine':'',rev&&i===g.correct?'ok':'',rev&&i!==g.correct?'dim':'',!rev&&mine!=null&&mine!==i?'dim':''].join(' ');
+  return `<button type="button" class="${cls}" data-a="${i}" ${mine!=null||rev?'disabled':''} style="animation-delay:${i*.08}s"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true">${SHAPES[i]}</svg><span>${esc(c)}</span>${rev?`<span class="cnt">${g.counts[i]}</span>`:''}</button>`}).join('');
+ let foot='';
+ if(rev){const gain=g.gains[me()];const lead=S.players.slice().sort((a,b)=>b.score-a.score).slice(0,5);
+  foot=`<div class="qres">${gain?`<b>+${gain}</b>Bien joué !`:mine==null?'<b>Trop tard…</b>':'<b>Raté !</b>La bonne réponse est en vert.'}</div><div class="lead">${lead.map((p,i)=>`<div>${i+1}. ${avSVG(p.avatar,34,false)}<b>${esc(p.name)}</b>${g.gains[p.id]?`<span class="g">+${g.gains[p.id]}</span>`:''}<span>${p.score}</span></div>`).join('')}</div>`;}
+ else foot=`<div class="answered">${S.players.map(p=>`<span title="${esc(p.name)}" style="opacity:${g.answered.includes(p.id)?1:.3}">${avSVG(p.avatar,40,!g.answered.includes(p.id))}</span>`).join('')}</div><p style="text-align:center;opacity:.8;margin:6px 0 0">${mine!=null?'Réponse envoyée ! ':''}${g.answered.length} / ${S.players.filter(p=>p.online).length} ont répondu</p>${isHost()?'<div class="row" style="justify-content:center;margin-top:8px"><button class="btn alt sm" id="qsk" style="color:#fff">Révéler maintenant</button></div>':''}`;
+ app.innerHTML=head+(rev?'':timerBar())+`<div class="qcard">${esc(g.q.text)}</div><div class="answers">${btns}</div>`+foot;
+ app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act('answer',+b.dataset.a));
+ if($('qsk'))$('qsk').onclick=()=>act('skip');
+ if(rev)clearInterval(tick);else timer();
+}
+
+/* ---------- Rapdle ---------- */
+const RAPS=window.RAPPERS||[];
+const RPOOL={facile:{seed:101,label:'Facile',list:RAPS.filter(r=>r[7]===1),hint:2,letter:4},normal:{seed:202,label:'Normal',list:RAPS.filter(r=>r[7]<=2),hint:3,letter:5},difficile:{seed:303,label:'Difficile',list:RAPS,hint:5,letter:99}};
+const seedOrder=(n,seed)=>{let a=Array.from({length:n},(_,i)=>i),t=seed;const r=()=>{t|=0;t=t+0x6D2B79F5|0;let x=Math.imul(t^t>>>15,1|t);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+Object.values(RPOOL).forEach(p=>p.order=seedOrder(p.list.length,p.seed));
+let R={diff:['facile','normal','difficile'].includes(store.get('rap-diff'))?store.get('rap-diff'):'normal',mode:'daily',practice:null,pg:[],sel:0};
+const findRap=n=>RAPS.find(r=>r[0]===n);
+function rState(){
+ const P=RPOOL[R.diff];
+ if(R.mode==='practice'){if(R.practice==null)R.practice=Math.floor(Math.random()*P.list.length);return{num:null,ans:P.list[R.practice],guesses:R.pg}}
+ const num=parisDay(),o=ovr('rapdle:'+R.diff,num),ans=(o&&findRap(o))||P.list[P.order[((num-1)%P.list.length+P.list.length)%P.list.length]];
+ return{num,ans,guesses:jget('rapdle-'+R.diff+'-'+num,[])};
+}
+function rcompare(g,a){
+ const dy=a[3]-g[3];
+ return [{v:g[1],c:g[1]===a[1]?'g':g[2]===a[2]?'o':'r'},{v:g[3]+(dy?dy>0?' ↑':' ↓':''),c:!dy?'g':Math.abs(dy)<=3?'o':'r'},{v:g[4],c:g[4]===a[4]?'g':'r'},{v:g[5],c:g[5]===a[5]?'g':'r'}];
+}
+const RKEYS=['Origine','Débuts','Format','Style'];
+function rapdle(){
+ const st=rState(),{ans,guesses}=st,P=RPOOL[R.diff],won=guesses.includes(ans[0]),over=won||guesses.length>=6,miss=guesses.length-(won?1:0);
+ app.className='panel stage rapA';
+ const SK='rapdle-stats-'+R.diff,S2=jget(SK,{played:0,wins:0,streak:0,max:0,dist:[0,0,0,0,0,0]});
+ const hints=[];if(!over&&miss>=P.hint)hints.push(`<b>Indice :</b> ${esc(ans[6])}`);if(!over&&miss>=P.letter)hints.push(`<b>Première lettre :</b> ${esc(ans[0][0])} · ${ans[0].length} caractères`);
+ const grid=guesses.length?`<div class="scroll"><div class="fd-grid"><div class="h">Rappeur</div>${RKEYS.map(k=>`<div class="h">${k}</div>`).join('')}${guesses.map((n,ri)=>{const g=findRap(n);if(!g)return'';return `<div class="fd-c name ${n===ans[0]?'g':''}">${esc(n)}</div>${rcompare(g,ans).map((c,k)=>`<div class="fd-c ${c.c}" style="animation-delay:${ri===guesses.length-1?(k+1)*.12:0}s">${esc(c.v)}</div>`).join('')}`}).join('')}</div></div>`:`<p style="opacity:.8">${P.list.length} rappeurs et groupes possibles en ${P.label}. Lance-toi !</p>`;
+ const share=F=>`Rapdle n°${st.num} (${P.label}) ${won?guesses.length:'X'}/6\n`+guesses.map(n=>rcompare(findRap(n),ans).map(c=>({g:'🟩',o:'🟧',r:'🟥'})[c.c]).join('')).join('\n')+`\n${location.origin}`;
+ const stats=R.mode==='daily'?`<div class="fd-stats"><div><b>${S2.played}</b><span>Parties</span></div><div><b>${S2.played?Math.round(100*S2.wins/S2.played):0}%</b><span>Victoires</span></div><div><b>${S2.streak}</b><span>Série</span></div><div><b>${S2.max}</b><span>Record</span></div></div>`:'';
+ const end=over?`<div class="banner"><h3>${won?'Bien vu !':'Raté…'}</h3><p>C'était <b>${esc(ans[0])}</b> · ${esc(ans[1])} · débuts en ${ans[3]}<br>${esc(ans[6])}</p></div>${stats}${R.mode==='daily'?`<div class="row"><button class="btn spot" id="rshare">Copier mon résultat</button><button class="btn alt" id="rpr" style="color:#fff">Entraînement</button><span style="opacity:.8">Prochain rappeur demain</span></div>`:'<div class="row"><button class="btn spot" id="rnew">Un autre rappeur</button><button class="btn alt" id="rday" style="color:#fff">Rappeur du jour</button></div>'}`:'';
+ app.innerHTML=`<div class="rhead"><svg class="mic" viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="32" rx="10" fill="#f9d71c" stroke="#b8860b" stroke-width="2"/><path d="M26 14h12M26 20h12M26 26h12" stroke="#b8860b" stroke-width="2"/><path d="M16 30a16 16 0 0 0 32 0" stroke="#fff" stroke-width="4" fill="none"/><path d="M32 46v10M22 58h20" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><div><h2>Rapdle</h2><span class="pill">${R.mode==='daily'?'Rappeur du jour n°'+st.num:'Entraînement'}${over?'':' · essai '+(guesses.length+1)+' / 6'}</span></div>
+ <div style="margin-inline-start:auto;display:flex;flex-direction:column;gap:8px;align-items:flex-end"><div class="diffs" role="group" aria-label="Niveau">${Object.entries(RPOOL).map(([k,p])=>`<button type="button" class="chip" aria-pressed="${R.diff===k}" data-d="${k}">${p.label}</button>`).join('')}</div>${R.mode==='daily'&&!over?'<button class="btn alt sm" id="rpr" style="color:#fff">Entraînement</button>':R.mode!=='daily'&&!over?'<button class="btn alt sm" id="rday" style="color:#fff">Rappeur du jour</button>':''}</div></div>
+ ${over?end:`<div class="fd-in"><label for="ri" class="sr">Ton rappeur</label><input id="ri" autocomplete="off" placeholder="Tape un rappeur ou un groupe : Booba, IAM, PNL…" role="combobox" aria-expanded="false" aria-controls="rsug"><ul class="fd-sug" id="rsug" role="listbox" hidden></ul></div>${hints.map(h=>`<div class="fd-hint">${h}</div>`).join('')}`}
+ <div style="margin-top:14px">${grid}</div><div class="fd-leg"><span style="--c:#1f8a4c">Exact</span><span style="--c:#e08a00">Proche</span><span style="--c:#b3263b">Faux</span></div>`;
+ app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{R.diff=b.dataset.d;store.set('rap-diff',R.diff);R.practice=null;R.pg=[];rapdle()});
+ const pr=$('rpr');if(pr)pr.onclick=()=>{R.mode='practice';R.practice=null;R.pg=[];rapdle()};
+ const dy=$('rday');if(dy)dy.onclick=()=>{R.mode='daily';rapdle()};
+ const nw=$('rnew');if(nw)nw.onclick=()=>{R.practice=null;R.pg=[];rapdle()};
+ const sh=$('rshare');if(sh)sh.onclick=()=>navigator.clipboard?.writeText(share()).then(()=>toast('Résultat copié, colle-le sur Discord !','good'),()=>toast('Copie impossible'));
+ if(over)return;
+ const ri=$('ri'),sug=$('rsug');
+ const list=()=>{const q=fnorm(ri.value);if(!q)return[];return P.list.filter(r=>!guesses.includes(r[0])&&fnorm(r[0]).includes(q)).sort((a,b)=>fnorm(a[0]).indexOf(q)-fnorm(b[0]).indexOf(q)).slice(0,8)};
+ const draw=()=>{const L=list();R.sel=Math.min(R.sel,Math.max(0,L.length-1));sug.hidden=!L.length;ri.setAttribute('aria-expanded',L.length?'true':'false');sug.innerHTML=L.map((r,i)=>`<li role="option" data-n="${esc(r[0])}" aria-selected="${i===R.sel}">${esc(r[0])} <small>· ${esc(r[1])}</small></li>`).join('');sug.querySelectorAll('li').forEach(li=>li.onmousedown=e=>{e.preventDefault();submit(li.dataset.n)})};
+ const submit=n=>{
+  if(!findRap(n)||guesses.includes(n))return;
+  guesses.push(n);
+  if(R.mode==='daily'){
+   jset('rapdle-'+R.diff+'-'+st.num,guesses);
+   if(n===ans[0]||guesses.length>=6){const s=jget(SK,{played:0,wins:0,streak:0,max:0,dist:[0,0,0,0,0,0],last:0});if(s.last!==st.num){s.played++;if(n===ans[0]){s.wins++;s.dist[guesses.length-1]++;s.streak=s.last===st.num-1?s.streak+1:1;s.max=Math.max(s.max,s.streak)}else s.streak=0;s.last=st.num;jset(SK,s)}}
+  }
+  R.sel=0;rapdle();const r2=$('ri');if(r2)r2.focus();
+ };
+ ri.oninput=()=>{R.sel=0;draw()};
+ ri.onkeydown=e=>{const L=list();if(e.key==='ArrowDown'){e.preventDefault();R.sel=Math.min(R.sel+1,L.length-1);draw()}else if(e.key==='ArrowUp'){e.preventDefault();R.sel=Math.max(R.sel-1,0);draw()}else if(e.key==='Enter'){e.preventDefault();if(L[R.sel])submit(L[R.sel][0])}else if(e.key==='Escape'){sug.hidden=true}};
+ ri.onblur=()=>setTimeout(()=>{sug.hidden=true},150);
+ ri.focus();
 }
 
 function renderChat(){

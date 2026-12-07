@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin – Les jeux de La Croqueta</title>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0c3a6b;--spot:#f9d71c;--bg:#fffbe8;--ink:#0b1f3a;--mute:#4b5b78;--line:#eadb94;--bad:#c0263f;--good:#1f8a4c;--lg:"Luckiest Guy",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Outfit,system-ui,sans-serif}
+h1,h2{font-family:var(--lg);font-weight:400;margin:0}
+header{background:linear-gradient(120deg,#fae41a,#f5b820);padding:16px max(4vw,14px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{color:var(--navy);font-size:32px}
+header a{margin-inline-start:auto;color:var(--navy);font-weight:800}
+main{max-width:1200px;margin:auto;padding:20px max(4vw,14px) 60px}
+.btn{min-height:40px;padding:6px 16px;border-radius:999px;border:0;background:var(--navy);color:#fff;font-weight:800;cursor:pointer;font:inherit;font-weight:800}
+.btn.sm{min-height:32px;padding:3px 12px;font-size:13px}.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--line)}.btn.good{background:var(--good)}.btn.bad{background:var(--bad)}.btn.spot{background:var(--spot);color:var(--ink)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--spot);outline-offset:2px}
+input,select{font:inherit;min-height:40px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.note{border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600}.note.ok{background:#d6f5df}.note.warn{background:#ffe1d6}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{border:0;border-radius:12px;padding:10px 16px;background:#f3e8b8;color:var(--navy);font-family:var(--lg);font-size:17px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--navy);color:var(--spot)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute)}
+tr.today td{background:#fff6c9}
+.cellday{display:flex;flex-direction:column;gap:4px;min-width:170px}
+.forced{color:var(--bad);font-weight:800;font-size:12px}
+.off td{opacity:.45}
+.tag{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:#f3e8b8;white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.room{border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.rej{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;border-radius:10px;background:#fffbe8;margin-top:6px}
+.sr{position:absolute;left:-9999px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;z-index:9}
+</style>
+</head>
+<body>
+<header><h1>Admin · Les jeux de La Croqueta</h1><a href="/">Retour au site</a></header>
+<main id="app"><div class="card"><p>Chargement…</p></div></main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)};
+let PW='';try{PW=sessionStorage.getItem('croq-admin')||''}catch(e){}
+let ST=null,TAB='days',Q='',refresh=null;
+const app=$('app');
+async function api(path,body){
+ const r=await fetch(path,{method:body?'POST':'GET',headers:{'x-admin-password':PW,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({error:'Réponse invalide du serveur.'}));
+ if(!r.ok)throw new Error(j.error||('Erreur '+r.status));
+ return j;
+}
+function login(msg=''){
+ clearInterval(refresh);
+ app.innerHTML=`<div class="card" style="max-width:420px;margin:40px auto"><h2 style="color:var(--navy);font-size:28px">Connexion</h2><form id="lf" class="row" style="margin-top:12px"><label for="pw" class="sr">Mot de passe admin</label><input id="pw" type="password" placeholder="Mot de passe admin" autocomplete="current-password" style="flex:1"><button class="btn">Entrer</button></form><p style="color:var(--bad);font-weight:600">${esc(msg)}</p></div>`;
+ $('lf').onsubmit=e=>{e.preventDefault();PW=$('pw').value;try{sessionStorage.setItem('croq-admin',PW)}catch(e){}load()};
+ $('pw').focus();
+}
+async function load(){
+ try{ST=await api('/api/admin/state');render()}catch(e){try{sessionStorage.removeItem('croq-admin')}catch(_){}login(e.message)}
+}
+const GAMES=[['foodle','Foodle'],['rapdle:facile','Rapdle facile'],['rapdle:normal','Rapdle normal'],['rapdle:difficile','Rapdle difficile']];
+function render(){
+ const d=ST.data;
+ const status=ST.configured&&ST.status==='ok'?`<div class="note ok">Sauvegarde GitHub active : tes modifications sont gardées pour toujours.</div>`:`<div class="note warn">${esc(ST.status)}</div>`;
+ const tabs=[['days','Réponses du jour'],['rooms','Salons en direct'],['tracks','Blind test'],['jeo','Jeopardy'],['quiz','Quiz']];
+ let body='';
+ if(TAB==='days'){
+  const opts=g=>(g==='foodle'?ST.dishes:ST.rappers[g.split(':')[1]]);
+  body=`<p>La réponse calculée change chaque jour à minuit (heure de Paris). Tu peux en forcer une autre : tout le monde l'aura.</p><div class="scroll"><table><thead><tr><th>Jour</th>${GAMES.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${ST.days.map(day=>`<tr class="${day.today?'today':''}"><td><b>n°${day.num}</b><br>${esc(day.date)}${day.today?' <span class="tag">aujourd\'hui</span>':''}</td>${GAMES.map(([g])=>{const c=day.games[g];return `<td><div class="cellday"><span>${esc(c.override||c.computed)}${c.override?' <span class="forced">forcé</span>':''}</span><select aria-label="Forcer ${g} du jour ${day.num}" data-day="${day.num}" data-g="${g}"><option value="">${c.override?'Revenir au calcul ('+esc(c.computed)+')':'Changer…'}</option>${opts(g).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></div></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
+ }
+ if(TAB==='rooms'){
+  body=ST.rooms.length?ST.rooms.map(r=>`<div class="room"><div class="row"><b style="font-size:18px">${esc(r.code)}</b><span class="tag">${esc(r.game)}</span><span class="tag">${esc(r.phase)}</span></div>
+  <div class="scroll"><table><tbody>${r.players.map(p=>`<tr><td>${esc(p.name)}${p.online?'':' (déconnecté)'}</td><td>${p.score} pts</td><td class="row"><button class="btn sm good" data-aw="${esc(r.code)}|${esc(p.id)}|1">+1</button><button class="btn sm good" data-aw="${esc(r.code)}|${esc(p.id)}|100">+100</button><button class="btn sm bad" data-aw="${esc(r.code)}|${esc(p.id)}|-1">−1</button><button class="btn sm bad" data-aw="${esc(r.code)}|${esc(p.id)}|-100">−100</button></td></tr>`).join('')}</tbody></table></div>
+  ${r.rejects.length?`<p style="margin:10px 0 0;font-weight:800">Réponses refusées (blind test)</p>${r.rejects.slice().reverse().map(x=>`<div class="rej"><b>${esc(x.name)}</b> a écrit « ${esc(x.text)} » <span style="color:var(--mute)">· attendu : ${esc(x.title)}${x.artist?' / '+esc(x.artist):''}</span>
+   ${(x.music?[['title','Valider le titre'],['artist',"Valider l'artiste"]]:[['work','Valider']]).map(([k,l])=>`<button class="btn sm good" data-acc="${esc(r.code)}|${x.id}|${k}">${l}</button>`).join('')}<label><input type="checkbox" data-alt="${x.id}" checked> accepter aussi à l'avenir</label></div>`).join('')}`:''}</div>`).join(''):'<p>Aucun salon en cours.</p>';
+  body+='<p style="color:var(--mute)">Cette page se met à jour toute seule toutes les 5 secondes.</p>';
+ }
+ const search=`<div class="row" style="margin-bottom:10px"><label for="q" class="sr">Rechercher</label><input id="q" placeholder="Rechercher…" value="${esc(Q)}" style="flex:1"></div>`;
+ const match=t=>!Q||t.toLowerCase().includes(Q.toLowerCase());
+ if(TAB==='tracks'){
+  const list=ST.tracks.filter(t=>match(t.q+' '+t.title+' '+(t.artist||'')+' '+t.cat)).slice(0,150);
+  body=search+`<p>Désactive un extrait qui ne marche pas, ou ajoute des réponses acceptées (séparées par |, ex. <i>Mbappe|KM</i>).</p><div class="scroll"><table><thead><tr><th>Catégorie</th><th>Réponse</th><th>Réponses acceptées en plus</th><th>Actif</th></tr></thead><tbody>${list.map(t=>{const off=d.disabled.tracks.includes(t.q);const keys=t.artist?[['title','titre'],['artist','artiste']]:[['work','œuvre']];
+   return `<tr class="${off?'off':''}"><td><span class="tag">${esc(t.cat)}</span></td><td><b>${esc(t.title)}</b>${t.artist?'<br>'+esc(t.artist):''}<br><small style="color:var(--mute)">${esc(t.q)}</small></td><td>${keys.map(([k,l])=>`<div class="row" style="margin-bottom:4px"><label style="width:52px;font-size:13px">${l}</label><input data-ex="bt|${esc(t.q)}|${k}" value="${esc(d.extra['bt|'+t.q+'|'+k]||'')}" placeholder="aucune" style="flex:1"></div>`).join('')}</td><td><input type="checkbox" aria-label="Actif" data-dis="tracks|${esc(t.q)}" ${off?'':'checked'}></td></tr>`}).join('')}</tbody></table></div>${list.length===150?'<p>Affine la recherche pour voir la suite.</p>':''}`;
+ }
+ if(TAB==='jeo'){
+  const list=ST.jeopardy.filter(x=>match(x.cat+' '+x.q+' '+x.a));
+  body=search+`<div class="scroll"><table><thead><tr><th>Thème</th><th>Points</th><th>Question</th><th>Réponse</th><th>Active</th></tr></thead><tbody>${list.map(x=>{const off=d.disabled.jeopardy.includes(x.key);return `<tr class="${off?'off':''}"><td>${esc(x.cat)}</td><td>${x.value}</td><td>${esc(x.q)}</td><td>${esc(x.a)}</td><td><input type="checkbox" aria-label="Active" data-dis="jeopardy|${esc(x.key)}" ${off?'':'checked'}></td></tr>`}).join('')}</tbody></table></div>`;
+ }
+ if(TAB==='quiz'){
+  const list=ST.quiz.filter(x=>match(x.cat+' '+x.q+' '+x.a));
+  body=search+`<div class="scroll"><table><thead><tr><th>Thème</th><th>Niveau</th><th>Question</th><th>Bonne réponse</th><th>Active</th></tr></thead><tbody>${list.map(x=>{const off=d.disabled.quiz.includes(x.key);return `<tr class="${off?'off':''}"><td>${esc(x.cat)}</td><td>${['','Facile','Moyen','Difficile'][x.diff]}</td><td>${esc(x.q)}</td><td>${esc(x.a)}</td><td><input type="checkbox" aria-label="Active" data-dis="quiz|${esc(x.key)}" ${off?'':'checked'}></td></tr>`}).join('')}</tbody></table></div>`;
+ }
+ const keep=document.activeElement&&document.activeElement.id==='q';
+ app.innerHTML=status+`<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${TAB===k}" data-tab="${k}">${l}</button>`).join('')}<button class="btn alt sm" id="rl" style="margin-inline-start:auto">Actualiser</button></div><div class="card">${body}</div>`;
+ if(keep&&$('q')){$('q').focus();$('q').setSelectionRange(Q.length,Q.length)}
+ bind();
+ clearInterval(refresh);if(TAB==='rooms')refresh=setInterval(()=>{if(!document.querySelector('.rej input:focus'))load()},5000);
+}
+function bind(){
+ app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;Q='';render()});
+ $('rl').onclick=load;
+ if($('q'))$('q').oninput=e=>{Q=e.target.value;render()};
+ app.querySelectorAll('select[data-day]').forEach(s=>s.onchange=async()=>{try{await api('/api/admin/day',{game:s.dataset.g,num:+s.dataset.day,name:s.value||null});toast('Réponse du jour enregistrée');load()}catch(e){toast(e.message)}});
+ app.querySelectorAll('[data-dis]').forEach(c=>c.onchange=async()=>{const [kind,...k]=c.dataset.dis.split('|');try{await api('/api/admin/disable',{kind,key:k.join('|'),on:!c.checked});toast(c.checked?'Réactivé':'Désactivé');load()}catch(e){toast(e.message)}});
+ app.querySelectorAll('[data-ex]').forEach(i=>i.onchange=async()=>{try{await api('/api/admin/extra',{key:i.dataset.ex,value:i.value});toast('Réponses acceptées enregistrées');ST.data.extra[i.dataset.ex]=i.value}catch(e){toast(e.message)}});
+ app.querySelectorAll('[data-aw]').forEach(b=>b.onclick=async()=>{const [code,pid,pts]=b.dataset.aw.split('|');try{await api('/api/admin/award',{code,pid,pts:+pts});toast('Points modifiés');load()}catch(e){toast(e.message)}});
+ app.querySelectorAll('[data-acc]').forEach(b=>b.onclick=async()=>{const [code,rid,key]=b.dataset.acc.split('|');const alt=app.querySelector(`[data-alt="${rid}"]`);try{await api('/api/admin/accept',{code,rid:+rid,key,addAlt:!!(alt&&alt.checked)});toast('Réponse validée');load()}catch(e){toast(e.message)}});
+}
+PW?load():login();
+}
+</script>
+</body>
+</html>

@@ -1,16 +1,90 @@
-// La Croqueta — serveur de jeux en ligne (L'Imposteur, Jeopardy, Blind test)
+// La Croqueta — serveur de jeux en ligne (L'Imposteur, Jeopardy, Blind test, Quiz rapidité) + page admin
 const path = require('path');
 const http = require('http');
 const express = require('express');
 const { Server } = require('socket.io');
 const { rnd, clean } = require('./util');
 
-const GAMES = { imposteur: require('./imposteur'), jeopardy: require('./jeopardy'), blindtest: require('./blindtest') };
+const store = require('./store');
+const daily = require('./daily');
+const GAMES = { imposteur: require('./imposteur'), jeopardy: require('./jeopardy'), blindtest: require('./blindtest'), quiz: require('./quiz') };
 
 const app = express();
 app.get(['/', '/index.html'], (_, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/dishes.js', (_, res) => res.type('application/javascript').sendFile(path.join(__dirname, 'dishes.js')));
+app.get('/rappers.js', (_, res) => res.type('application/javascript').sendFile(path.join(__dirname, 'rappers.js')));
 app.get('/health', (_, res) => res.send('ok'));
+app.get('/api/daily', (_, res) => res.json(daily.todayOverrides()));
+app.get('/admin', (_, res) => res.sendFile(path.join(__dirname, 'admin.html')));
+app.use(express.json({ limit: '64kb' }));
+
+// ---------- Page admin ----------
+const { TRACKS } = require('./tracks');
+const { JEOPARDY } = require('./questions');
+const { QUIZ } = require('./quizq');
+let failedAt = 0;
+function auth(req, res, next) {
+  const pw = process.env.ADMIN_PASSWORD;
+  if (!pw) return res.status(503).json({ error: 'Mot de passe admin non configuré (variable ADMIN_PASSWORD sur Render).' });
+  if (Date.now() - failedAt < 1500) return res.status(429).json({ error: 'Patiente une seconde.' });
+  if (req.get('x-admin-password') !== pw) { failedAt = Date.now(); return res.status(401).json({ error: 'Mot de passe incorrect.' }); }
+  next();
+}
+function liveRooms() {
+  return [...rooms.values()].map(r => ({
+    code: r.code, game: r.game, phase: r.phase,
+    players: r.players.map(p => ({ id: p.id, name: p.name, score: p.score, online: p.online })),
+    rejects: r.game === 'blindtest' ? GAMES.blindtest.rejects(r).map(x => ({ id: x.id, name: x.name, text: x.text, music: x.music, title: x.title, artist: x.artist })) : []
+  }));
+}
+app.get('/api/admin/state', auth, (_, res) => {
+  const today = daily.parisDay();
+  const days = [];
+  for (let n = today - 3; n <= today + 14; n++) days.push({ num: n, date: daily.dateOf(n), today: n === today, games: Object.fromEntries(daily.GAMES.map(g => [g, { computed: daily.computed(g, n), override: daily.override(g, n) }])) });
+  res.json({
+    status: store.status(), configured: store.configured(), days,
+    dishes: daily.DISHES.map(d => d[0]), rappers: Object.fromEntries(Object.entries(daily.POOLS).map(([k, p]) => [k, p.list.map(r => r[0])])),
+    tracks: Object.entries(TRACKS).flatMap(([cat, l]) => l.map(t => ({ cat, q: t[0], title: t[1], artist: t[2] || null }))),
+    jeopardy: Object.entries(JEOPARDY).flatMap(([cat, l]) => l.map((x, k) => ({ key: cat + '#' + k, cat, value: (k % 5 + 1) * 100, q: x[0], a: x[1] }))),
+    quiz: QUIZ.map((q, i) => ({ key: 'q' + i, q: q[0], a: q[1], diff: q[5], cat: q[6] })),
+    data: store.get(), rooms: liveRooms()
+  });
+});
+app.post('/api/admin/day', auth, (req, res) => {
+  const { game, num, name } = req.body || {};
+  if (!daily.GAMES.includes(game) || !Number.isInteger(num)) return res.status(400).json({ error: 'Requête invalide.' });
+  const okList = game === 'foodle' ? daily.DISHES.map(d => d[0]) : daily.POOLS[game.split(':')[1]].list.map(r => r[0]);
+  const d = store.get(), k = game + ':' + num;
+  if (!name) delete d.days[k]; else if (okList.includes(name)) d.days[k] = name; else return res.status(400).json({ error: 'Réponse inconnue.' });
+  store.save(); res.json({ ok: true });
+});
+app.post('/api/admin/disable', auth, (req, res) => {
+  const { kind, key, on } = req.body || {};
+  const d = store.get(); if (!d.disabled[kind] || typeof key !== 'string') return res.status(400).json({ error: 'Requête invalide.' });
+  d.disabled[kind] = d.disabled[kind].filter(x => x !== key); if (on) d.disabled[kind].push(key);
+  store.save(); res.json({ ok: true });
+});
+app.post('/api/admin/extra', auth, (req, res) => {
+  const { key, value } = req.body || {};
+  if (typeof key !== 'string' || !/^bt\|/.test(key)) return res.status(400).json({ error: 'Requête invalide.' });
+  const d = store.get(), v = clean(value, 300);
+  if (v) d.extra[key] = v; else delete d.extra[key];
+  store.save(); res.json({ ok: true });
+});
+app.post('/api/admin/award', auth, (req, res) => {
+  const { code, pid, pts } = req.body || {};
+  const r = rooms.get(code), p = r && r.players.find(x => x.id === pid);
+  if (!p || !Number.isInteger(pts) || Math.abs(pts) > 5000) return res.status(400).json({ error: 'Joueur ou points invalides.' });
+  p.score += pts; ctx.broadcast(r); res.json({ ok: true });
+});
+app.post('/api/admin/accept', auth, (req, res) => {
+  const { code, rid, key, addAlt } = req.body || {};
+  const r = rooms.get(code);
+  if (!r || r.game !== 'blindtest') return res.status(400).json({ error: 'Salon introuvable.' });
+  const err = GAMES.blindtest.adminAccept(r, rid, key, !!addAlt, ctx);
+  if (err) return res.status(400).json({ error: err });
+  res.json({ ok: true });
+});
 const server = http.createServer(app);
 const io = new Server(server);
 
@@ -146,4 +220,4 @@ setInterval(() => {
 }, 60 * 1000);
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`La Croqueta – jeux en ligne sur http://localhost:${PORT}`));
+store.load().finally(() => server.listen(PORT, () => console.log(`La Croqueta – jeux en ligne sur http://localhost:${PORT} · sauvegarde admin : ${store.status()}`)));

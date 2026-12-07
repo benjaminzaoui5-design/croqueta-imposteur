@@ -1,6 +1,6 @@
 # Les jeux de La Croqueta (en ligne)
 
-Site multijoueur : chacun joue sur son PC ou son téléphone. Quatre jeux en onglets : **L'Imposteur**, **Jeopardy**, **Blind test** et **Foodle** (un plat mystère par jour, en solo).
+Site multijoueur : chacun joue sur son PC ou son téléphone. Six jeux en onglets : **L'Imposteur**, **Jeopardy**, **Blind test**, **Quiz rapidité** (en ligne, à plusieurs), **Foodle** et **Rapdle** (un plat et un rappeur mystères par jour, en solo).
 
 Adresse : https://croqueta-imposteur.onrender.com
 
@@ -13,6 +13,9 @@ Adresse : https://croqueta-imposteur.onrender.com
 - `tracks.js` : les morceaux du blind test (recherchés sur Deezer, extraits officiels de 30 s)
 - `dishes.js` : les plats du Foodle (pays, type, ingrédient, cuisson, servi, piquant, indice)
 - `index.html` : le site que voient les joueurs
+- `quiz.js` et `quizq.js` : le Quiz rapidité et ses questions (avec niveau 1 à 3)
+- `rappers.js` : les rappeurs du Rapdle (origine, débuts, format, style, indice, notoriété)
+- `admin.html`, `store.js`, `daily.js` : la page admin et la sauvegarde de ses réglages
 - `util.js` : outils (correction tolérante des réponses)
 
 ## Ajouter du contenu
@@ -32,3 +35,16 @@ Adresse : https://croqueta-imposteur.onrender.com
 2. Sur render.com, ouvrez le service `croqueta-imposteur`, puis **Manual Deploy** → **Deploy latest commit**.
 
 L'offre gratuite de Render met le site en veille après 15 minutes sans joueurs : le premier visiteur attend environ 50 secondes.
+
+## Page admin
+
+Adresse : https://croqueta-imposteur.onrender.com/admin
+
+Elle permet de voir et forcer les réponses du jour (Foodle, Rapdle), de désactiver un extrait ou une question, d'ajouter des réponses acceptées au blind test, de valider une réponse refusée en pleine partie et de corriger des points.
+
+Deux variables à créer sur Render (service → Environment → Add Environment Variable) :
+
+- `ADMIN_PASSWORD` : le mot de passe de la page admin (choisis-le long).
+- `GITHUB_TOKEN` : une clé GitHub pour sauvegarder les réglages dans le fichier `admin-data.json` du dépôt. À créer sur github.com → Settings → Developer settings → Fine-grained tokens : accès au seul dépôt `croqueta-imposteur`, permission « Contents : Read and write ».
+
+Sans `ADMIN_PASSWORD`, la page admin reste fermée. Sans `GITHUB_TOKEN`, les réglages admin s'effacent quand le serveur redémarre.
