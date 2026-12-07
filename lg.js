@@ -157,30 +157,36 @@ async function fillTar(l, split, want = 8) {
       if (!r.ok) throw new Error('tar ' + r.status);
       const body = Readable.fromWeb(r.body); body.on('error', () => {});
       const gz = zlib.createGunzip(); body.pipe(gz);
-      let buf = Buffer.alloc(0), need = null, name = '', seen = 0, done = false;
+      // file de morceaux : on ne recopie que les octets des fichiers gardés
+      const q = []; let qlen = 0, need = null, name = '', seen = 0, done = false;
+      const take = (n, keep) => {
+        const res = keep ? Buffer.allocUnsafe(n) : null; let o = 0;
+        while (o < n) { const c = q[0], k = Math.min(c.length, n - o); if (keep) c.copy(res, o, 0, k); o += k; if (k === c.length) q.shift(); else q[0] = c.subarray(k); }
+        qlen -= n; return res;
+      };
       await new Promise((resolve, reject) => {
         const stop = () => { done = true; gz.destroy(); body.destroy(); ctl.abort(); resolve(); };
         gz.on('data', chunk => {
           if (done) return;
-          buf = Buffer.concat([buf, chunk]);
+          q.push(chunk); qlen += chunk.length;
           for (;;) {
             if (!need) {
-              if (buf.length < 512) return;
-              const hd = buf.subarray(0, 512);
-              if (hd.every(b => b === 0)) return stop();
+              if (qlen < 512) return;
+              const hd = take(512, true);
+              if (hd.every(x => x === 0)) return stop();
               name = hd.toString('utf8', 0, 100).replace(/\0.*$/s, '');
               const size = parseInt(hd.toString('ascii', 124, 136).replace(/\0/g, '').trim() || '0', 8);
               need = { size, type: String.fromCharCode(hd[156] || 48), pad: Math.ceil(size / 512) * 512 };
-              buf = buf.subarray(512);
             }
-            if (buf.length < need.pad) return;
-            const data = buf.subarray(0, need.size); buf = buf.subarray(need.pad);
-            const base = path.basename(name);
-            if ((need.type === '0' || need.type === '\0') && base.endsWith('.wav')) {
+            if (qlen < need.pad) return;
+            const base = path.basename(name), isWav = (need.type === '0' || need.type === '\0') && base.endsWith('.wav');
+            const m = isWav ? (meta[base] || {}) : null, keep = isWav && !banned(l, m.text);
+            const data = keep ? take(need.size, true) : null;
+            take(keep ? need.pad - need.size : need.pad, false);
+            if (isWav) {
               seen++;
-              const m = meta[base] || {};
-              if (!banned(l, m.text)) {
-                const t = tidyWav(Buffer.from(data));
+              if (keep) {
+                const t = tidyWav(data);
                 if (t && t.dur >= MIN_S) { const f = path.join(dir, `${split}-${out.length}.wav`); fs.writeFileSync(f, t.buf); out.push({ key: `${cfg}|${split}|${base}`, file: f, gender: m.gender || 'x' }); }
               }
               if (out.length >= want || seen >= want * 3) { need = null; return stop(); }
@@ -426,9 +432,9 @@ function profile(pid) {
 setTimeout(async () => {
   for (const l of LANGS.filter(x => x.cfg && x.tier <= 2)) {
     try { const st = await probe(l); if (st.mode === 'tar' && !tarReady(l.cfg)) await fillTar(l, 'dev'); } catch (e) { /* on réessaiera à la demande */ }
-    await new Promise(ok => setTimeout(ok, 3000));
+    await new Promise(ok => setTimeout(ok, 8000));
   }
-}, 8000).unref();
+}, 15000).unref();
 
 const sessions = new Map();
 setInterval(() => { for (const [k, s] of sessions) if (Date.now() - s.touched > 3600e3) sessions.delete(k); }, 10 * 60000).unref();
