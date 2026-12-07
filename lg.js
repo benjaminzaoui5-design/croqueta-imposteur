@@ -101,22 +101,20 @@ const banned = (l, text) => { const t = String(text || '').toLowerCase(); return
 
 /* ---------------- source 1 : lignes FLEURS via l'API Hugging Face ---------------- */
 const src = {}; // cfg -> { mode: 'rows'|'tar', splits: { validation: total, ... } }
+let rowsBlocked = 0;
 async function rows(cfg, split, offset, length) {
-  let r;
-  for (let k = 0; k < 3; k++) {
-    r = await fetchT(`${HF_ROWS}&config=${cfg}&split=${split}&offset=${offset}&length=${length}`);
-    if (r.status !== 429 && r.status < 500) break;
-    await new Promise(ok => setTimeout(ok, 1200 * (k + 1)));
-  }
+  if (Date.now() < rowsBlocked) { const e = new Error('API Hugging Face en pause'); e.status = 429; throw e; }
+  const r = await fetchT(`${HF_ROWS}&config=${cfg}&split=${split}&offset=${offset}&length=${length}`, {}, 12000);
   const j = await r.json().catch(() => ({ error: 'HF ' + r.status }));
-  if (!j.rows) { const e = new Error(j.error || 'HF ' + r.status); e.scan = /scan size/i.test(j.error || ''); throw e; }
+  if (r.status === 429) rowsBlocked = Date.now() + 5 * 60000; // limite de requêtes : on passe aux archives pendant 5 min
+  if (!j.rows) { const e = new Error(j.error || 'HF ' + r.status); e.status = r.status; e.scan = /scan size/i.test(j.error || ''); throw e; }
   return j;
 }
 async function probe(l) {
   if (src[l.cfg]) return src[l.cfg];
   const st = { mode: 'tar', splits: {} };
   for (const sp of ['validation', 'test']) {
-    try { const j = await rows(l.cfg, sp, 0, 1); st.mode = 'rows'; st.splits[sp] = j.num_rows_total; } catch (e) { if (!e.scan && sp === 'validation') throw e; }
+    try { const j = await rows(l.cfg, sp, 0, 1); st.mode = 'rows'; st.splits[sp] = j.num_rows_total; } catch (e) { if (!e.scan && sp === 'validation') throw e; if (!e.scan) break; }
   }
   src[l.cfg] = st; return st;
 }
@@ -144,7 +142,7 @@ async function tsv(cfg, split) {
   for (const line of (await r.text()).split('\n')) { const c = line.split('\t'); if (c.length >= 7) m[c[1]] = { text: c[2], samples: +c[5], gender: /female/i.test(c[6]) ? 'f' : /male/i.test(c[6]) ? 'h' : 'x' }; }
   return m;
 }
-async function fillTar(l, split, want = 8) {
+async function fillTar(l, split, want = 6) {
   const cfg = l.cfg, k = cfg + split;
   if (tarBusy[k]) return tarBusy[k];
   tarBusy[k] = (async () => {
@@ -215,6 +213,8 @@ async function clipFromTar(l, r, seeded, fast) {
     sp = ready[Math.floor(r() * ready.length)];
   }
   const pool = have[sp] || await fillTar(l, sp);
+  // de temps en temps, on lit une autre archive en arrière-plan pour varier les voix
+  if (!seeded && Object.keys(have).length < 3 && Math.random() < 0.25) { const o = ['dev', 'test', 'train'].find(x => !have[x]); if (o) fillTar(l, o).catch(() => {}); }
   const c = pool[Math.floor(r() * pool.length)];
   return { key: c.key, gender: c.gender, ready: true, load: async () => fs.readFileSync(c.file) };
 }
@@ -249,9 +249,17 @@ async function getClip(l, r, opts = {}) {
   const tries = [];
   if (adminClips(l.id).length && (!l.cfg || r() < 0.5)) tries.push(() => clipFromAdmin(l, r));
   if (l.cfg) tries.push(async () => {
-    const st = await probe(l);
+    // 1) archive déjà en cache (instantané)  2) API rapide si elle répond  3) archive à lire (ou à préparer en arrière-plan)
+    let st = null;
+    if (!opts.seeded && !tarReady(l.cfg) && Date.now() >= rowsBlocked) {
+      try { st = await probe(l); } catch (e) { if (e.status !== 429 && !e.scan) throw e; }
+    }
     for (let i = 0; i < 3; i++) {
-      const c = st.mode === 'rows' ? await clipFromRows(l, st, r) : await clipFromTar(l, r, opts.seeded, opts.fast);
+      let c;
+      if (st && st.mode === 'rows' && !tarReady(l.cfg) && Date.now() >= rowsBlocked) {
+        try { c = await clipFromRows(l, st, r); } catch (e) { if (e.status !== 429) throw e; }
+      }
+      if (!c) c = await clipFromTar(l, r, opts.seeded, opts.fast);
       if (!opts.exclude || !opts.exclude.has(c.key) || i === 2) return c;
     }
   });
@@ -429,12 +437,14 @@ function profile(pid) {
 
 /* ---------------- parties solo ---------------- */
 // Au démarrage, prépare tranquillement les archives des langues courantes qui ne passent pas par l'API rapide
+// (les langues les plus courantes d'abord ; une archive à la fois pour ne pas surcharger le serveur)
 setTimeout(async () => {
-  for (const l of LANGS.filter(x => x.cfg && x.tier <= 2)) {
-    try { const st = await probe(l); if (st.mode === 'tar' && !tarReady(l.cfg)) await fillTar(l, 'dev'); } catch (e) { /* on réessaiera à la demande */ }
-    await new Promise(ok => setTimeout(ok, 8000));
+  for (const l of LANGS.filter(x => x.cfg).sort((a, b) => a.tier - b.tier)) {
+    if (!tarReady(l.cfg)) { try { await fillTar(l, 'dev'); } catch (e) { console.warn('[langue] préparation', l.id, e.message); } }
+    await new Promise(ok => setTimeout(ok, 1500));
   }
-}, 15000).unref();
+  console.log('[langue] archives prêtes :', Object.keys(tarPools).length);
+}, 5000).unref();
 
 const sessions = new Map();
 setInterval(() => { for (const [k, s] of sessions) if (Date.now() - s.touched > 3600e3) sessions.delete(k); }, 10 * 60000).unref();
@@ -512,13 +522,13 @@ async function testLang(id) {
   unavailable.delete(id);
   const c = await getClip(l, Math.random, {});
   const { buf } = await bufCache.get(c.key);
-  return { ok: true, source: c.key.split('|')[0] === 'gh' ? 'import' : (src[l.cfg] || {}).mode, kb: Math.round(buf.length / 1024), token: issueToken(c.key, c) };
+  return { ok: true, source: c.key.startsWith('gh|') ? 'import' : c.ready ? 'archive' : 'API rapide', kb: Math.round(buf.length / 1024), token: issueToken(c.key, c) };
 }
 function adminState() {
   const g = D();
   const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, xp: p.xp, level: level(p.xp).level, games: p.games, pct: p.rounds ? Math.round(100 * p.ok / p.rounds) : 0, banned: g.banned.includes(pid) })).sort((a, b) => b.xp - a.xp);
   return {
-    langs: langs().map(l => ({ ...l, clips: adminClips(l.id).length, source: l.cfg ? (src[l.cfg] ? src[l.cfg].mode : 'non testée') : (adminClips(l.id).length ? 'import' : 'aucune'), down: (unavailable.get(l.id) || 0) > Date.now(), stats: g.langStats[l.id] || [0, 0], builtin: LANGS.some(x => x.id === l.id) })),
+    langs: langs().map(l => ({ ...l, clips: adminClips(l.id).length, source: l.cfg ? (tarReady(l.cfg) ? 'archive (' + Object.values(tarPools[l.cfg]).reduce((a, x) => a + x.length, 0) + ' extraits en cache)' : src[l.cfg] ? (src[l.cfg].mode === 'rows' ? 'API rapide' : 'archive') : 'pas encore chargée') : (adminClips(l.id).length ? 'import' : 'aucune'), down: (unavailable.get(l.id) || 0) > Date.now(), stats: g.langStats[l.id] || [0, 0], builtin: LANGS.some(x => x.id === l.id) })),
     clips: g.clips, players, scores: g.scores.slice(-200).reverse(), daily: g.daily, today: dayKey(), modes: Object.fromEntries(Object.entries(MODES).map(([k, v]) => [k, v.label]))
   };
 }
