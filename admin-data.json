@@ -101,19 +101,28 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "voyages:restaurant~fast-food": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 1,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 10,
+   "games": 11,
    "impWins": 8,
-   "caught": 7,
-   "lc": 7,
+   "caught": 8,
+   "lc": 8,
    "lcWin": 5
   }
  },
  "stats": {
   "plays": {
-   "imposteur": 10
+   "imposteur": 11
   }
  }
 }
