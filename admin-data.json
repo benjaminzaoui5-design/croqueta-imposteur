@@ -47,19 +47,28 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "foot:deschamps~blanc": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 1,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 4,
+   "games": 5,
    "impWins": 3,
-   "caught": 3,
-   "lc": 3,
+   "caught": 4,
+   "lc": 4,
    "lcWin": 2
   }
  },
  "stats": {
   "plays": {
-   "imposteur": 4
+   "imposteur": 5
   }
  }
 }
