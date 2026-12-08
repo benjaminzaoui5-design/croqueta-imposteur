@@ -56,11 +56,20 @@
     "impWins": 0,
     "lc": 1,
     "lcWin": 0
+   },
+   "ecrans:les-minions~les-schtroumpfs": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 5,
-   "impWins": 3,
+   "games": 6,
+   "impWins": 4,
    "caught": 4,
    "lc": 4,
    "lcWin": 2
@@ -68,7 +77,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 5
+   "imposteur": 6
   }
  }
 }
