@@ -86,8 +86,18 @@ const GV={},SV={}; // vues des jeux en salon / jeux solo (remplies par les fichi
 let VIEW={name:'hub',id:null};
 let S=null,err='',lastChat=0,tick=null,LIVE=null;
 const view=$('view'),page=$('page'),roomwrap=$('roomwrap'),app=$('app'),side=$('side'),au=$('au');
+['app','board','roombar','msgs'].forEach(id=>MORPH.attach($(id)));
 const socket=io();
-const act=(type,data)=>socket.emit('act',{type,data});
+/* actions de jeu : identifiant unique (pas de double prise en compte), phase visée (pas d'action appliquée à la
+   question suivante après un ralentissement réseau) et accusé de réception du serveur */
+let actN=0,slowWarn=0;
+const act=(type,data)=>new Promise(res=>{
+ const msg={type,data,ph:S?S.phase:null,id:Date.now().toString(36)+(++actN)};
+ socket.timeout(6000).emit('act',msg,(e,r)=>{
+  if(e){if(Date.now()-slowWarn>8000){slowWarn=Date.now();toast('Connexion lente : ton action n’a pas encore été confirmée','bad')}return res({ok:false,why:'timeout'})}
+  res(r||{ok:true});
+ });
+});
 const join=o=>socket.emit(o.ev,{...o,avatar:MYAV,token});
 const myName=()=>(store.get('croq-name')||'').trim();
 
@@ -138,10 +148,10 @@ function setTheme(g){document.body.dataset.g=g||'';}
 
 /* ---------- Barre du haut ---------- */
 function topbar(){
- $('logo').innerHTML=LOGO+'<b>La Croqueta</b>';
+ if(!$('logo').firstChild)$('logo').innerHTML=LOGO+'<b>La Croqueta</b>';
  $('logo').onclick=()=>{if(S)return toast('Quitte le salon pour revenir à l’accueil');go('hub')};
  const nm=myName();
- $('mechip').innerHTML=avc(MYAV,32)+`<span>${esc(nm||'Mon profil')}</span>`;
+ const mh=avc(MYAV,32)+`<span>${esc(nm||'Mon profil')}</span>`;if($('mechip')._h!==mh){$('mechip').innerHTML=mh;$('mechip')._h=mh}
  $('mechip').onclick=()=>profileModal();
  $('navgames').setAttribute('aria-current',!S&&VIEW.name==='hub'?'page':'false');
  $('navstudio').setAttribute('aria-current',!S&&VIEW.name==='studio'?'page':'false');
@@ -302,7 +312,7 @@ function renderRoom(){
  setTheme(S.game);page.hidden=true;roomwrap.hidden=false;roomwrap.classList.remove('solo');const tv=!S.you;document.body.classList.toggle('tvmode',tv);side.hidden=tv;$('fab').hidden=tv;document.body.classList.add('in-room');
  roombar();if(S.you){renderChat();renderScores()}
  if(S.phase!==lastPhase){lastPhase=S.phase;if(S.phase!=='lobby'||lastSig)window.scrollTo({top:0,behavior:'instant'})}
- const sig=JSON.stringify({...S,chat:0,now:0});
+ const sig=JSON.stringify({...S,chat:0,now:0,ver:0});
  if(sig===lastSig&&app.dataset.room===S.code)return;lastSig=sig;app.dataset.room=S.code;
  if(S.phase==='lobby'){stopAudio();window.lgStop&&lgStop();app.className='stage lobbyst';return lobby()}
  app.className='stage play-'+S.game+' ph-'+S.phase;
@@ -318,10 +328,12 @@ function roombar(){
 }
 const inviteLink=()=>location.origin+location.pathname+'#'+S.code;
 function copyInvite(){navigator.clipboard?.writeText(inviteLink()).then(()=>toast('Lien d’invitation copié','good'),()=>toast('Copie impossible : '+inviteLink()))}
+let lastBoard='';
 function renderScores(){
  const sorted=S.players.slice().sort((a,b)=>b.score-a.score),hh=S.game==='jeopardy',lob=S.phase==='lobby';
  const prev={};$('board').querySelectorAll('[data-sc]').forEach(el=>prev[el.dataset.sc]=+el.textContent||0);
- $('board').innerHTML=`<div class="row" style="margin-bottom:8px"><h3 class="grow" style="margin:0;font-size:16px">${lob?'Joueurs':'Classement'}</h3><span class="badge">${S.players.filter(p=>p.online).length}/${S.maxPlayers}</span></div><ul class="plist">${(lob?S.players:sorted).map((p,i)=>`<li class="${p.online?'':'off'} ${p.id===me()?'me':''}">${lob?'':`<span class="rk">${hh&&p.id===S.hostId?'':i+1}</span>`}${avc(p.avatar,36)}<span class="nm">${esc(p.name)}${p.id===me()?' (toi)':''}<small>${p.id===S.hostId?(hh?'Animateur':'Hôte'):p.online?'':'Hors ligne'}</small></span>${lob||(hh&&p.id===S.hostId)?(p.id===S.hostId?ic('crown','sm'):''):`<b data-sc="${esc(p.id)}">${prev[p.id]??p.score}</b>`}</li>`).join('')}</ul>`;
+ const bh=`<div class="row" style="margin-bottom:8px"><h3 class="grow" style="margin:0;font-size:16px">${lob?'Joueurs':'Classement'}</h3><span class="badge">${S.players.filter(p=>p.online).length}/${S.maxPlayers}</span></div><ul class="plist">${(lob?S.players:sorted).map((p,i)=>`<li class="${p.online?'':'off'} ${p.id===me()?'me':''}">${lob?'':`<span class="rk">${hh&&p.id===S.hostId?'':i+1}</span>`}${avc(p.avatar,36)}<span class="nm">${esc(p.name)}${p.id===me()?' (toi)':''}<small>${p.id===S.hostId?(hh?'Animateur':'Hôte'):p.online?'':'Hors ligne'}</small></span>${lob||(hh&&p.id===S.hostId)?(p.id===S.hostId?ic('crown','sm'):''):`<b data-sc="${esc(p.id)}">${prev[p.id]??p.score}</b>`}</li>`).join('')}</ul>`;
+ if(bh===lastBoard&&S.players.every(p=>prev[p.id]===undefined||prev[p.id]===p.score))return;lastBoard=bh;$('board').innerHTML=bh;
  $('board').querySelectorAll('[data-sc]').forEach(el=>{const p=P(el.dataset.sc);if(p){const from=prev[p.id]??p.score;countTo(el,from,p.score);if(p.id===me()&&p.score>from&&typeof SND!=='undefined')SND.score(p.score-from)}});
 }
 function renderChat(){
@@ -445,8 +457,9 @@ socket.on('disconnect',()=>netUI(false));
 socket.on('joined',d=>{store.set('croq-room',d.code);try{history.replaceState(null,'','#'+d.code)}catch(e){}});
 socket.on('errorMsg',m=>{if(VIEW.name==='tv'){err=m;return render()}if(!S||rejoin){SND.leave();S=null;rejoin=false;lastSig='';stopAudio();store.del('croq-room');err=m;toast(m,'bad');render()}else toast(m,'bad')});
 socket.on('toast',m=>toast(m));
+socket.on('chat',m=>{if(!S)return;if(!S.chat.some(c=>c.at===m.at&&c.pid===m.pid))S.chat.push(m);if(S.chat.length>100)S.chat.shift();if(S.you)renderChat()});
 socket.on('kicked',()=>{SND.leave();S=null;store.del('croq-room');err="L'hôte t'a retiré du salon.";stopAudio();closeSide();render()});
-socket.on('state',st=>{const first=!S;S=st;rejoin=false;err='';if(first){lastSig='';window.scrollTo({top:0})}
+socket.on('state',st=>{if(S&&st.code===S.code&&st.ver&&S.ver>st.ver)return;const first=!S;S=st;rejoin=false;err='';if(first){lastSig='';window.scrollTo({top:0})}
  try{SND.state(st)}catch(e){console.warn(e)}
  if(autoSolo&&S.you&&S.phase==='lobby'&&isHost()&&S.game==='qpuc'){autoSolo=false;socket.emit('settings',{mode:'solo'});setTimeout(()=>socket.emit('start'),150)}
  if(autoSet&&S.you&&S.phase==='lobby'&&isHost()){const a=autoSet;autoSet=null;socket.emit('settings',a.settings);if(a.start)setTimeout(()=>socket.emit('start'),150)}

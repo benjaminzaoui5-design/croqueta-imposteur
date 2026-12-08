@@ -189,7 +189,7 @@ const SND=(()=>{
  let btFound=null;
  G.blindtest=(p,s,me)=>{
   const g=s.g,o=p.g,K=s.code+g.index;
-  if(s.phase==='loading'&&p.phase!=='loading'&&g.index>=0)A.once(K+'next','bt-next');
+  if((s.phase==='loading'&&p.phase!=='loading'&&g.index>=0)||(g.index>o.index&&o.index>=0))A.once(s.code+'nx'+(s.phase==='loading'?g.index+1:g.index),'bt-next');
   if(s.phase==='reveal'&&p.phase!=='reveal'){revealOpen=true;A.media(false);
    A.once(K+'rev','bt-reveal',{force:true,pr:2});const f=(g.mine||{});if(Object.keys(f).length)A.once(K+'ok','bt-ok',{delay:.5,force:true})}
   if(s.phase!=='reveal')revealOpen=false;

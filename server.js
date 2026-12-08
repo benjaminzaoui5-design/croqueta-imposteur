@@ -18,7 +18,7 @@ app.get(['/', '/index.html'], (_, res) => res.sendFile(path.join(__dirname, 'ind
 app.get('/dishes.js', (_, res) => res.type('application/javascript').sendFile(path.join(__dirname, 'dishes.js')));
 app.get('/rappers.js', (_, res) => res.type('application/javascript').sendFile(path.join(__dirname, 'rappers.js')));
 // fichiers de l'interface (liste fermée : aucun autre fichier du dépôt n'est servi)
-const CLIENT = new Set(['audio.js', 'sons.js', 'app.css', 'games.css', 'art.js', 'core.js', 'boot.js', 'g-imposteur.js', 'g-jeopardy.js', 'g-blindtest.js', 'g-quiz.js', 'g-foodle.js', 'g-rapdle.js', 'g-langue.js', 'g-qpuc.js', 'g-studio.js', 'studio.css', 'qimport.js']);
+const CLIENT = new Set(['morph.js', 'audio.js', 'sons.js', 'app.css', 'games.css', 'art.js', 'core.js', 'boot.js', 'g-imposteur.js', 'g-jeopardy.js', 'g-blindtest.js', 'g-quiz.js', 'g-foodle.js', 'g-rapdle.js', 'g-langue.js', 'g-qpuc.js', 'g-studio.js', 'studio.css', 'qimport.js']);
 const DOWNLOADS = { 'modele-qpuc.xlsx': 'xlsx', 'modele-jeopardy.xlsx': 'xlsx', 'modele-qpuc.csv': 'csv', 'modele-jeopardy.csv': 'csv', 'modele-qpuc.docx': 'docx', 'modele-jeopardy.docx': 'docx', 'modele-qpuc.json': 'json', 'modele-jeopardy.json': 'json' };
 app.get('/modeles/:f', (req, res, next) => {
   const k = DOWNLOADS[req.params.f]; if (!k) return next();
@@ -36,6 +36,7 @@ const PLAYS = {};
 const plays = () => { const d = store.get(); d.stats = d.stats || {}; d.stats.plays = d.stats.plays || {}; return d.stats.plays; };
 const countPlay = g => { const p = plays(); p[g] = (p[g] || 0) + 1; PLAYS.dirty = true; };
 setInterval(() => { if (PLAYS.dirty) { PLAYS.dirty = false; store.save(); } }, 15 * 60000).unref();
+app.get('/api/perf', (_, res) => res.json({ ...PERF, rooms: rooms.size, mem: Math.round(process.memoryUsage().rss / 1048576) }));
 app.get('/api/live', (_, res) => {
   const list = [...rooms.values()];
   const byGame = {}; list.forEach(r => { byGame[r.game] = (byGame[r.game] || 0) + 1; });
@@ -218,18 +219,31 @@ function view(room, me) {
     code: room.code, game: room.game, isPublic: room.isPublic, hostId: room.hostId, phase: room.phase,
     settings: room.settings, cats: GAMES[room.game].cats, maxPlayers: GAMES[room.game].max || MAX_PLAYERS,
     players: room.players.map(p => ({ id: p.id, name: p.name, online: p.online, score: p.score, avatar: p.avatar })),
-    deadline: room.deadline, dur: room.deadline ? Math.max(1, room.deadline - room.dlStart) : 0, now: Date.now(), you: me ? { id: me.id } : null,
+    deadline: room.deadline, dur: room.deadline ? Math.max(1, room.deadline - room.dlStart) : 0, now: Date.now(), ver: room.ver || 0, you: me ? { id: me.id } : null,
     chat: room.chat.slice(-60), g: safeView(room, me),
     boards: room.phase === 'lobby' && GAMES[room.game].boards ? GAMES[room.game].boards(room) : undefined
   };
 }
 
+// Diffusion de l'état : plusieurs actions dans le même instant (réponses simultanées) ne donnent qu'un envoi,
+// et un joueur ne reçoit rien si sa vue n'a pas changé (inutile de lui faire retraiter un état identique).
+const PERF = { sent: 0, skipped: 0, bytes: 0, flushes: 0, ms: 0 };
+function flush(room) {
+  room._bc = false; const t0 = Date.now(); PERF.flushes++;
+  room.ver = (room.ver || 0) + 1;
+  room.players.forEach(p => {
+    if (!p.socketId) return;
+    const v = view(room, p), key = JSON.stringify({ ...v, now: 0, ver: 0 });
+    if (p._sentTo === p.socketId && p._sent === key) { PERF.skipped++; return; }
+    p._sentTo = p.socketId; p._sent = key; PERF.sent++; PERF.bytes += key.length;
+    io.to(p.socketId).emit('state', v);
+  });
+  // écrans partagés (télévision) : vue sans joueur, donc sans les réponses
+  if (room.screens && room.screens.size) { const v = view(room, null); room.screens.forEach(id => io.to(id).emit('state', v)); }
+  PERF.ms += Date.now() - t0;
+}
 const ctx = {
-  broadcast(room) {
-    room.players.forEach(p => { if (p.socketId) io.to(p.socketId).emit('state', view(room, p)); });
-    // écrans partagés (télévision) : vue sans joueur, donc sans les réponses
-    if (room.screens && room.screens.size) { const v = view(room, null); room.screens.forEach(id => io.to(id).emit('state', v)); }
-  },
+  broadcast(room) { if (room._bc) return; room._bc = true; setImmediate(() => { if (rooms.get(room.code) === room || room.screens) flush(room); }); },
   emitTo(p, ev, data) { if (p.socketId) io.to(p.socketId).emit(ev, data); }
 };
 
@@ -316,13 +330,23 @@ io.on('connection', socket => {
     if (!room || !me) return;
     const t = clean(text, 200); if (!t) return;
     const now = Date.now(); if (me.lastChat && now - me.lastChat < 700) return; me.lastChat = now;
-    room.chat.push({ pid: me.id, name: me.name, text: t, at: now }); if (room.chat.length > 100) room.chat.shift();
-    ctx.broadcast(room);
+    const m = { pid: me.id, name: me.name, text: t, at: now };
+    room.chat.push(m); if (room.chat.length > 100) room.chat.shift();
+    // message ciblé : seul le chat se met à jour chez les autres, pas toute la partie
+    room.players.forEach(p => { if (p.socketId) { io.to(p.socketId).emit('chat', m); if (p._sent) p._sent = ''; } });
+    if (room.screens) room.screens.forEach(id => io.to(id).emit('chat', m));
   });
-  socket.on('act', ({ type, data } = {}) => {
-    if (!room || !me) return;
+  socket.on('act', (msg, ack) => {
+    const done = r => { if (typeof ack === 'function') ack(r); };
+    const { type, data, ph, id } = msg || {};
+    if (!room || !me) return done({ ok: false, why: 'salon' });
+    // action pensée pour une autre phase (réseau lent, reconnexion) : ignorée plutôt qu'appliquée à la mauvaise question
+    if (ph && ph !== room.phase) return done({ ok: false, why: 'phase' });
+    // double envoi (double clic, renvoi après reconnexion) : une seule prise en compte
+    if (id) { me._acts = me._acts || []; if (me._acts.includes(id)) return done({ ok: true, dup: true }); me._acts.push(id); if (me._acts.length > 40) me._acts.shift(); }
     const h = GAMES[room.game].events[type];
-    if (h) { try { h(room, me, data, ctx); } catch (e) { console.error('[action ' + room.game + '/' + type + ']', e); } }
+    if (h) { try { h(room, me, data, ctx); } catch (e) { console.error('[action ' + room.game + '/' + type + ']', e); return done({ ok: false, why: 'erreur' }); } }
+    done({ ok: true });
   });
   socket.on('leave', () => { if (room && me) { const r = room, p = me; room = null; me = null; removePlayer(r, p); } });
   socket.on('disconnect', () => {
