@@ -41,7 +41,7 @@ GV.qpuc=function(){
   :(host&&!tv&&!g.pres&&!['result'].includes(ph)?`<div class="qp-hostbar">${['rev','trans','intro','turnend'].includes(ph)?`<button class="btn xs ghost" id="qpnext">${ic('arrow','sm')} Suivant</button>`:''}<button class="btn xs ghost" id="qppause">${ic(g.paused?'play':'pause','sm')} ${g.paused?'Reprendre':'Pause'}</button>${['q','q3','ans','check','sq'].includes(ph)?`<button class="btn xs ghost" id="qpskip">${ic('skip','sm')} Passer la question</button>`:''}</div>`:'');
  /* ----- carte question ----- */
  const qcard=(withText=true)=>g.q?`<div class="qp-card ${ph==='rev'?'rev':''}"><div class="qp-tag"><span>${esc(g.q.theme||'')}</span>${g.q.pts?`<b>${g.q.pts} pt${g.q.pts>1?'s':''}</b>`:''}</div>${withText&&g.q.text?`<p id="qptext" data-full="${esc(g.q.text)}"></p>`:''}</div>`:'';
- const reveal=()=>g.answer&&ph==='rev'?`<div class="qp-ans rise"><small>La réponse</small><b>${esc(g.answer.a)}</b>${g.lastOk?`<p>${avc(avOf(g.lastOk),28)} <span><b>${esc(nameOf(g.lastOk))}</b> marque ${g.pts} point${g.pts>1?'s':''}</span></p>`:'<p class="muted">Personne n’a trouvé.</p>'}${tv?'':`<button class="qp-rep" id="qprep">${ic('flag','sm')} Signaler une erreur</button>`}</div>`:'';
+ const reveal=(who=true)=>g.answer&&ph==='rev'?`<div class="qp-ans rise"><small>La réponse</small><b>${esc(g.answer.a)}</b>${!who?'':g.lastOk?`<p>${avc(avOf(g.lastOk),28)} <span><b>${esc(nameOf(g.lastOk))}</b> marque ${g.pts} point${g.pts>1?'s':''}</span></p>`:'<p class="muted">Personne n’a trouvé.</p>'}${tv?'':`<button class="qp-rep" id="qprep">${ic('flag','sm')} Signaler une erreur</button>`}</div>`:'';
  /* ----- buzzer ----- */
  const canBuzz=!tv&&!pres&&['q','q3'].includes(ph)&&g.eligible.includes(mine)&&g.buzzOpen&&!g.paused;
  const amCont=!tv&&!pres&&C.some(p=>p.id===mine);
@@ -102,7 +102,7 @@ GV.qpuc=function(){
   const m=g.mine,keep=$('qpi')?$('qpi').value:'';
   body=`<div class="qp-solo"><div class="qp-prog"><span>Question ${g.qn} / ${g.count}</span><span class="tbar"><i style="width:${100*g.qn/g.count}%"></i></span></div>${qcard()}
   ${ph==='sq'?(m?`<div class="qp-turn ${m.ok?'okb':'kob'}">${ic(m.ok?'check':'x','sm')} ${m.ok?(m.close?'Accepté (orthographe approchée) · +':'Bonne réponse · +')+m.pts:'Ce n’est pas ça…'}<span class="muted">${S.players.length>1?' · on attend les autres':''}</span></div>`:`<form class="qp-form" id="qps"><label class="sr" for="qpi">Ta réponse</label><input class="input" id="qpi" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Ta réponse…" value="${esc(keep)}"><button class="btn primary">${ic('send','sm')} Valider</button></form>`):''}
-  ${ph==='rev'?`${reveal().replace(/<p>.*<\/p>/s,'')}<div class="qp-all">${C.map(p=>{const x=(g.all||{})[p.id];return `<span class="${x&&x.ok?'ok':'ko'}">${avc(p.avatar,26)}<b>${esc(p.name)}</b><em>${x?esc(x.text):'—'}</em>${x&&x.ok?'+'+x.pts:''}</span>`}).join('')}</div>`:''}</div>${presBox()}`;
+  ${ph==='rev'?`${reveal(false)}<div class="qp-all">${C.map(p=>{const x=(g.all||{})[p.id];return `<span class="${x&&x.ok?'ok':'ko'}">${avc(p.avatar,26)}<b>${esc(p.name)}</b><em>${x?esc(x.text):'—'}</em>${x&&x.ok?'+'+x.pts:''}</span>`}).join('')}</div>`:''}</div>${presBox()}`;
  }else{
   /* manches à buzzer : 9 points, partie rapide, équipes, départage */
   const ids=g.round==='tie'?(g.tieIds||[]):g.round==='r1'?g.alive:C.map(p=>p.id);

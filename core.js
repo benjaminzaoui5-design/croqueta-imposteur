@@ -147,6 +147,8 @@ function topbar(){
  $('mechip').innerHTML=avc(MYAV,32)+`<span>${esc(nm||'Mon profil')}</span>`;
  $('mechip').onclick=()=>profileModal();
  $('navgames').setAttribute('aria-current',!S&&VIEW.name==='hub'?'page':'false');
+ $('navstudio').setAttribute('aria-current',!S&&VIEW.name==='studio'?'page':'false');
+ $('navstudio').onclick=()=>{if(S)return toast('Quitte le salon pour ouvrir le Studio');go('studio')};
  $('navgames').onclick=()=>{if(S)return toast('Quitte le salon pour revenir à l’accueil');go('hub')};
 }
 
@@ -182,6 +184,8 @@ const withName=fn=>{const n=myName();if(n)fn(n);else profileModal(fn)};
 
 /* ---------- Navigation ---------- */
 function go(name,id,push=true){
+ if(VIEW.name==='studio'&&typeof SD!=='undefined'&&SD.cur&&SD.saveT){clearTimeout(SD.saveT);SD.saveT=0;sSave()}
+ if(!(name==='studio'&&String(id||'').startsWith('edit/'))&&typeof SD!=='undefined')SD.cur=null;
  VIEW={name,id:id||null};
  if(push){try{history.pushState(null,'',name==='hub'?location.pathname:'#/'+name+(id?'/'+id:''))}catch(e){}}
  render();window.scrollTo({top:0,behavior:'instant'});
@@ -240,9 +244,11 @@ function hub(){
   <div class="live-strip">${LIVE?`<span class="badge live">${LIVE.online} joueur${LIVE.online>1?'s':''} en ligne</span><span class="badge">${ic('grid','sm')} ${LIVE.roomCount} salon${LIVE.roomCount>1?'s':''} ouvert${LIVE.roomCount>1?'s':''}</span>`:''}</div>
  </div>${heroArt()}</section>
  ${pub.length?`<section style="margin-bottom:30px"><div class="sec-head"><h2>Parties publiques en attente</h2></div><div class="pubrooms" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">${pub.map(r=>`<button type="button" data-room="${esc(r.code)}">${ic(GAMES[r.game]?.ico||'gamepad')}<span class="grow"><b>${esc(GAMES[r.game]?.name||r.game)}</b><br><small class="muted">Salon de ${esc(r.host)} · ${r.players}/${r.max}</small></span>${ic('arrow','sm')}</button>`).join('')}</div></section>`:''}
+ <section class="hub-studio"><div class="hs-art">${ART.studio()}</div><div class="hs-txt"><span class="badge g">${ic('wand','sm')} Nouveau</span><h2>Croqueta Studio</h2><p>Crée tes propres parties de Question pour une Croquette et de Jeopardy : éditeur visuel, import de fichiers Excel, Word ou PDF, modèles à remplir et génération par IA.</p><div class="row"><button class="btn primary" id="hubstudio">${ic('edit','sm')} Ouvrir le Studio</button><button class="btn ghost" id="hubpre">${ic('grid','sm')} Parties prêtes à jouer</button></div></div></section>
  <section><div class="sec-head"><h2>Tous les jeux</h2><span class="tiny">${ORDER_G.length} jeux · nouveautés régulières</span></div>
  <div class="games">${ORDER_G.map(gameCard).join('')}</div></section></div>`;
  page.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>go('game',b.dataset.open));
+ $('hubstudio').onclick=()=>go('studio');$('hubpre').onclick=()=>go('studio','presets');
  page.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>withName(n=>join({ev:'join',code:b.dataset.room,name:n})));
  const jf=$('jf');jf.onsubmit=e=>{e.preventDefault();const c=$('cd').value.trim().toUpperCase();if(c.length!==4){err='Le code fait 4 lettres.';return render()}withName(n=>join({ev:'join',code:c,name:n}))};
  $('cd').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'')};
@@ -263,9 +269,11 @@ function gamePage(id){
  <div class="or">ou avec un code</div>
  <form id="jf" class="row" style="flex-wrap:nowrap"><label class="sr" for="cd">Code du salon</label><input class="input code" id="cd" maxlength="4" placeholder="CODE" autocomplete="off" style="flex:1"><button class="btn">${ic('join')}<span class="sr">Rejoindre</span></button></form>
  <p class="err">${esc(err)}</p>
+ ${id==='qpuc'||id==='jeopardy'?`<div class="or">Ta partie</div><div class="gp-studio">${[['presets','grid','Prédéfinie'],['new/'+id,'edit','Créer'],['import','upload','Importer'],['ai','sparkles','Générer par IA'],['','layers','Mes créations'],['lib','globe','Partagées']].map(([r,i,l])=>`<button type="button" data-st="${r}">${ic(i,'sm')}<span>${l}</span></button>`).join('')}</div>`:''}
  ${pub.length?`<div class="or">Salons publics</div><div class="pubrooms">${pub.map(r=>`<button type="button" data-room="${esc(r.code)}">${avc(r.avatar,32)}<span class="grow">Salon de <b>${esc(r.host)}</b><br><small class="muted">${r.players}/${r.max} joueurs</small></span>${ic('arrow','sm')}</button>`).join('')}</div>`:''}
  </aside></div></div>`;
  $('bk').onclick=()=>go('hub');
+ page.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const r=b.dataset.st;if(r==='lib'){if(typeof SD!=='undefined'){SD.libGame=id;SD.lib=null}go('studio')}else if(r===''){if(typeof SD!=='undefined')SD.filter='all';go('studio')}else{if(r==='import'&&typeof SD!=='undefined')SD.imp=null;go('studio',r)}});
  const nmv=()=>{const v=$('nm').value.trim();if(!v){err='Choisis un pseudo.';$('nm').focus();toast('Choisis un pseudo','bad');return null}store.set('croq-name',v);topbar();return v};
  $('nm').onchange=()=>{const v=$('nm').value.trim();if(v){store.set('croq-name',v);topbar()}};
  $('edav').onclick=()=>profileModal();
@@ -357,9 +365,9 @@ const SETTINGS={
  quiz:st=>[['level','Difficulté','target',['Facile','Moyen','Difficile','Mélange'].map(x=>[x,x])],['count','Questions','list',[5,10,15,20,30].map(n=>[n,n])],['time','Temps par question','clock',[[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']]],['cat','Thème','book',S.cats.map(c=>[c,c]),'select']],
  blindtest:st=>[['cat','Catégorie','music',S.cats.map(c=>[c,c]),'select'],['rounds',"Nombre d'extraits",'list',[5,10,15,20,30].map(n=>[n,n])],['time','Temps par extrait','clock',[[15,'15 s'],[20,'20 s'],[30,'30 s']]]],
  langue:st=>[['mode','Mode','target',[['facile','Facile'],['intermediaire','Intermédiaire'],['expert','Expert']]],['rounds','Manches','list',[5,10,15,20].map(n=>[n,n])]],
- qpuc:st=>{const m=st.mode,L=[['mode','Mode de jeu','gamepad',[['classique','Classique (3 manches)'],['rapide','Partie rapide (9 points)'],['suite','4 à la suite'],['duel','Duel (face-à-face)'],['equipes','Équipes'],['solo','Entraînement'],['perso','Personnalisé']],'select'],
+ qpuc:st=>{const m=st.mode,L=[['pack','Questions','layers',[['','Banque Croqueta (1 008 questions)'],...((S.g&&S.g.packs)||[]).map(p=>[p.id,'Création : '+p.title])],'select'],['mode','Mode de jeu','gamepad',[['classique','Classique (3 manches)'],['rapide','Partie rapide (9 points)'],['suite','4 à la suite'],['duel','Duel (face-à-face)'],['equipes','Équipes'],['solo','Entraînement'],['perso','Personnalisé']],'select'],
   ...(m!=='solo'?[['host','Animation','mic',[['auto','Automatique'],['presentateur','Avec présentateur']]]]:[]),
-  ['theme','Thème des questions','book',S.cats.map(c=>[c,c]),'select'],['level','Difficulté','target',[['mix','Mélange'],['1','Facile'],['2','Moyen'],['3','Difficile']]]];
+  ...(st.pack?[]:[['theme','Thème des questions','book',S.cats.map(c=>[c,c]),'select'],['level','Difficulté','target',[['mix','Mélange'],['1','Facile'],['2','Moyen'],['3','Difficile']]]])];
   if(['classique','rapide','perso','equipes'].includes(m))L.push(['target',m==='equipes'?'Score à atteindre':'Points pour gagner la manche 1','trophy',[5,7,9,12,15].map(n=>[n,n])]);
   if(['classique','suite','perso'].includes(m))L.push(['suiteTime','Temps du 4 à la suite','clock',[[20,'20 s'],[30,'30 s'],[40,'40 s'],[60,'60 s']]]);
   if(['classique','duel','perso'].includes(m))L.push(['faceTarget','Points du face-à-face','flag',[8,12,16,20].map(n=>[n,n])]);
@@ -367,7 +375,9 @@ const SETTINGS={
   if(m==='solo')L.push(['count','Questions','list',[10,15,20,30].map(n=>[n,n])]);
   if(m==='perso')L.push(['r1','Manche 1 : 9 points','check',[[1,'Oui'],[0,'Non']]],['r2','Manche 2 : 4 à la suite','check',[[1,'Oui'],[0,'Non']]],['r3','Manche 3 : face-à-face','check',[[1,'Oui'],[0,'Non']]]);
   return L},
- jeopardy:st=>[['board','Plateau','grid',[['random','Questions Croqueta au hasard'],...(S.boards||[]).map(b=>[b.id,b.name+(b.mine?' (importé)':'')])],'select'],...(st.board==='random'?[['themes','Thèmes','list',[3,4,5,6].map(n=>[n,n])],['casino','Cases casino','roulette',[[0,'Aucune'],[1,'1'],[2,'2']]]]:[])]
+ jeopardy:st=>{const pk=/^pack:/.test(st.board);return [['board','Plateau','grid',[['random','Questions Croqueta au hasard'],...(S.boards||[]).map(b=>[b.id,(b.pack?'Création : ':'')+b.name+(b.mine?' (importé)':'')])],'select'],...(st.board==='random'?[['themes','Thèmes','list',[3,4,5,6].map(n=>[n,n])],['casino','Cases casino','roulette',[[0,'Aucune'],[1,'1'],[2,'2']]]]:[]),
+  ...(pk?[]:[['dd','Daily Double','star',[[0,'Aucun'],[1,'1'],[2,'2']]],['final','Final Jeopardy','flag',[[0,'Non'],[1,'Oui']]],['time','Temps pour buzzer','clock',[[0,'Illimité'],[15,'15 s'],[30,'30 s'],[60,'60 s']]]]),
+  ['teams','Équipes','users',[[0,'Non'],[2,'2'],[3,'3'],[4,'4']]]]}
 };
 function settingHTML([k,label,icon,opts,type],st,h){
  const val=st[k];
@@ -409,7 +419,8 @@ function lobbyExtra(h,st){
   return `${t}<div class="qp-lobinfo"><div><b>${ic('tv','sm')} Écran partagé</b><span>Affiche le plateau sur une télé ou un 2e écran. Les joueurs gardent leur téléphone comme buzzer.</span></div><div class="row"><a class="btn sm" href="${tvl}" target="_blank" rel="noopener">${ic('tv','sm')} Ouvrir l’écran TV</a><button class="btn sm ghost" id="cptv">${ic('copy','sm')} Copier le lien</button></div></div>
   <p class="tiny" style="margin:12px 0 0">${st.host==='presentateur'?(h?"Tu es le présentateur : tu vois les réponses, tu valides les réponses orales, tu gères les buzzers, la pause et les points. Tu ne joues pas.":"L'hôte présente la partie : réponds à l'oral quand tu as buzzé."):"Mode automatique : le site pose les questions, gère le chrono et vérifie les réponses écrites (accents et petites fautes tolérés)."}${S.g&&S.g.bank?` · ${fmt(S.g.bank)} questions et 98 face-à-face, rédigés avec l’IA et relus, mais pas vérifiés un par un : signale toute erreur pendant la partie.`:''}</p>`}
  if(S.game==='jeopardy'){const b=(S.boards||[]).find(x=>x.id===st.board);
-  return `${b?`<p class="muted" style="margin:14px 0 0">Thèmes : <b style="color:var(--text)">${b.cats.map(esc).join(' · ')}</b></p>`:''}
+  let t='';if(st.teams&&S.g&&S.g.teams){const tm=S.g.teams,ids=S.g.teamIds||[];t=`<div class="teampick">${ids.map(k=>`<div class="tcol" style="--tc:${TEAMC[k]}"><button class="btn sm" data-team="${k}" aria-pressed="${tm[me()]===k}" ${me()===S.hostId?'disabled':''}>${ic('users','sm')} ${TEAMN[k]}</button><ul>${S.players.filter(p=>tm[p.id]===k).map(p=>`<li>${avc(p.avatar,24)} ${esc(p.name)}</li>`).join('')}</ul></div>`).join('')}</div>`}
+  return `${t}${b&&b.cats.length?`<p class="muted" style="margin:14px 0 0">Thèmes : <b style="color:var(--text)">${b.cats.map(esc).join(' · ')}</b></p>`:''}${b&&b.pack?`<p class="muted" style="margin:14px 0 0">${ic('layers','sm')} Partie créée avec Croqueta Studio : ses réglages (valeurs, Daily Double, Final, temps) s'appliquent.</p>`:''}
   ${h?`<form class="row" id="jimf" style="margin-top:14px;flex-wrap:nowrap"><label class="sr" for="ji">Lien JeopardyLabs</label><input class="input" id="ji" placeholder="Importer un plateau : jeopardylabs.com/play/…" maxlength="200"><button class="btn">${ic('download','sm')} Importer</button></form>`:''}
   <p class="tiny" style="margin:12px 0 0">${h?"Tu es l'animateur : tu verras les réponses, tu valideras et tu pourras corriger les points.":"L'hôte est l'animateur de la partie."}</p>`}
  return '';
@@ -440,8 +451,9 @@ socket.on('toast',m=>toast(m));
 socket.on('kicked',()=>{S=null;store.del('croq-room');err="L'hôte t'a retiré du salon.";stopAudio();closeSide();render()});
 socket.on('state',st=>{const first=!S;S=st;rejoin=false;err='';if(first){lastSig='';window.scrollTo({top:0})}
  if(autoSolo&&S.you&&S.phase==='lobby'&&isHost()&&S.game==='qpuc'){autoSolo=false;socket.emit('settings',{mode:'solo'});setTimeout(()=>socket.emit('start'),150)}
+ if(autoSet&&S.you&&S.phase==='lobby'&&isHost()){const a=autoSet;autoSet=null;socket.emit('settings',a.settings);if(a.start)setTimeout(()=>socket.emit('start'),150)}
  render()});
-let autoSolo=false;
+let autoSolo=false,autoSet=null;
 socket.on('guessResult',r=>{
  if(r.got.length)toast(r.got.map(g=>({title:'Titre',artist:'Artiste',work:'Bonne réponse'}[g.key]+' +'+g.pts)).join(' · ')+' !','good');
  else toast('« '+r.text+' » : raté','bad');

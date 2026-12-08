@@ -2,6 +2,8 @@
 const E = require('./qengine');
 const { clean, shuffle } = require('./util');
 const store = require('./store');
+const studio = require('./studio');
+const hostToken = room => { const h = room.players.find(p => p.id === room.hostId); return h ? h.token : ''; };
 let CTX = null;
 const bc = room => CTX && CTX.broadcast(room);
 
@@ -366,7 +368,8 @@ module.exports = {
     ['r1', 'r2', 'r3'].forEach(k => { if (s[k] === 0 || s[k] === 1) st[k] = s[k]; });
     if ([2, 3, 4].includes(s.teams)) { st.teams = s.teams; room.teams = {}; }
     if ([10, 15, 20, 30].includes(s.count)) st.count = s.count;
-    if (typeof s.pack === 'string' && s.pack.length <= 40) st.pack = s.pack;
+    if (s.pack === '') st.pack = '';
+    else if (typeof s.pack === 'string' && s.pack.length <= 20 && studio.usable(s.pack, hostToken(room), 'qpuc')) st.pack = s.pack;
   },
   start(room, ctx) {
     CTX = ctx;
@@ -393,8 +396,8 @@ module.exports = {
     // partie personnalisée du Studio
     let pack = null;
     if (st.pack) {
-      const studio = require('./studio');
       pack = studio.qpucPack(st.pack);
+      studio.played(st.pack);
       if (!pack) return 'Cette création est introuvable.';
       if (plan.some(r => r.startsWith('r1') || r === 'team' || r === 'solo' || r === 'tie') && !pack.nine.length) return "Cette création n'a pas de questions « 9 points gagnants ».";
       if (plan.some(r => r.startsWith('r2')) && !pack.suite.length) return "Cette création n'a pas de questions « 4 à la suite ».";
@@ -412,7 +415,12 @@ module.exports = {
   },
   view(room, me) {
     const g = room.g, st = room.settings;
-    if (!g) return { teams: st.mode === 'equipes' ? teamsOf(room) : null, bank: E.stats().questions };
+    if (!g) {
+      const amHost = me && me.id === room.hostId;
+      const packs = amHost ? studio.listFor(me.token, 'qpuc') : [];
+      if (st.pack && !packs.some(p => p.id === st.pack)) packs.unshift({ id: st.pack, title: studio.title(st.pack) || 'Création partagée' });
+      return { teams: st.mode === 'equipes' ? teamsOf(room) : null, bank: E.stats().questions, packs, packTitle: st.pack ? studio.title(st.pack) : '' };
+    }
     const amPres = me && me.id === presId(room);
     const phase = room.phase;
     const showAns = phase === 'rev' || phase === 'result' || amPres || (phase === 'check' && g.pend && me && g.pend.by === me.id);

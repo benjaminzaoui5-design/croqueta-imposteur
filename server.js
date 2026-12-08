@@ -9,6 +9,8 @@ const store = require('./store');
 const daily = require('./daily');
 const GAMES = { imposteur: require('./imposteur'), jeopardy: require('./jeopardy'), blindtest: require('./blindtest'), quiz: require('./quiz'), langue: require('./langue'), qpuc: require('./qpuc') };
 const qengine = require('./qengine');
+const studio = require('./studio');
+const ai = require('./ai');
 const lg = require('./lg');
 
 const app = express();
@@ -17,6 +19,11 @@ app.get('/dishes.js', (_, res) => res.type('application/javascript').sendFile(pa
 app.get('/rappers.js', (_, res) => res.type('application/javascript').sendFile(path.join(__dirname, 'rappers.js')));
 // fichiers de l'interface (liste fermée : aucun autre fichier du dépôt n'est servi)
 const CLIENT = new Set(['app.css', 'games.css', 'art.js', 'core.js', 'boot.js', 'g-imposteur.js', 'g-jeopardy.js', 'g-blindtest.js', 'g-quiz.js', 'g-foodle.js', 'g-rapdle.js', 'g-langue.js', 'g-qpuc.js', 'g-studio.js', 'studio.css', 'qimport.js']);
+const DOWNLOADS = { 'modele-qpuc.xlsx': 'xlsx', 'modele-jeopardy.xlsx': 'xlsx', 'modele-qpuc.csv': 'csv', 'modele-jeopardy.csv': 'csv', 'modele-qpuc.docx': 'docx', 'modele-jeopardy.docx': 'docx', 'modele-qpuc.json': 'json', 'modele-jeopardy.json': 'json' };
+app.get('/modeles/:f', (req, res, next) => {
+  const k = DOWNLOADS[req.params.f]; if (!k) return next();
+  res.type(k === 'csv' ? 'text/csv; charset=utf-8' : k).attachment(req.params.f).sendFile(path.join(__dirname, req.params.f), e => e && next());
+});
 app.get('/:f', (req, res, next) => {
   if (!CLIENT.has(req.params.f)) return next();
   res.set('Cache-Control', 'no-cache');
@@ -46,7 +53,7 @@ app.post('/api/hit', express.json({ limit: '2kb' }), (req, res) => { const g = r
 app.get('/api/daily', (_, res) => res.json(daily.todayOverrides()));
 app.get('/admin', (_, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 const jsonSmall = express.json({ limit: '64kb' }), jsonBig = express.json({ limit: '5mb' });
-app.use((req, res, next) => (req.path === '/api/admin/lg/clip' ? jsonBig : jsonSmall)(req, res, next));
+app.use((req, res, next) => (req.path === '/api/admin/lg/clip' || /^\/api\/studio\/(save|sync|ai)$/.test(req.path) ? jsonBig : jsonSmall)(req, res, next));
 
 // ---------- Devine la langue (solo) ----------
 const hits = new Map();
@@ -55,7 +62,26 @@ const limit = (req, res, next) => {
   if (h.length >= 40) return res.status(429).json({ error: 'Trop de requêtes, patiente un peu.' });
   h.push(now); hits.set(k, h); next();
 };
-const api = fn => async (req, res) => { try { res.json(await fn(req.body || {}, req)); } catch (e) { res.status(400).json({ error: e.message || 'Erreur' }); } };
+const api = fn => async (req, res) => { try { res.json(await fn(req.body || {}, req)); } catch (e) { res.status(e.code && e.code >= 400 && e.code < 600 ? e.code : 400).json({ error: e.message || 'Erreur' }); } };
+const limitN = (n, ms = 60000) => (req, res, next) => {
+  const k = req.ip + '|' + req.path + '|' + n, now = Date.now(), h = (hits.get(k) || []).filter(t => now - t < ms);
+  if (h.length >= n) return res.status(429).json({ error: 'Trop de requêtes, patiente un peu.' });
+  h.push(now); hits.set(k, h); next();
+};
+// ---------- Croqueta Studio ----------
+const tok = b => String(b.t || b.token || '').slice(0, 60);
+app.post('/api/studio/mine', limitN(60), api(b => ({ list: studio.mine(tok(b)), status: studio.status(), ai: ai.status(studio.hash(tok(b))) })));
+app.post('/api/studio/lib', limitN(60), api(b => ({ list: studio.library(b, tok(b)) })));
+app.post('/api/studio/get', limitN(120), api(b => { const c = studio.get(String(b.id || ''), tok(b)); if (!c) throw new Error('Création introuvable ou privée.'); return c; }));
+app.post('/api/studio/save', limitN(150), api(b => studio.save(tok(b), b.c, b.name)));
+app.post('/api/studio/sync', limitN(10), api(b => ({ restored: studio.sync(tok(b), b.items, b.name) })));
+app.post('/api/studio/del', limitN(30), api(b => ({ ok: studio.del(tok(b), String(b.id || '')) })));
+app.post('/api/studio/dup', limitN(20), api(b => studio.dup(tok(b), String(b.id || ''), b.name)));
+app.post('/api/studio/rate', limitN(30), api(b => studio.rate(tok(b), String(b.id || ''), b.stars)));
+app.post('/api/studio/report', limitN(10), api(b => ({ ok: studio.report(tok(b), String(b.id || ''), b.reason) })));
+app.post('/api/studio/fav', limitN(60), api(b => ({ ok: studio.fav(tok(b), String(b.id || ''), !!b.on) })));
+app.post('/api/studio/ai', limitN(6), api(b => ai.generate(studio.hash(tok(b)), b)));
+app.get('/api/studio/presets', (_, res) => res.json({ themes: qengine.stats().themes, jeopardy: GAMES.jeopardy.boards() }));
 app.get('/lg/a/:t', lg.serveAudio);
 app.post('/api/lg/start', limit, api(async b => { const r = await lg.soloStart(b); countPlay('langue'); return r; }));
 app.post('/api/lg/go', api(b => lg.soloGo(b)));
@@ -97,6 +123,8 @@ app.get('/api/admin/state', auth, (_, res) => {
     data: store.get(), rooms: liveRooms(), boards: GAMES.jeopardy.boards(), qbank: qengine.stats()
   });
 });
+app.get('/api/admin/studio', auth, (_, res) => res.json({ list: studio.adminList(), status: studio.status(), ai: ai.status('admin') }));
+app.post('/api/admin/studio-hide', auth, (req, res) => { try { studio.adminHide(String(req.body.id || ''), !!req.body.on); res.json({ ok: true }); } catch (e) { res.status(400).json({ error: e.message }); } });
 app.post('/api/admin/qreport-del', auth, (req, res) => {
   const d = store.get(); d.qreports = (d.qreports || []).filter(r => r.id !== String(req.body.id || ''));
   store.save(); res.json({ ok: true });
@@ -191,7 +219,7 @@ function view(room, me) {
     players: room.players.map(p => ({ id: p.id, name: p.name, online: p.online, score: p.score, avatar: p.avatar })),
     deadline: room.deadline, dur: room.deadline ? Math.max(1, room.deadline - room.dlStart) : 0, now: Date.now(), you: me ? { id: me.id } : null,
     chat: room.chat.slice(-60), g: safeView(room, me),
-    boards: room.phase === 'lobby' && GAMES[room.game].boards ? GAMES[room.game].boards() : undefined
+    boards: room.phase === 'lobby' && GAMES[room.game].boards ? GAMES[room.game].boards(room) : undefined
   };
 }
 
@@ -317,4 +345,4 @@ setInterval(() => {
 }, 60 * 1000);
 
 const PORT = process.env.PORT || 3000;
-store.load().finally(() => server.listen(PORT, () => console.log(`La Croqueta – jeux en ligne sur http://localhost:${PORT} · sauvegarde admin : ${store.status()}`)));
+Promise.all([store.load(), studio.load()]).finally(() => server.listen(PORT, () => console.log(`La Croqueta – jeux en ligne sur http://localhost:${PORT} · sauvegarde admin : ${store.status()}`)));

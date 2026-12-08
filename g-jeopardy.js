@@ -14,22 +14,58 @@ GV.jeopardy=function(){
   <span class="jp-nm">${esc(p.name)}${p.id===me()?' (toi)':''}</span>
   <b class="jp-sc ${p.score<0?'neg':''}" data-js="${esc(p.id)}">${p.score}</b>
   ${h&&S.phase!=='result'?`<span class="adj"><button data-adj="${esc(p.id)}" data-d="${-step}" aria-label="Retirer ${step} points à ${esc(p.name)}">${ic('minus','sm')}</button><button data-adj="${esc(p.id)}" data-d="${step}" aria-label="Ajouter ${step} points à ${esc(p.name)}">${ic('plus','sm')}</button></span>`:''}</div>`).join('')}</div>`;
- const status=S.phase==='board'?(g.controller===me()?'<b>Tu as la main</b> : choisis une case':`${avc(avOf(g.controller),26)}<span><b>${esc(nameOf(g.controller))}</b> a la main</span>`)
+ const teamBar=g.teams&&g.teamScores?`<div class="tscores">${(g.teamIds||[]).map(t=>`<span style="--tc:${TEAMC[t]}"><b>${g.teamScores[t]}</b>${TEAMN[t]}</span>`).join('')}</div>`:'';
+ const status=S.phase==='dd'?`${ic('star','sm')}<span><b>Daily Double</b> pour ${esc(nameOf(g.controller))}</span>`:S.phase.startsWith('final')?`${ic('flag','sm')}<span><b>Final Jeopardy</b></span>`:S.phase==='board'?(g.controller===me()?'<b>Tu as la main</b> : choisis une case':`${avc(avOf(g.controller),26)}<span><b>${esc(nameOf(g.controller))}</b> a la main</span>`)
   :S.phase==='question'?(h?'Lis la question, les candidats buzzent':'Buzze si tu as la réponse'):S.phase==='answer'?`${avc(avOf(g.buzzer),26)}<span><b>${esc(nameOf(g.buzzer))}</b> répond</span>`:S.phase==='reveal'?'Réponse':'';
  const head=`<div class="jhead"><div class="jlogo">JEOPARDY<span>${esc(g.board||'La Croqueta')}</span></div><div class="jstatus">${status}</div></div>`;
  const bindAdj=()=>{app.querySelectorAll('[data-adj]').forEach(b=>b.onclick=()=>act('adjust',{id:b.dataset.adj,d:+b.dataset.d}));app.querySelectorAll('[data-js]').forEach(el=>{const p=P(el.dataset.js);if(p&&prev[p.id]!==undefined)countTo(el,prev[p.id],p.score)})};
- if(S.phase==='result'){app.innerHTML=`<div class="jeo">${head}<div class="jfinal"><span class="jk">Fin de l’émission</span><h2>Le grand gagnant</h2></div>${podium(S.hostId)}${endButtons()}</div>`;return bindEnd()}
+ if(S.phase==='result'){const ts=g.teamScores,best=ts?Object.keys(ts).sort((a,b)=>ts[b]-ts[a])[0]:null;app.innerHTML=`<div class="jeo">${head}<div class="jfinal"><span class="jk">Fin de l’émission</span><h2>${best?'Victoire des '+TEAMN[best]:'Le grand gagnant'}</h2></div>${teamBar}${g.fin&&g.fin.all?finalTable(true):''}${podium(S.hostId)}${S.you?endButtons():''}</div>`;return S.you&&bindEnd()}
+ /* ----- Final Jeopardy ----- */
+ function finalTable(done){return `<div class="card flat jfin-t"><table class="tbl"><tbody>${Object.entries(g.fin.all||{}).map(([id,x])=>`<tr><td>${avc(avOf(id),26)} ${esc(nameOf(id))}</td><td>« ${esc(x.ans||'—')} »</td><td class="n">${x.ok===true?'+':x.ok===false?'−':''}${x.bet}</td><td>${x.ok===true?ic('check','sm'):x.ok===false?ic('x','sm'):(isHost()&&!done?`<button class="btn xs ok" data-fj="${esc(id)}" data-ok="1">${ic('check','sm')}</button> <button class="btn xs ko" data-fj="${esc(id)}" data-ok="0">${ic('x','sm')}</button>`:'…')}</td></tr>`).join('')}</tbody></table></div>`}
+ if(S.phase==='finalbet'||S.phase==='finalq'||S.phase==='finalrev'){
+  const f=g.fin,meC=S.you&&!h,my=P(me());let body=`<div class="qbig open"><small>${ic('flag','sm')} Final Jeopardy · ${esc(f.cat||'')}</small>${S.phase==='finalbet'?`<h3>${ic('star','xl')} Misez !</h3><p class="long" style="text-align:center">La catégorie est annoncée. Chaque joueur mise une partie de ses points en secret, puis la question s'affiche pour tout le monde.</p>`:`<p>${esc(f.q||'')}</p>`}</div>`;
+  if(S.deadline)body+=`<div class="jctl">${tring(64,6)}</div>`;
+  if(S.phase==='finalbet'){
+   if(meC)body+=f.myBet!=null?`<p class="jnote">${ic('check','sm')} Mise enregistrée : <b>${f.myBet}</b>. On attend les autres…</p>`:`<form class="jform" id="fbf"><label class="sr" for="fbi">Ta mise</label><input class="input" id="fbi" type="number" inputmode="numeric" min="0" max="${Math.max(0,my?my.score:0)}" value="${Math.max(0,Math.floor((my?my.score:0)/2))}"><button class="btn primary">${ic('check','sm')} Miser (max ${Math.max(0,my?my.score:0)})</button></form>`;
+   body+=`<p class="jnote">${f.bets.length} mise${f.bets.length>1?'s':''} reçue${f.bets.length>1?'s':''}</p>`;
+  }else if(S.phase==='finalq'){
+   if(meC&&f.myBet!=null)body+=`<form class="jform" id="faf"><label class="sr" for="fai">Ta réponse</label><input class="input" id="fai" maxlength="80" autocomplete="off" placeholder="Ta réponse…" value="${esc($('fai')?$('fai').value:f.myAns)}"><button class="btn primary">${ic('send','sm')} ${f.myAns?'Modifier':'Envoyer'}</button></form>${f.myAns?`<p class="jnote">${ic('check','sm')} Réponse enregistrée : « ${esc(f.myAns)} »</p>`:''}`;
+   body+=`<p class="jnote">${f.answered.length} réponse${f.answered.length>1?'s':''} reçue${f.answered.length>1?'s':''}</p>`;
+   if(h)body+=`<div class="hostbox"><small>${ic('eye','sm')} Vue animateur · réponse</small><div class="ans"><b>${esc(f.a||'')}</b></div></div>`;
+  }else{
+   body+=h?`<div class="hostbox"><small>${ic('eye','sm')} Valide chaque réponse · attendu : <b>${esc(f.a||'')}</b></small>${finalTable(false)}</div>`:`<p class="jnote">L’animateur valide les réponses…</p>`;
+  }
+  if(h)body+=`<div class="jctl"><button class="btn ghost sm" id="fskip">${ic('skip','sm')} Terminer sans le Final</button></div>`;
+  app.innerHTML=`<div class="jeo">${head}${teamBar}${body}${podiums}</div>`;
+  if($('fbf'))$('fbf').onsubmit=e=>{e.preventDefault();act('finalbet',+$('fbi').value)};
+  if($('faf')){const i=$('fai');if(document.activeElement!==$('ci'))i.focus({preventScroll:true});$('faf').onsubmit=e=>{e.preventDefault();act('finalans',i.value)}}
+  app.querySelectorAll('[data-fj]').forEach(b=>b.onclick=()=>act('finaljudge',{id:b.dataset.fj,ok:b.dataset.ok==='1'}));
+  if($('fskip'))$('fskip').onclick=()=>act('finalskip');
+  if(S.deadline)timer();
+  return bindAdj();
+ }
  if(S.phase==='board'){
   jLastQ='';
   const can=h||g.controller===me();
   const heads=g.cats.map(c=>`<div class="hd">${jico(c)}<span>${esc(c)}</span></div>`).join('');
   const cells=g.values.map((v,i)=>g.cats.map((c,ci)=>{const u=g.used[ci][i];return `<button class="cell ${can&&!u?'can':''} ${u?'used':''}" data-c="${ci}" data-i="${i}" ${u||!can?'disabled':''} aria-label="${esc(c)} pour ${v}" style="animation-delay:${(i*cols+ci)*.025}s">${u?'':v}</button>`}).join('')).join('');
-  app.innerHTML=`<div class="jeo">${head}<div class="scroll jscroll"><div class="board" style="grid-template-columns:repeat(${cols},minmax(var(--cw,92px),1fr))">${heads}${cells}</div></div>${podiums}${h?`<div class="jhost"><span class="tiny">${ic('crown','sm')} Animateur : choisis une case pour le joueur ou laisse-le choisir. Les boutons + et − corrigent les scores.</span><button class="btn sm ghost" id="end">${ic('flag','sm')} Terminer la partie</button></div>`:''}</div>`;
+  const extras=[g.ddCount?`${ic('star','sm')} ${g.ddCount} Daily Double caché${g.ddCount>1?'s':''}`:'',g.hasFinal?`${ic('flag','sm')} Final Jeopardy à la fin`:''].filter(Boolean);
+  app.innerHTML=`<div class="jeo">${head}${teamBar}<div class="scroll jscroll"><div class="board" style="grid-template-columns:repeat(${cols},minmax(var(--cw,92px),1fr))">${heads}${cells}</div></div>${extras.length?`<p class="jnote">${extras.join(' · ')}</p>`:''}${podiums}${h?`<div class="jhost"><span class="tiny">${ic('crown','sm')} Animateur : choisis une case pour le joueur ou laisse-le choisir. Les boutons + et − corrigent les scores.</span><button class="btn sm ghost" id="end">${ic('flag','sm')} Terminer la partie</button></div>`:''}</div>`;
   app.querySelectorAll('.cell:not(:disabled)').forEach(b=>b.onclick=()=>{b.classList.add('zoom');act('pick',{c:+b.dataset.c,i:+b.dataset.i})});
   if(h)$('end').onclick=()=>act('endgame');
   return bindAdj();
  }
  const q=g.cur,qk=q.cat+q.value+(q.q||''),fresh=jLastQ!==qk;jLastQ=qk;
+ /* ----- Daily Double ----- */
+ if(S.phase==='dd'){
+  const mine=g.controller===me(),p=P(g.controller),max=Math.max(p?p.score:0,Math.max(...g.values));
+  app.innerHTML=`<div class="jeo">${head}${teamBar}<div class="qbig casino dd ${fresh?'open':''}"><small>${esc(q.cat)}</small><h3>${ic('star','xl')} Daily Double</h3><p><b>${esc(nameOf(g.controller))}</b> mise entre 5 et ${max} points, puis répond seul.</p></div>
+  ${mine?`<form class="jform" id="ddf"><label class="sr" for="ddi">Ta mise</label><input class="input" id="ddi" type="number" inputmode="numeric" min="5" max="${max}" value="${Math.min(max,Math.max(5,Math.round(max/2)))}"><button class="btn primary">${ic('check','sm')} Je mise</button></form>`:`<p class="jnote">${esc(nameOf(g.controller))} choisit sa mise…</p>`}
+  ${h?`<div class="jctl"><button class="btn ghost" id="pass">${ic('skip','sm')} Passer la case</button></div>`:''}${podiums}</div>`;
+  if($('ddf'))$('ddf').onsubmit=e=>{e.preventDefault();act('wager',+$('ddi').value)};
+  if(h)$('pass').onclick=()=>act('pass');
+  return bindAdj();
+ }
  /* ----- case Casino ----- */
  if(q.casino){
   const bt=g.bet,mine=g.controller===me(),pl=S.players.find(p=>p.id===g.controller),max=Math.max(500,pl?pl.score:0);
@@ -67,14 +103,16 @@ GV.jeopardy=function(){
   return bindAdj();
  }
  const long=(q.q||'').length>110||(q.q||'').split('\n').length>2;
- const card=`<div class="qbig ${fresh?'open':''}"><small>${jico(q.cat)} ${esc(q.cat)} · <b>${q.value}</b></small>${q.q?`<p class="${long?'long':''}">${esc(q.q)}</p>`:''}${pics(q.qi)}</div>`;
+ const aud=q.media&&/\.(mp3|ogg|wav|m4a)(\?|$)/i.test(q.media)?`<audio controls src="${esc(q.media)}" preload="none"></audio>`:q.media?`<a class="btn sm ghost" href="${esc(q.media)}" target="_blank" rel="noopener noreferrer">${ic('link','sm')} Ouvrir le média</a>`:'';
+ const card=`<div class="qbig ${fresh?'open':''}"><small>${jico(q.cat)} ${esc(q.cat)} · <b>${q.dd?'Daily Double · mise '+q.wager:q.value}</b></small>${q.q?`<p class="${long?'long':''}">${esc(q.q)}</p>`:''}${pics(q.qi)}${aud}${S.phase==='question'&&S.deadline?`<div class="qtm">${tring(56,5)}</div>`:''}</div>`;
  const failed=g.failed.length?`<p class="jnote">${ic('x','sm')} Déjà tenté : ${g.failed.map(id=>esc(nameOf(id))).join(', ')}</p>`:'';
- const answer=(q.a||(q.ai&&q.ai.length))?`<div class="ans">${q.a?`<b>${esc(q.a)}</b>`:''}${pics(q.ai)}</div>`:'';
- const canBuzz=!!S.you&&!h&&!g.failed.includes(me())&&S.phase==='question';
+ const answer=(q.a||(q.ai&&q.ai.length))?`<div class="ans">${q.a?`<b>${esc(q.a)}</b>`:''}${pics(q.ai)}${h&&q.hint?`<p>${ic('info','sm')} Indice à donner si besoin : ${esc(q.hint)}</p>`:''}</div>`:'';
+ const canBuzz=!!S.you&&!h&&!g.failed.includes(me())&&!(g.teams&&g.failed.some(f=>g.teams[f]===g.teams[me()]))&&S.phase==='question';
  const buzzer=`<div class="jbz"><button id="bz" ${canBuzz?'':'disabled'} aria-label="Buzzer"><span>${canBuzz?'BUZZ':'Déjà tenté'}</span></button><p class="tiny">${canBuzz?'Ou appuie sur la barre d’espace':'Attends la prochaine question'}</p></div>`;
  if(S.phase==='question'){
   app.innerHTML=`<div class="jeo">${head}${card}${!S.you?'':h?`<div class="hostbox"><small>${ic('eye','sm')} Vue animateur · réponse</small>${answer||'<span class="muted">Pas de réponse enregistrée</span>'}<p class="tiny">Lis la question à voix haute. Le premier qui buzze répond.</p><div class="row"><button class="btn ghost" id="pass">${ic('eye','sm')} Personne ne trouve : révéler</button></div></div>`:buzzer}${failed}${podiums}</div>`;
   if(h)$('pass').onclick=()=>act('pass');else if(canBuzz)$('bz').onclick=()=>{$('bz').classList.add('hit');act('buzz')};
+  if(S.deadline)timer();
   return bindAdj();
  }
  if(S.phase==='answer'){

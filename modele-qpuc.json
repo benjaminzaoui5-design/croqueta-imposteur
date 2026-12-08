@@ -1,0 +1,129 @@
+{
+ "game": "qpuc",
+ "title": "Ma partie",
+ "desc": "Description de la partie",
+ "nine": [
+  {
+   "cat": "Géographie",
+   "q": "Quelle est la capitale du Japon ?",
+   "a": "Tokyo",
+   "alt": [
+    "Tokio"
+   ],
+   "diff": 1,
+   "pts": 1
+  },
+  {
+   "cat": "Histoire",
+   "q": "En quelle année a eu lieu la prise de la Bastille ?",
+   "a": "1789",
+   "alt": [],
+   "diff": 1,
+   "pts": 1
+  },
+  {
+   "cat": "Sciences",
+   "q": "Quel savant a formulé la théorie de la relativité ?",
+   "a": "Albert Einstein",
+   "alt": [
+    "Einstein"
+   ],
+   "diff": 2,
+   "pts": 2
+  },
+  {
+   "cat": "Cinéma",
+   "q": "Quel réalisateur a signé « Pulp Fiction » ?",
+   "a": "Quentin Tarantino",
+   "alt": [
+    "Tarantino"
+   ],
+   "diff": 2,
+   "pts": 2
+  },
+  {
+   "cat": "Culture générale",
+   "q": "Quel compositeur a écrit « Le Boléro » ?",
+   "a": "Maurice Ravel",
+   "alt": [
+    "Ravel"
+   ],
+   "diff": 3,
+   "pts": 3
+  }
+ ],
+ "suite": [
+  {
+   "cat": "Sport",
+   "q": "Combien de joueurs compte une équipe de basket sur le terrain ?",
+   "a": "5",
+   "alt": [
+    "cinq"
+   ],
+   "order": 1
+  },
+  {
+   "cat": "Sport",
+   "q": "Quel tournoi de tennis se joue sur gazon ?",
+   "a": "Wimbledon",
+   "alt": [],
+   "order": 2
+  },
+  {
+   "cat": "Sport",
+   "q": "Dans quel sport fait-on une mêlée ?",
+   "a": "Le rugby",
+   "alt": [
+    "rugby"
+   ],
+   "order": 3
+  },
+  {
+   "cat": "Sport",
+   "q": "Combien d’anneaux compte le drapeau olympique ?",
+   "a": "5",
+   "alt": [
+    "cinq"
+   ],
+   "order": 4
+  },
+  {
+   "cat": "Musique",
+   "q": "Quel groupe britannique comptait John Lennon ?",
+   "a": "Les Beatles",
+   "alt": [
+    "Beatles",
+    "The Beatles"
+   ],
+   "order": 1
+  }
+ ],
+ "face": [
+  {
+   "cat": "Monuments",
+   "a": "La tour Eiffel",
+   "alt": [
+    "tour Eiffel"
+   ],
+   "clues": [
+    "Plus de 300 artistes ont signé une pétition contre ma construction.",
+    "Je mesure environ 330 mètres.",
+    "J’ai été construite pour l’Exposition universelle de 1889.",
+    "Je suis le monument le plus célèbre de Paris."
+   ]
+  },
+  {
+   "cat": "Personnalités",
+   "a": "Marie Curie",
+   "alt": [
+    "Curie"
+   ],
+   "clues": [
+    "Je suis née à Varsovie en 1867.",
+    "J’ai découvert le polonium et le radium.",
+    "Je suis la première femme à avoir reçu un prix Nobel.",
+    "J’ai reçu deux prix Nobel."
+   ]
+  }
+ ]
+}

@@ -66,7 +66,17 @@ function login(msg=''){
 async function load(){
  try{ST=await api('/api/admin/state');render()}catch(e){try{sessionStorage.removeItem('croq-admin')}catch(_){}login(e.message)}
 }
-let LGS=null,LGE=null;
+let LGS=null,LGE=null,SDA=null;
+async function sdLoadAdmin(){try{SDA=await api('/api/admin/studio');if(TAB==='studio')render()}catch(e){toast(e.message)}}
+function sdAdmin(){
+ if(!SDA){sdLoadAdmin();return '<p>Chargement…</p>'}
+ const L=SDA.list.filter(c=>!Q||(c.title+' '+c.author).toLowerCase().includes(Q.toLowerCase())),st=SDA.status||{};
+ const G={qpuc:'Question pour une Croquette',jeopardy:'Jeopardy'};
+ return `<p>Créations publiques du Croqueta Studio et créations signalées. Masquer une création la retire de la bibliothèque et des liens de partage ; son auteur la garde dans « Mes créations ». Remettre en ligne efface ses signalements.</p>
+ <p style="color:var(--mute)">${st.count||0} créations en mémoire. ${st.persist==='ok'?'Sauvegarde chiffrée sur GitHub active.':'Sauvegarde GitHub : '+esc(st.persist)+' (sans elle, les créations repartent à zéro au redémarrage du serveur ; chaque joueur garde une copie dans son navigateur).'} ${SDA.ai&&SDA.ai.enabled?'Génération IA active ('+esc(SDA.ai.model)+', '+SDA.ai.siteLeft+' générations restantes aujourd\'hui).':'Génération IA désactivée (clé ANTHROPIC_API_KEY absente).'}</p>
+ <div class="row" style="margin-bottom:10px"><label for="q" class="sr">Rechercher</label><input id="q" placeholder="Rechercher un titre ou un auteur…" value="${esc(Q)}" style="flex:1"></div>
+ ${L.length?`<div class="scroll"><table><thead><tr><th>Création</th><th>Jeu</th><th>Auteur</th><th>Parties / note</th><th>Signalements</th><th></th></tr></thead><tbody>${L.map(c=>`<tr class="${c.hidden?'off':''}"><td><b>${esc(c.title)}</b>${c.hidden?' <span class="tag">masquée</span>':''}<br><small style="color:var(--mute)">${esc(c.visibility==='public'?'Publique':c.visibility==='unlisted'?'Lien privé':'Privée')} · ${c.count} questions · <a href="/#/studio/c/${esc(c.id)}" target="_blank" rel="noopener">voir</a></small></td><td>${G[c.game]||esc(c.game)}</td><td>${esc(c.author||'—')}</td><td>${c.plays} · ${c.rating==null?'—':c.rating+'/5 ('+c.votes+')'}</td><td>${c.reports.length?c.reports.map(r=>`<div><small>${new Date(r.at).toLocaleDateString('fr-FR')}</small> ${esc(r.reason)}</div>`).join(''):'—'}</td><td><button class="btn sm ${c.hidden?'good':'bad'}" data-sdh="${esc(c.id)}|${c.hidden?0:1}">${c.hidden?'Remettre en ligne':'Masquer'}</button></td></tr>`).join('')}</tbody></table></div>`:'<p style="color:var(--mute)">Aucune création publique ni signalée pour le moment.</p>'}`;
+}
 async function lgLoadAdmin(){try{LGS=await api('/api/admin/lg');if(TAB==='langue')render()}catch(e){toast(e.message)}}
 function lgAdmin(){
  if(!LGS){lgLoadAdmin();return '<p>Chargement…</p>'}
@@ -110,7 +120,7 @@ const GAMES=[['foodle','Foodle'],['rapdle:facile','Rapdle facile'],['rapdle:norm
 function render(){
  const d=ST.data;
  const status=ST.configured&&ST.status==='ok'?`<div class="note ok">Sauvegarde GitHub active : tes modifications sont gardées pour toujours.</div>`:`<div class="note warn">${esc(ST.status)}</div>`;
- const tabs=[['days','Réponses du jour'],['rooms','Salons en direct'],['tracks','Blind test'],['jeo','Jeopardy'],['quiz','Quiz'],['langue','Devine la langue'],['qpuc','Questions (QPUC)']];
+ const tabs=[['days','Réponses du jour'],['rooms','Salons en direct'],['tracks','Blind test'],['jeo','Jeopardy'],['quiz','Quiz'],['langue','Devine la langue'],['qpuc','Questions (QPUC)'],['studio','Studio']];
  let body='';
  if(TAB==='days'){
   const opts=g=>(g==='foodle'?ST.dishes:ST.rappers[g.split(':')[1]]);
@@ -140,6 +150,7 @@ function render(){
   body=search+`<div class="scroll"><table><thead><tr><th>Thème</th><th>Niveau</th><th>Question</th><th>Bonne réponse</th><th>Active</th></tr></thead><tbody>${list.map(x=>{const off=d.disabled.quiz.includes(x.key);return `<tr class="${off?'off':''}"><td>${esc(x.cat)}</td><td>${['','Facile','Moyen','Difficile'][x.diff]}</td><td>${esc(x.q)}</td><td>${esc(x.a)}</td><td><input type="checkbox" aria-label="Active" data-dis="quiz|${esc(x.key)}" ${off?'':'checked'}></td></tr>`}).join('')}</tbody></table></div>`;
  }
  if(TAB==='langue')body=lgAdmin();
+ if(TAB==='studio')body=sdAdmin();
  if(TAB==='qpuc'){const b=ST.qbank,r=(d.qreports||[]).slice().reverse();
   body=`<p>Banque commune à Question pour une Croquette et Jeopardy : <b>${b.questions}</b> questions et <b>${b.clues}</b> séries d'indices pour le face-à-face. Elles ont été rédigées avec l'IA et relues, sans vérification source par source.</p><div class="scroll" style="margin-bottom:18px"><table><thead><tr><th>Thème</th><th>Questions</th><th>Facile / moyen / difficile</th><th>Face-à-face</th></tr></thead><tbody>${b.themes.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.q}</td><td>${t.d.join(' / ')}</td><td>${t.f}</td></tr>`).join('')}</tbody></table></div><h3>Questions signalées par les joueurs (${r.length})</h3>${r.length?`<div class="scroll"><table><thead><tr><th>Question</th><th>Réponse</th><th>Par</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x.q)}${x.custom?' <span class="tag">création</span>':''}</td><td>${esc(x.a)}</td><td>${esc(x.by)}<br><small>${new Date(x.at).toLocaleString('fr-FR')}</small></td><td><button class="btn sm alt" data-qrd="${esc(x.id)}">Traité</button></td></tr>`).join('')}</tbody></table></div>`:'<p style="color:var(--mute)">Aucun signalement pour le moment.</p>'}`}
  const keep=document.activeElement&&document.activeElement.id==='q';
@@ -149,7 +160,8 @@ function render(){
  clearInterval(refresh);if(TAB==='rooms')refresh=setInterval(()=>{if(!document.querySelector('.rej input:focus'))load()},5000);
 }
 function bind(){
- app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;Q='';render()});
+ app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;Q='';if(TAB==='studio')SDA=null;render()});
+ app.querySelectorAll('[data-sdh]').forEach(b=>b.onclick=async()=>{const [id,on]=b.dataset.sdh.split('|');try{await api('/api/admin/studio-hide',{id,on:on==='1'});toast(on==='1'?'Création masquée':'Création remise en ligne');await sdLoadAdmin()}catch(e){toast(e.message)}});
  app.querySelectorAll('[data-qrd]').forEach(b=>b.onclick=()=>api('/api/admin/qreport-del',{id:b.dataset.qrd}).then(()=>{toast('Signalement retiré');load()}).catch(e=>toast(e.message)));
  $('rl').onclick=load;
  if($('q'))$('q').oninput=e=>{Q=e.target.value;render()};

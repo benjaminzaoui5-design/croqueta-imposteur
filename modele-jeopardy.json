@@ -1,0 +1,131 @@
+{
+ "game": "jeopardy",
+ "title": "Mon Jeopardy",
+ "desc": "Description",
+ "cats": [
+  {
+   "name": "Football",
+   "items": [
+    {
+     "value": 100,
+     "q": "Quel pays a remporté la Coupe du monde 2018 ?",
+     "a": "La France",
+     "alt": [
+      "France"
+     ],
+     "hint": "",
+     "media": ""
+    },
+    {
+     "value": 200,
+     "q": "Quel joueur a remporté le Ballon d’or 2022 ?",
+     "a": "Karim Benzema",
+     "alt": [
+      "Benzema"
+     ],
+     "hint": "Il a joué au Real Madrid",
+     "media": ""
+    },
+    {
+     "value": 300,
+     "q": "Quel club joue au stade Vélodrome ?",
+     "a": "L’Olympique de Marseille",
+     "alt": [
+      "OM",
+      "Marseille"
+     ],
+     "hint": "",
+     "media": ""
+    },
+    {
+     "value": 400,
+     "q": "Qui a marqué deux buts de la tête en finale 1998 ?",
+     "a": "Zinédine Zidane",
+     "alt": [
+      "Zidane"
+     ],
+     "hint": "",
+     "media": ""
+    },
+    {
+     "value": 500,
+     "q": "Quel joueur détient le record de 13 buts en une Coupe du monde (1958) ?",
+     "a": "Just Fontaine",
+     "alt": [
+      "Fontaine"
+     ],
+     "hint": "",
+     "media": ""
+    }
+   ]
+  },
+  {
+   "name": "Cinéma",
+   "items": [
+    {
+     "value": 100,
+     "q": "Quel sorcier a une cicatrice en forme d’éclair ?",
+     "a": "Harry Potter",
+     "alt": [
+      "Harry"
+     ],
+     "hint": "",
+     "media": ""
+    },
+    {
+     "value": 200,
+     "q": "Quel film de 2011 réunit Omar Sy et François Cluzet ?",
+     "a": "Intouchables",
+     "alt": [],
+     "hint": "",
+     "media": ""
+    },
+    {
+     "value": 300,
+     "q": "Quel réalisateur a signé « Inception » ?",
+     "a": "Christopher Nolan",
+     "alt": [
+      "Nolan"
+     ],
+     "hint": "",
+     "media": ""
+    },
+    {
+     "value": 400,
+     "q": "Quel film a remporté la Palme d’or 2019 ?",
+     "a": "Parasite",
+     "alt": [],
+     "hint": "",
+     "media": "https://exemple.fr/affiche.jpg"
+    },
+    {
+     "value": 500,
+     "q": "Quel film de Fritz Lang (1927) met en scène un robot ?",
+     "a": "Metropolis",
+     "alt": [],
+     "hint": "",
+     "media": ""
+    }
+   ]
+  }
+ ],
+ "jset": {
+  "values": [
+   100,
+   200,
+   300,
+   400,
+   500
+  ],
+  "dd": 1,
+  "time": 0,
+  "final": {
+   "cat": "Culture générale",
+   "q": "Quel peintre a réalisé « Guernica » ?",
+   "a": "Pablo Picasso",
+   "alt": [
+    "Picasso"
+   ]
+  }
+ }
+}
