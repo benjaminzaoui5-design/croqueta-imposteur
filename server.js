@@ -14,7 +14,33 @@ const app = express();
 app.get(['/', '/index.html'], (_, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/dishes.js', (_, res) => res.type('application/javascript').sendFile(path.join(__dirname, 'dishes.js')));
 app.get('/rappers.js', (_, res) => res.type('application/javascript').sendFile(path.join(__dirname, 'rappers.js')));
+// fichiers de l'interface (liste fermée : aucun autre fichier du dépôt n'est servi)
+const CLIENT = new Set(['app.css', 'games.css', 'art.js', 'core.js', 'boot.js', 'g-imposteur.js', 'g-jeopardy.js', 'g-blindtest.js', 'g-quiz.js', 'g-foodle.js', 'g-rapdle.js', 'g-langue.js', 'g-qpuc.js', 'studio.js', 'studio.css', 'qimport.js']);
+app.get('/:f', (req, res, next) => {
+  if (!CLIENT.has(req.params.f)) return next();
+  res.set('Cache-Control', 'no-cache');
+  res.type(req.params.f.endsWith('.css') ? 'text/css' : 'application/javascript').sendFile(path.join(__dirname, req.params.f), e => e && next());
+});
 app.get('/health', (_, res) => res.send('ok'));
+// accueil : joueurs en ligne, salons publics en attente, jeux populaires
+const PLAYS = {};
+const plays = () => { const d = store.get(); d.stats = d.stats || {}; d.stats.plays = d.stats.plays || {}; return d.stats.plays; };
+const countPlay = g => { const p = plays(); p[g] = (p[g] || 0) + 1; PLAYS.dirty = true; };
+setInterval(() => { if (PLAYS.dirty) { PLAYS.dirty = false; store.save(); } }, 15 * 60000).unref();
+app.get('/api/live', (_, res) => {
+  const list = [...rooms.values()];
+  const byGame = {}; list.forEach(r => { byGame[r.game] = (byGame[r.game] || 0) + 1; });
+  const p = plays(), popular = Object.entries(p).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map(e => e[0]);
+  res.json({
+    online: io.engine.clientsCount,
+    roomCount: list.length, rooms: byGame, popular,
+    publicRooms: list.filter(r => r.isPublic && r.phase === 'lobby' && r.players.some(x => x.online)).slice(0, 12).map(r => {
+      const h = r.players.find(x => x.id === r.hostId) || r.players[0];
+      return { code: r.code, game: r.game, players: r.players.length, max: GAMES[r.game].max || MAX_PLAYERS, host: h ? h.name : '?', avatar: h ? h.avatar : null };
+    })
+  });
+});
+app.post('/api/hit', express.json({ limit: '2kb' }), (req, res) => { const g = req.body && req.body.game; if (['foodle', 'rapdle', 'langue'].includes(g)) countPlay(g); res.json({ ok: true }); });
 app.get('/api/daily', (_, res) => res.json(daily.todayOverrides()));
 app.get('/admin', (_, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 const jsonSmall = express.json({ limit: '64kb' }), jsonBig = express.json({ limit: '5mb' });
@@ -29,7 +55,7 @@ const limit = (req, res, next) => {
 };
 const api = fn => async (req, res) => { try { res.json(await fn(req.body || {}, req)); } catch (e) { res.status(400).json({ error: e.message || 'Erreur' }); } };
 app.get('/lg/a/:t', lg.serveAudio);
-app.post('/api/lg/start', limit, api(b => lg.soloStart(b)));
+app.post('/api/lg/start', limit, api(async b => { const r = await lg.soloStart(b); countPlay('langue'); return r; }));
 app.post('/api/lg/go', api(b => lg.soloGo(b)));
 app.post('/api/lg/answer', api(b => lg.soloAnswer(b)));
 app.post('/api/lg/next', limit, api(b => lg.soloNext(b)));
@@ -228,7 +254,7 @@ io.on('connection', socket => {
     room.players = room.players.filter(p => p.online);
     stopGame(room);
     const err = GAMES[room.game].start(room, ctx);
-    if (err) { fail(err); ctx.broadcast(room); }
+    if (err) { fail(err); ctx.broadcast(room); } else countPlay(room.game);
   });
   socket.on('lobby', () => { if (isHost() && room.phase !== 'lobby') { stopGame(room); room.phase = 'lobby'; room.players = room.players.filter(p => p.online); ctx.broadcast(room); } });
   socket.on('kick', id => { if (!isHost() || id === me.id) return; const p = room.players.find(x => x.id === id); if (p) { if (p.socketId) io.to(p.socketId).emit('kicked'); removePlayer(room, p); } });

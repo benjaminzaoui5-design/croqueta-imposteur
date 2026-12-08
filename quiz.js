@@ -33,6 +33,10 @@ function reveal(room, ctx) {
     const pts = Math.round(BASE[c.diff] * (1 - 0.5 * Math.min(1, a.t / room.settings.time)));
     p.score += pts; g.gains[pid] = pts;
   }
+  // séries de bonnes réponses et joueurs les plus rapides
+  g.streak = g.streak || {};
+  room.players.forEach(p => { g.streak[p.id] = g.gains[p.id] ? (g.streak[p.id] || 0) + 1 : 0; });
+  g.fastest = Object.entries(g.answers).filter(([pid, a]) => a.i === c.correct).sort((x, y) => x[1].t - y[1].t).slice(0, 3).map(([pid, a]) => ({ id: pid, t: Math.round(a.t * 10) / 10 }));
   room.phase = 'reveal';
   room.deadline = Date.now() + REVEAL_MS;
   room.timer = setTimeout(() => next(room, ctx), REVEAL_MS);
@@ -66,7 +70,7 @@ module.exports = {
     const list = shuffle(fresh).slice(0, st.count);
     list.forEach(id => room.qUsed.add(id));
     room.players.forEach(p => { p.score = 0; });
-    room.g = { list, index: -1, cur: null, answers: {}, gains: {}, token: Math.random() };
+    room.g = { list, index: -1, cur: null, answers: {}, gains: {}, streak: {}, fastest: [], token: Math.random() };
     next(room, ctx);
   },
   view(room, me) {
@@ -79,6 +83,8 @@ module.exports = {
       correct: show ? g.cur.correct : null,
       counts: show ? counts : null,
       gains: show ? g.gains : {},
+      streak: g.streak || {},
+      fastest: show ? g.fastest || [] : [],
       answered: Object.keys(g.answers),
       mine: me && g.answers[me.id] ? g.answers[me.id].i : null
     };
