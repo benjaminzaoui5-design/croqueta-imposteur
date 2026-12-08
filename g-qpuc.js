@@ -1,6 +1,6 @@
 /* Question pour une Croquette — plateau TV : bleu nuit, doré, blanc lumineux */
 let QP={key:'',start:0,spoken:'',tts:store.get('qp-tts')==='1',lastScores:{},cel:''};
-const qpSay=t=>{if(!QP.tts||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=1.02;const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+const qpSay=t=>{if(QP.tts)CA.speak(t)};
 const QP_RULES={
  r1:'Buzzez pour répondre. Les questions valent 1, 2 ou 3 points. Une erreur laisse la main aux autres.',
  r1x:'Buzzez pour répondre. Le premier à atteindre le score cible gagne la partie.',
@@ -71,7 +71,7 @@ GV.qpuc=function(){
   if(QP.cel!==S.code+'t'+g.ri){QP.cel=S.code+'t'+g.ri;if(t.qual.includes(mine))setTimeout(()=>confetti(70),600)}
  }else if(ph==='result'){
   const rk=g.rank||[];const top=[rk[1],rk[0],rk[2]];
-  if(QP.cel!==S.code+'r'+rk.join()){QP.cel=S.code+'r'+rk.join();setTimeout(()=>confetti(),500)}
+  if(QP.cel!==S.code+'r'+rk.join()){QP.cel=S.code+'r'+rk.join();setTimeout(()=>confetti(),SND.celebrate(500,2.36))}
   const label=id=>g.mode==='equipes'?TEAMN[g.team[id]]:g.plan.includes('r3')?(id===rk[0]?'Champion':id===rk[1]?'Finaliste':g.out[id]==='r2'?'4 à la suite':g.out[id]==='r1'?'Manche 1':''):g.round==='r2x'?(((g.res2||{})[id]||{}).best||0)+' à la suite':'';
   body=`<div class="qp-end"><span class="qp-k">${ic('trophy','sm')} Fin de la partie</span>${g.mode==='equipes'&&g.teamRank?`<h1 style="color:${TEAMC[g.teamRank[0].t]}">Victoire des ${TEAMN[g.teamRank[0].t]}</h1><div class="tscores">${g.teamRank.map(t=>`<span style="--tc:${TEAMC[t.t]}"><b>${t.pts}</b>${TEAMN[t.t]}</span>`).join('')}</div>`:`<h1>${rk[0]?esc(nameOf(rk[0])):''}</h1><p class="muted">${g.plan.includes('r3')?'remporte le face-à-face':'termine en tête'}</p>`}
   <div class="podium">${top.map((id,i)=>id?`<div class="col c${[2,1,3][i]}"><div class="who" style="animation-delay:${[.5,.9,.2][i]}s">${i===1?`<span class="crown">${ic('crown','lg')}</span>`:''}${avSVG(avOf(id),i===1?92:72,false)}<b>${esc(nameOf(id))}</b></div><div class="blk" style="animation-delay:${[.3,.6,0][i]}s"><span class="pl">${[2,1,3][i]}</span><span class="pt">${esc(label(id)||P(id)?.score+' pts')}</span></div></div>`:'').join('')}</div>

@@ -18,7 +18,7 @@ app.get(['/', '/index.html'], (_, res) => res.sendFile(path.join(__dirname, 'ind
 app.get('/dishes.js', (_, res) => res.type('application/javascript').sendFile(path.join(__dirname, 'dishes.js')));
 app.get('/rappers.js', (_, res) => res.type('application/javascript').sendFile(path.join(__dirname, 'rappers.js')));
 // fichiers de l'interface (liste fermée : aucun autre fichier du dépôt n'est servi)
-const CLIENT = new Set(['app.css', 'games.css', 'art.js', 'core.js', 'boot.js', 'g-imposteur.js', 'g-jeopardy.js', 'g-blindtest.js', 'g-quiz.js', 'g-foodle.js', 'g-rapdle.js', 'g-langue.js', 'g-qpuc.js', 'g-studio.js', 'studio.css', 'qimport.js']);
+const CLIENT = new Set(['audio.js', 'sons.js', 'app.css', 'games.css', 'art.js', 'core.js', 'boot.js', 'g-imposteur.js', 'g-jeopardy.js', 'g-blindtest.js', 'g-quiz.js', 'g-foodle.js', 'g-rapdle.js', 'g-langue.js', 'g-qpuc.js', 'g-studio.js', 'studio.css', 'qimport.js']);
 const DOWNLOADS = { 'modele-qpuc.xlsx': 'xlsx', 'modele-jeopardy.xlsx': 'xlsx', 'modele-qpuc.csv': 'csv', 'modele-jeopardy.csv': 'csv', 'modele-qpuc.docx': 'docx', 'modele-jeopardy.docx': 'docx', 'modele-qpuc.json': 'json', 'modele-jeopardy.json': 'json' };
 app.get('/modeles/:f', (req, res, next) => {
   const k = DOWNLOADS[req.params.f]; if (!k) return next();
@@ -51,6 +51,7 @@ app.get('/api/live', (_, res) => {
 });
 app.post('/api/hit', express.json({ limit: '2kb' }), (req, res) => { const g = req.body && req.body.game; if (['foodle', 'rapdle', 'langue'].includes(g)) countPlay(g); res.json({ ok: true }); });
 app.get('/api/daily', (_, res) => res.json(daily.todayOverrides()));
+app.use('/sons', express.static(path.join(__dirname, 'sons'), { maxAge: '365d', immutable: true, fallthrough: false, extensions: false }));
 app.get('/admin', (_, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 const jsonSmall = express.json({ limit: '64kb' }), jsonBig = express.json({ limit: '5mb' });
 app.use((req, res, next) => (req.path === '/api/admin/lg/clip' || /^\/api\/studio\/(save|sync|ai)$/.test(req.path) ? jsonBig : jsonSmall)(req, res, next));

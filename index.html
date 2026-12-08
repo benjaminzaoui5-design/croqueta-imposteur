@@ -21,7 +21,7 @@
  <nav class="nav" aria-label="Navigation"><button id="navgames">Jeux</button><button id="navstudio">Studio</button></nav>
  <div class="tb-right">
   <span class="net off" id="net"><i></i><span>Connexion…</span></span>
-  <div class="vol" role="group" aria-label="Volume"><button type="button" id="volb" aria-label="Couper le son"></button><input type="range" id="volr" min="0" max="100" step="5" aria-label="Volume"><span id="volv"></span></div>
+  <div class="vol" role="group" aria-label="Son"><button type="button" id="volb" aria-label="Couper le son" aria-pressed="false"></button><button type="button" id="sndb" aria-label="Réglages du son" title="Réglages du son"></button></div>
   <button class="me-chip" id="mechip" aria-label="Mon profil"></button>
  </div>
 </header>
@@ -46,12 +46,13 @@
 <div id="toasts" aria-live="polite"></div>
 <audio id="au" preload="auto"></audio>
 <audio id="lgau" preload="auto"></audio>
-<footer class="foot"><span>La Croqueta · communauté e-sportive multi-gaming</span><span>Extraits musicaux : Deezer</span><span>Devine la langue : FLEURS (Google, CC BY 4.0)</span></footer>
+<footer class="foot"><span>La Croqueta · communauté e-sportive multi-gaming</span><span>Extraits musicaux : Deezer</span><span>Devine la langue : FLEURS (Google, CC BY 4.0)</span><span>Sons : créations La Croqueta · Kenney (CC0)</span></footer>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/dishes.js"></script>
 <script src="/rappers.js"></script>
 <script src="/art.js"></script>
+<script src="/audio.js"></script>
 <script src="/core.js"></script>
 <script src="/g-imposteur.js"></script>
 <script src="/g-jeopardy.js"></script>
@@ -63,6 +64,7 @@
 <script src="/g-qpuc.js"></script>
 <script src="/qimport.js"></script>
 <script src="/g-studio.js"></script>
+<script src="/sons.js"></script>
 <script src="/boot.js"></script>
 </body>
 </html>

@@ -115,7 +115,7 @@ function lgBindPane(){
 
 /* ----- partie solo ----- */
 async function lgStart(mode,name){
- if(LG.busy)return;LG.busy=true;toast('Préparation de l’extrait…');
+ if(LG.busy)return;LG.busy=true;toast('Préparation de l’extrait…');CA.play('lg-start',{pr:2});
  try{
   const r=await lgApi('start',{token,name,mode});
   LG={...LG,view:'game',sid:r.sid,mode,label:r.label,total:r.total,lives:r.lives,maxLives:r.lives,score:0,streak:0,round:r.round,langs:r.langs,res:null,summary:null,deadline:0,answered:false,dots:[]};
@@ -150,7 +150,7 @@ async function lgAnswer(choice){
  try{
   const res=await lgApi('answer',{sid:LG.sid,choice});
   LG.res=res;LG.score=res.score;LG.streak=res.streak;if(res.lives!=null)LG.lives=res.lives;LG.dots.push(res.ok);
-  flash(res.ok);lgStop();lgGame();
+  flash(res.ok);lgStop();lgGame();SND.lgSolo(res);
  }catch(e){LG.answered=false;toast(e.message);if(/introuvable/.test(e.message)){LG.view='hub';lgHome()}}
 }
 function lgShowRes(){
@@ -162,13 +162,14 @@ function lgShowRes(){
  const nx=$('nx');nx.focus({preventScroll:true});
  nx.onclick=async()=>{
   if(res.over){LG.summary=res.summary;LG.view='end';LG.loaded=false;return lgHome()}
-  nx.disabled=true;nx.textContent='Chargement…';
+  nx.disabled=true;nx.textContent='Chargement…';CA.play('lg-step',{bus:'ui'});
   try{const r=await lgApi('next',{sid:LG.sid});LG.round=r.round;LG.res=null;LG.answered=false;LG.deadline=0;lgGame();window.scrollTo({top:app.offsetTop-10,behavior:'smooth'})}
   catch(e){nx.disabled=false;nx.textContent='Réessayer';toast(e.message)}
  };
 }
 function lgEnd(){
  lgStop();const s=LG.summary;if(!s){LG.view='hub';return lgHome()}
+ if(LG.heardEnd!==s){LG.heardEnd=s;SND.lgEnd(s)}
  const dots=LG.dots.map(ok=>ok?'🟩':'🟥').join('');
  const rk=r=>r?`${r.rank}${r.rank===1?'re':'e'} / ${r.of}`:'—';
  app.innerHTML=`<div class="lghead"><div><h2>Bilan · ${esc(s.label)}</h2><p class="tagline lgdots">${LG.dots.map(ok=>`<i class="${ok?'ok':'ko'}"></i>`).join('')}</p></div></div>

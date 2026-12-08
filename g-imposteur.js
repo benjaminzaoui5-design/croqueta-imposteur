@@ -63,7 +63,7 @@ GV.imposteur=function(){
 
  app.innerHTML=`<div class="imp">${head}${result?verdict:`<div class="imp-top">${role}<div class="imp-line">${line}</div></div>`}${files}${form}${result?endButtons():journal}</div>`;
 
- const rc=$('rc');if(rc)rc.onclick=()=>{IMPV.shown=!IMPV.shown;rc.classList.toggle('on',IMPV.shown);rc.setAttribute('aria-pressed',IMPV.shown)};
+ const rc=$('rc');if(rc)rc.onclick=()=>{IMPV.shown=!IMPV.shown;if(IMPV.shown&&!IMPV.heard){IMPV.heard=1;CA.play('imp-role',{pr:2})}else CA.play(IMPV.shown?'card-flip':'card-flip2',{gap:0});rc.classList.toggle('on',IMPV.shown);rc.setAttribute('aria-pressed',IMPV.shown)};
  const wi=$('wi');if(wi){if(document.activeElement!==$('ci'))wi.focus({preventScroll:true});$('wf').onsubmit=e=>{e.preventDefault();const v=wi.value.trim();if(v)act('word',v)}}
  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{b.classList.add('stamping');act('vote',b.dataset.v)});
  if(result){clearInterval(tick);bindEnd()}else timer();

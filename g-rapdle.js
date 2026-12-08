@@ -42,12 +42,13 @@ SV.rapdle=function(){
  const draw=()=>{const L=list();R.sel=Math.min(R.sel,Math.max(0,L.length-1));sug.hidden=!L.length;ri.setAttribute('aria-expanded',L.length?'true':'false');sug.innerHTML=L.map((r,i)=>`<li role="option" data-n="${esc(r[0])}" aria-selected="${i===R.sel}">${esc(r[0])} <small>${esc(r[1])}</small></li>`).join('');sug.querySelectorAll('li').forEach(li=>li.onmousedown=e=>{e.preventDefault();submit(li.dataset.n)})};
  const submit=n=>{
   if(!findRap(n)||guesses.includes(n))return;
-  guesses.push(n);
+  guesses.push(n);let rec=false;
   if(R.mode==='daily'){
    jset('rapdle-'+R.diff+'-'+st.num,guesses);if(guesses.length===1)hit('rapdle');
-   if(n===ans[0]||guesses.length>=6){const s=jget(SK,{played:0,wins:0,streak:0,max:0,dist:[0,0,0,0,0,0],last:0});if(s.last!==st.num){s.played++;if(n===ans[0]){s.wins++;s.dist[guesses.length-1]++;s.streak=s.last===st.num-1?s.streak+1:1;s.max=Math.max(s.max,s.streak)}else s.streak=0;s.last=st.num;jset(SK,s)}}
+   if(n===ans[0]||guesses.length>=6){const s=jget(SK,{played:0,wins:0,streak:0,max:0,dist:[0,0,0,0,0,0],last:0});if(s.last!==st.num){s.played++;if(n===ans[0]){s.wins++;s.dist[guesses.length-1]++;s.streak=s.last===st.num-1?s.streak+1:1;rec=s.streak>s.max&&s.streak>1;s.max=Math.max(s.max,s.streak)}else s.streak=0;s.last=st.num;jset(SK,s)}}
   }
   R.sel=0;SV.rapdle();const r2=$('ri');if(r2)r2.focus();
+  SND.tiles('rapdle',rcompare(findRap(n),ans).map(c=>c.c),n===ans[0],n===ans[0]||guesses.length>=6,rec);
  };
  ri.oninput=()=>{R.sel=0;draw()};
  ri.onkeydown=e=>{const L=list();if(e.key==='ArrowDown'){e.preventDefault();R.sel=Math.min(R.sel+1,L.length-1);draw()}else if(e.key==='ArrowUp'){e.preventDefault();R.sel=Math.max(R.sel-1,0);draw()}else if(e.key==='Enter'){e.preventDefault();if(L[R.sel])submit(L[R.sel][0])}else if(e.key==='Escape'){sug.hidden=true}};

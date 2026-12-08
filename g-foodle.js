@@ -62,12 +62,13 @@ SV.foodle=function(){
  const draw=()=>{const L=list();F.sel=Math.min(F.sel,Math.max(0,L.length-1));sug.hidden=!L.length;fi.setAttribute('aria-expanded',L.length?'true':'false');sug.innerHTML=L.map((d,i)=>`<li role="option" data-n="${esc(d[0])}" aria-selected="${i===F.sel}">${esc(d[0])} <small>${esc(d[1])}</small></li>`).join('');sug.querySelectorAll('li').forEach(li=>li.onmousedown=e=>{e.preventDefault();submit(li.dataset.n)})};
  const submit=n=>{
   const d=findDish(n);if(!d||guesses.includes(n))return;
-  guesses.push(n);
+  guesses.push(n);let rec=false;
   if(F.mode==='daily'){
    jset('foodle-'+st.num,guesses);if(guesses.length===1)hit('foodle');
-   if(n===ans[0]||guesses.length>=6){const s=jget('foodle-stats',{played:0,wins:0,streak:0,max:0,dist:[0,0,0,0,0,0],last:0});if(s.last!==st.num){s.played++;if(n===ans[0]){s.wins++;s.dist[guesses.length-1]++;s.streak=s.last===st.num-1?s.streak+1:1;s.max=Math.max(s.max,s.streak)}else s.streak=0;s.last=st.num;jset('foodle-stats',s)}}
+   if(n===ans[0]||guesses.length>=6){const s=jget('foodle-stats',{played:0,wins:0,streak:0,max:0,dist:[0,0,0,0,0,0],last:0});if(s.last!==st.num){s.played++;if(n===ans[0]){s.wins++;s.dist[guesses.length-1]++;s.streak=s.last===st.num-1?s.streak+1:1;rec=s.streak>s.max&&s.streak>1;s.max=Math.max(s.max,s.streak)}else s.streak=0;s.last=st.num;jset('foodle-stats',s)}}
   }
   F.sel=0;SV.foodle();const f2=$('fi');if(f2)f2.focus();
+  SND.tiles('foodle',compare(d,ans).map(c=>c.c),n===ans[0],n===ans[0]||guesses.length>=6,rec);
  };
  fi.oninput=()=>{F.sel=0;draw()};
  fi.onkeydown=e=>{const L=list();if(e.key==='ArrowDown'){e.preventDefault();F.sel=Math.min(F.sel+1,L.length-1);draw()}else if(e.key==='ArrowUp'){e.preventDefault();F.sel=Math.max(F.sel-1,0);draw()}else if(e.key==='Enter'){e.preventDefault();if(L[F.sel])submit(L[F.sel][0])}else if(e.key==='Escape'){sug.hidden=true}};

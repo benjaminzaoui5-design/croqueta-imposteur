@@ -61,3 +61,10 @@ Sans `ADMIN_PASSWORD`, la page admin reste fermée. Sans `GITHUB_TOKEN`, les ré
 - L'albanais et le basque n'existent pas dans FLEURS : importe des extraits pour eux dans l'admin (WAV, MP3, OGG ou FLAC, 3 Mo max). Les fichiers sont rangés dans le dossier `lg-audio` du dépôt GitHub.
 - Scores, XP, succès et classements sont gardés dans `admin-data.json` (même sauvegarde GitHub que le reste). Sans `GITHUB_TOKEN` sur Render, ils sont effacés à chaque redémarrage du serveur.
 - Les joueurs sont reconnus par leur navigateur (pas de compte) : en changeant de navigateur, on repart de zéro.
+
+## Son (Croqueta Audio Engine)
+
+- `audio.js` : moteur audio commun (Web Audio API). Bus séparés (général, musiques, ambiance, bruitages, interface, voix), fondus, anti-doublons, priorité aux extraits à deviner, chargement des sons d'un jeu seulement quand on l'ouvre, cache navigateur. Le manifeste des sons est intégré au fichier.
+- `sons.js` : direction sonore. Réglages (bouton haut-parleur = muet, bouton curseurs = menu du son), ambiance de chaque écran, et bruitages déclenchés par l'état réel des parties (une seule fois par événement).
+- `sons/` : 116 fichiers MP3 (7,8 Mo au total, ~0,4 à 1,7 Mo par jeu). Origines et licences dans `sons/CREDITS.txt` : créations originales + bruitages Kenney (CC0).
+- Pendant un extrait de Blind test ou de Devine la langue, la musique se coupe et les bruitages se taisent automatiquement.
