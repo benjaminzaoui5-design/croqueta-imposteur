@@ -38,19 +38,28 @@
     "impWins": 0,
     "lc": 1,
     "lcWin": 0
+   },
+   "objets:canape~fauteuil": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 3,
-   "impWins": 2,
-   "caught": 2,
-   "lc": 2,
-   "lcWin": 1
+   "games": 4,
+   "impWins": 3,
+   "caught": 3,
+   "lc": 3,
+   "lcWin": 2
   }
  },
  "stats": {
   "plays": {
-   "imposteur": 3
+   "imposteur": 4
   }
  }
 }
