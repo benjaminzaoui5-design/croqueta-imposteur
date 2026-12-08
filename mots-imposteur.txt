@@ -1,0 +1,681 @@
+# Base de mots de L'Imposteur — une ligne par association.
+# Format : mot A | mot B | sous-catégorie | difficulté (1 facile, 2 normal, 3 difficile) | proximité (0-100) | indices communs (;) | principale différence
+# Réponses alternatives acceptées pour la dernière chance : « Mot=variante=variante ».
+# Chaque association est jouable dans les deux sens (le mot de l'imposteur est tiré au hasard entre A et B).
+
+@gastro | Gastronomie
+Pizza|Tarte flambée|plats au four|2|84|four;pâte;garniture;restaurant;à partager;fromage|tarte flambée alsacienne, crème au lieu de tomate
+Burger|Sandwich|plats rapides|1|72|pain;à emporter;midi;viande;sauce|burger rond et chaud, sandwich souvent froid
+Crêpe|Gaufre|desserts|2|82|pâte;sucre;Nutella;goûter;fête foraine;Chandeleur|gaufre en relief cuite dans un moule
+Croissant|Pain au chocolat=chocolatine|viennoiseries|3|90|boulangerie;beurre;petit-déjeuner;feuilleté;doré|pain au chocolat avec deux barres de chocolat
+Kebab|Tacos|plats rapides|2|83|sauce;viande;frites;fast-food;soirée;galette|tacos lyonnais plié et grillé
+Raclette|Fondue|plats au fromage|2|86|fromage fondu;hiver;montagne;entre amis;Savoie;pommes de terre|fondue dans un caquelon avec du pain
+Sushi|Maki|cuisine japonaise|3|91|riz;poisson cru;Japon;baguettes;sauce soja;wasabi|maki roulé dans une feuille d'algue
+Coca-Cola=coca|Pepsi|sodas|3|94|soda;bulles;cola;sucre;canette;rouge et bleu|marques rivales
+Café|Cappuccino|boissons chaudes|2|85|tasse;caféine;matin;machine;bar|cappuccino avec mousse de lait
+Pomme|Poire|fruits|2|84|fruit;pépins;compote;arbre;verger;tarte|poire en forme de goutte
+Citron|Citron vert|agrumes|3|93|acide;agrume;jus;tarte;zeste;cocktail|couleur et parfum
+Brownie|Fondant au chocolat|desserts|3|90|chocolat;gâteau;four;moelleux;goûter|brownie carré souvent aux noix
+Spaghetti|Tagliatelles|pâtes|3|91|pâtes;Italie;sauce;bolognaise;assiette;fourchette|tagliatelles plates en ruban
+Lasagnes|Gratin dauphinois|plats au four|1|70|four;gratiné;fromage;plat familial;couches|lasagnes à la pâte et à la viande, gratin aux pommes de terre
+Quiche lorraine|Tarte à l'oignon|tartes salées|3|88|pâte brisée;œufs;crème;four;lardons|garniture principale
+Frites|Potatoes|accompagnements|3|89|pomme de terre;friteuse;ketchup;fast-food;croustillant|potatoes en quartiers avec la peau
+Hot-dog|Sandwich américain=américain|plats rapides|2|78|saucisse;pain;moutarde;ketchup;frites|américain fourré aux frites
+Couscous|Tajine|cuisine du Maghreb|2|80|Maghreb;épices;légumes;viande;plat à partager;semoule|tajine cuit dans un plat en terre conique
+Paella|Risotto|plats de riz|2|81|riz;poêle;plat complet;Méditerranée;safran|paella espagnole aux fruits de mer, risotto italien crémeux
+Hamburger|Cheeseburger|plats rapides|3|95|pain rond;steak;McDo;sauce;fast-food|cheeseburger avec du fromage
+Ramen|Pho|soupes asiatiques|3|88|bouillon;nouilles;Asie;bol;baguettes;coriandre|pho vietnamien, ramen japonais
+Glace|Sorbet|desserts glacés|3|90|froid;été;cornet;boule;parfums|sorbet sans lait
+Yaourt|Fromage blanc|produits laitiers|3|89|lait;pot;cuillère;dessert;frigo|fromage blanc plus épais et plus doux
+Beurre|Margarine|matières grasses|3|90|tartine;cuisine;frigo;doré;plaquette|margarine d'origine végétale
+Camembert|Brie|fromages|3|92|fromage;croûte blanche;Normandie;coulant;pâte molle|forme et région
+Comté|Emmental|fromages|3|88|fromage;râpé;pâte dure;montagne;croque-monsieur|emmental avec des trous
+Jambon|Bacon|charcuterie|2|82|porc;tranche;petit-déjeuner;salé;croque-monsieur|bacon fumé et grillé
+Saucisson|Chorizo|charcuterie|2|84|apéro;rondelles;porc;sec;tranché|chorizo épicé au paprika
+Steak haché|Steak|viandes|3|90|bœuf;poêle;saignant;frites;burger|haché ou en pièce
+Poulet|Dinde|volailles|3|90|volaille;blanc;rôti;four;cuisse|dinde plus grosse, Noël
+Saumon|Thon|poissons|2|80|poisson;sushi;boîte;rose;mer|saumon rose orangé, thon rouge foncé
+Crevette|Langoustine|fruits de mer|3|88|fruit de mer;décortiquer;rose;plateau;apéro|langoustine avec des pinces
+Huître|Moule|coquillages|2|82|coquillage;mer;Bretagne;citron;plateau|moules-frites cuites, huîtres crues
+Baguette|Pain de campagne|boulangerie|3|90|boulangerie;croûte;mie;tartine;repas|pain de campagne rond au levain
+Brioche|Pain de mie|boulangerie|2|80|moelleux;tranche;petit-déjeuner;tartine;sachet|brioche sucrée au beurre
+Macaron|Meringue|pâtisseries|2|80|blanc d'œuf;sucre;pâtisserie;léger;couleurs|macaron fourré de ganache
+Éclair|Religieuse|pâtisseries|3|91|pâte à choux;crème pâtissière;glaçage;café;chocolat|religieuse en deux boules
+Tiramisu|Panna cotta|desserts italiens|2|78|Italie;dessert;crème;cuillère;frigo|tiramisu au café et biscuits
+Mousse au chocolat|Crème au chocolat|desserts|3|90|chocolat;cuillère;pot;dessert;frigo|mousse aérée
+Cookie|Sablé|biscuits|2|80|biscuit;four;goûter;croquant;beurre|cookie aux pépites de chocolat
+Confiture|Miel|tartinables|2|80|pot;sucré;tartine;petit-déjeuner;cuillère|miel fait par les abeilles
+Jus d'orange|Jus de pomme|jus de fruits|3|90|jus;verre;brique;petit-déjeuner;fruit|fruit pressé
+Thé|Tisane|boissons chaudes|3|89|tasse;infusion;sachet;eau chaude;soir|tisane sans théine
+Bière|Cidre|boissons|2|82|bulles;alcool;bouteille;apéro;pression|cidre de pomme, bière de malt
+Vin rouge|Vin rosé|boissons|3|90|vin;raisin;verre;bouteille;apéro|couleur et saison
+Champagne|Prosecco|boissons|3|91|bulles;fête;coupe;bouchon;trinquer|champagne français, prosecco italien
+Mojito|Caïpirinha|cocktails|3|88|citron vert;cocktail;sucre;glace pilée;été|menthe et rhum contre cachaça
+Smoothie|Milkshake|boissons|2|82|paille;mixeur;fruits;verre;frais|milkshake à base de lait et glace
+Popcorn|Chips|grignotage|2|78|cinéma;apéro;salé;sachet;croustillant|popcorn de maïs éclaté
+Cacahuète|Noix de cajou|apéritif|3|88|apéro;salé;coque;protéines;bol|forme et origine
+Carotte|Panais|légumes racines|3|86|légume;racine;soupe;orange;potager|panais blanc et plus sucré
+Courgette|Concombre|légumes|3|90|vert;long;potager;salade;tranches|courgette se mange cuite
+Tomate|Poivron|légumes|1|72|rouge;salade;ratatouille;potager;farci|poivron creux
+Oignon|Échalote|aromates|3|92|pleurer;cuisine;bulbe;éplucher;sauce|échalote plus petite et douce
+Fraise|Framboise|fruits rouges|3|88|fruit rouge;été;tarte;confiture;panier|framboise creuse en petits grains
+Banane|Plantain=banane plantain|fruits|2|83|jaune;régime;tropical;éplucher;Antilles|plantain se mange cuit
+Orange|Mandarine=clémentine|agrumes|3|92|agrume;orange;quartiers;vitamine C;Noël|mandarine plus petite
+Melon|Pastèque|fruits d'été|2|80|été;tranche;pépins;juteux;frais|pastèque rouge et plus grosse
+Cerise|Griotte|fruits rouges|3|90|noyau;rouge;queue;clafoutis;été|griotte plus acide
+Avocat|Mangue|fruits exotiques|1|68|noyau;exotique;tropical;mûr;salade|avocat salé, mangue sucrée
+Riz|Semoule|féculents|2|80|grain;cuisson;accompagnement;sachet;couscous|semoule de blé dur
+Lentilles|Pois chiches|légumineuses|2|82|légumineuse;protéines;cantine;sec;houmous|pois chiches plus gros et ronds
+Ketchup|Sauce barbecue=barbecue|sauces|2|82|sauce;tomate;frites;burger;bouteille|barbecue fumée
+Mayonnaise|Moutarde|condiments|2|78|pot;frites;sandwich;condiment;jaune|moutarde piquante
+Croque-monsieur|Panini|sandwichs chauds|3|88|pain;jambon;fromage;grillé;chaud|panini italien pressé
+Omelette|Œufs brouillés|plats aux œufs|3|90|œufs;poêle;petit-déjeuner;battus;rapide|omelette pliée en galette
+Pancake|Crêpe|petit-déjeuner|2|85|pâte;poêle;sirop d'érable;sucré;petit-déjeuner|pancake épais et américain
+Bonbon|Chewing-gum|confiseries|2|78|sucré;sachet;mâcher;parfum;récréation|chewing-gum ne s'avale pas
+Chocolat noir|Chocolat au lait|chocolats|3|91|tablette;cacao;carré;dessert;fondre|chocolat noir plus amer
+Barbe à papa|Pomme d'amour|fête foraine|2|80|fête foraine;sucre;bâton;rose;enfants|pomme d'amour croquante caramélisée
+Bûche de Noël|Galette des rois|desserts de fête|1|72|fête;dessert;hiver;famille;tradition|galette en janvier avec une fève
+Burrito|Fajitas|cuisine mexicaine|3|88|Mexique;tortilla;viande;poivrons;épicé|burrito fermé, fajitas à garnir
+Nems|Rouleaux de printemps|cuisine asiatique|3|88|asiatique;roulé;sauce;menthe;entrée|nems frits, rouleaux de printemps frais
+Hachis parmentier|Shepherd's pie=cottage pie|plats au four|3|90|purée;viande hachée;four;gratiné;plat familial|version anglaise
+Ratatouille|Piperade|plats mijotés|3|86|légumes;poivron;tomate;mijoté;Sud|piperade basque avec des œufs
+Bœuf bourguignon|Pot-au-feu|plats mijotés|2|82|bœuf;mijoté;hiver;carottes;cocotte|bourguignon au vin rouge
+Cassoulet|Choucroute|plats régionaux|2|80|plat régional;saucisse;lourd;hiver;plat garni|cassoulet aux haricots, choucroute au chou
+Moules-frites|Fish and chips|plats de bord de mer|2|78|mer;frites;Nord;cornet;friterie|fish and chips anglais au poisson pané
+Pizza|Burger|plats rapides|1|70|fast-food;fromage;livraison;soirée;sauce|pizza italienne à partager
+Pâtes|Riz|féculents|1|72|accompagnement;cuisson;eau;assiette;sauce|grain contre pâte
+Café|Thé|boissons chaudes|1|74|tasse;chaud;matin;sucre;infusion ou machine|thé en feuilles
+Fraise|Cerise|fruits rouges|1|74|fruit rouge;été;tarte;sucré;panier|cerise avec noyau
+Gâteau au chocolat|Tarte aux pommes|desserts|1|70|dessert;four;goûter;part;dimanche|tarte à la pâte et aux fruits
+Fromage|Yaourt|produits laitiers|1|70|lait;frigo;dessert;vache;crémeux|fromage affiné
+Soupe|Salade|entrées|1|68|entrée;légumes;bol;léger;dîner|soupe chaude
+Steak|Poulet rôti|viandes|1|70|viande;four ou poêle;dimanche;frites;repas|bœuf contre volaille
+
+@animaux | Animaux
+Chien|Loup|canidés|2|84|crocs;meute;hurler;poils;canidé;flair|loup sauvage
+Lion|Tigre|félins|2|86|félin;fauve;rugir;savane;roi;zoo|tigre rayé et solitaire
+Guêpe|Abeille|insectes|3|90|piqûre;jaune et noir;voler;bourdonner;été|abeille fait du miel
+Crocodile|Alligator|reptiles|3|95|reptile;mâchoire;marais;écailles;dents|museau plus arrondi pour l'alligator
+Dauphin|Orque|mammifères marins|2|84|océan;nageoire;intelligent;noir;sauter;cétacé|orque plus grande, noire et blanche
+Cheval|Âne|équidés|2|84|sabots;crinière;ferme;monter;foin|âne plus petit aux grandes oreilles
+Lapin|Lièvre|rongeurs et lagomorphes|3|94|grandes oreilles;carotte;sauter;terrier;rapide|lièvre sauvage et plus grand
+Souris|Rat|rongeurs|3|90|rongeur;queue;fromage;égout;petit|rat plus gros
+Chat|Chien|animaux de compagnie|1|72|animal de compagnie;poils;croquettes;caresser;queue|chien aboie, chat miaule
+Chat|Tigre|félins|1|70|félin;griffes;moustaches;rayures;ronronner|tigre sauvage et énorme
+Panthère|Jaguar|félins|3|92|tacheté;félin;jungle;agile;fauve|jaguar plus massif, en Amérique
+Guépard|Léopard|félins|3|90|taches;savane;rapide;félin;Afrique|guépard plus fin et plus rapide
+Éléphant|Rhinocéros|grands mammifères|1|70|savane;énorme;gris;Afrique;défenses ou corne|trompe contre corne
+Girafe|Zèbre|savane|1|68|savane;Afrique;motif;herbivore;safari|girafe au long cou
+Hippopotame|Rhinocéros|grands mammifères|2|78|gros;gris;Afrique;lourd;peau épaisse|hippopotame vit dans l'eau
+Gorille|Chimpanzé|singes|3|90|singe;primate;banane;forêt;Afrique|gorille plus grand et massif
+Ours brun|Ours polaire|ours|3|88|ours;hiberner;griffes;poisson;gros|couleur et banquise
+Phoque|Otarie|mammifères marins|3|94|mer;nageoires;poissons;banquise;aquarium|otarie avec oreilles visibles
+Pingouin|Manchot|oiseaux marins|3|94|noir et blanc;banquise;poisson;oiseau;nager|le manchot ne vole pas
+Requin|Baleine|mer|2|78|océan;nageoire;énorme;plonger;mâchoire|baleine est un mammifère
+Pieuvre|Calamar|céphalopodes|3|91|tentacules;encre;mer;ventouses;calamars frits|pieuvre a huit bras
+Crabe|Homard|crustacés|2|84|pinces;carapace;mer;rouge;fruits de mer|homard plus long avec une queue
+Tortue|Escargot|animaux lents|1|68|carapace ou coquille;lent;rentrer;dos;jardin|tortue est un reptile
+Serpent|Lézard|reptiles|2|78|reptile;écailles;sang froid;soleil;langue|lézard a des pattes
+Grenouille|Crapaud|amphibiens|3|92|mare;sauter;coasser;vert;têtard|crapaud plus sec et pustuleux
+Aigle|Faucon|rapaces|3|90|rapace;bec crochu;voler haut;serres;chasse|faucon plus petit et plus rapide
+Hibou|Chouette|rapaces nocturnes|3|95|nuit;hululer;grands yeux;plumes;forêt|aigrettes sur la tête du hibou
+Corbeau|Pie|oiseaux|2|82|oiseau;noir;croasser;ville;intelligent|pie noire et blanche
+Pigeon|Colombe|oiseaux|3|92|oiseau;roucouler;ville;gris ou blanc;paix|colombe blanche, symbole de paix
+Perroquet|Perruche|oiseaux|3|88|oiseau;couleurs;cage;parler;exotique|perruche plus petite
+Poule|Canard|basse-cour|2|78|ferme;plumes;œufs;bec;basse-cour|canard nage
+Vache|Taureau|ferme|2|86|bovin;cornes;ferme;meugler;pré|taureau mâle, corrida
+Mouton|Chèvre|ferme|2|84|ferme;laine;fromage;bêler;troupeau|chèvre avec cornes et barbichette
+Cochon|Sanglier|porcins|2|86|groin;porc;boue;grogner;forêt|sanglier sauvage avec défenses
+Écureuil|Hamster|petits rongeurs|2|80|rongeur;noisette;joues;petit;queue|écureuil dans les arbres, hamster en cage
+Hérisson|Porc-épic|animaux à piquants|3|90|piquants;boule;nuit;petit;se protéger|porc-épic plus gros aux longs piquants
+Kangourou|Koala|Australie|1|70|Australie;poche;marsupial;sauter;eucalyptus|koala dans les arbres
+Renard|Loup|canidés|2|82|canidé;forêt;rusé;roux;queue touffue|renard plus petit et roux
+Chameau|Dromadaire|désert|3|96|bosse;désert;caravane;sable;boire peu|une bosse pour le dromadaire
+Lama|Alpaga|camélidés|3|94|laine;Andes;cracher;Pérou;cou|alpaga plus petit
+Moustique|Mouche|insectes|2|84|insecte;bourdonner;été;agaçant;voler|moustique pique
+Fourmi|Termite|insectes|3|86|colonie;reine;petit;fourmilière;ouvrières|termite mange le bois
+Papillon|Libellule|insectes volants|2|80|ailes;voler;couleurs;été;fragile|libellule près de l'eau
+Araignée|Scorpion|arachnides|2|82|huit pattes;venin;peur;arachnide;nuit|scorpion avec dard et pinces
+Méduse|Étoile de mer|mer|1|70|mer;plage;invertébré;transparent;tentacules ou bras|méduse pique
+Poisson rouge|Carpe koï=koï|poissons d'ornement|3|88|poisson;bassin;orange;ornement;nageoires|carpe koï plus grande au Japon
+Dinosaure|Dragon|créatures géantes|1|68|géant;écailles;rugir;préhistoire ou légende;griffes|dragon imaginaire et crache du feu
+Licorne|Pégase|créatures légendaires|3|90|cheval;magique;légende;blanc;conte|licorne a une corne, Pégase des ailes
+Panda|Koala|animaux mignons|2|78|mignon;arbre;végétal;peluche;Asie ou Australie|panda noir et blanc mange du bambou
+Paon|Flamant rose|oiseaux colorés|2|76|oiseau;plumes;couleurs;élégant;zoo|flamant rose sur une patte
+Lion|Loup|prédateurs|1|70|prédateur;crocs;meute ou troupe;chasser;sauvage|lion félin d'Afrique
+Vache|Cheval|ferme|1|70|ferme;pré;grand;herbe;queue|vache donne du lait
+Aigle|Pigeon|oiseaux|1|68|oiseau;plumes;voler;bec;ciel|aigle rapace
+Dauphin|Requin|mer|1|74|mer;nageoire;gris;nager vite;aquarium|dauphin mammifère gentil
+Souris|Hamster|petits rongeurs|1|74|rongeur;petit;cage;moustaches;grignoter|hamster animal de compagnie
+Papillon|Abeille|insectes|1|70|insecte;fleurs;ailes;voler;printemps|abeille pique et fait du miel
+
+@sport | Sport
+Football|Rugby|sports de ballon|2|80|ballon;terrain;équipe;crampons;mi-temps;stade|ballon ovale au rugby
+Tennis|Padel|sports de raquette|2|86|raquette;balle;filet;court;double;service|padel avec des murs
+Boxe|MMA|sports de combat|2|86|combat;gants;ring ou cage;KO;round;arbitre|MMA autorise les prises au sol
+Ski|Snowboard|sports d'hiver|2|86|neige;montagne;piste;télésiège;combinaison|snowboard une seule planche
+Surf|Kitesurf|sports de glisse|2|84|planche;vagues;mer;combinaison;glisse|kitesurf tiré par une voile
+Basket-ball=basket|Handball=hand|sports de ballon en salle|2|82|ballon;salle;panier ou but;équipe;dribble|handball avec un gardien
+Formule 1=F1|Karting|sports mécaniques|2|82|course;circuit;pilote;vitesse;casque|karting petit et loisir
+Badminton|Tennis|sports de raquette|2|82|raquette;filet;service;smash;match|volant au badminton
+Ping-pong=tennis de table|Tennis|sports de raquette|2|82|raquette;balle;filet;service;smash|table pour le ping-pong
+Volley-ball=volley|Beach-volley|sports de filet|3|92|filet;ballon;smash;équipe;manchette|sur le sable
+Natation|Water-polo|sports aquatiques|2|80|piscine;nager;bonnet;eau;compétition|water-polo avec ballon et buts
+Judo|Karaté|arts martiaux|2|86|kimono;ceinture;dojo;combat;Japon|judo projette, karaté frappe
+Golf|Mini-golf|sports de précision|2|84|club;balle;trou;putter;parcours|mini-golf avec obstacles
+Marathon|Semi-marathon|course à pied|3|92|course;baskets;dossard;kilomètres;endurance|42 km contre 21 km
+Vélo de route|VTT|cyclisme|2|84|vélo;pédales;casque;cyclisme;vitesses|VTT en terrain accidenté
+Tour de France|Giro=tour d'italie|cyclisme|3|90|cyclisme;étapes;maillot;peloton;montagne|Italie et maillot rose
+Jeux olympiques=JO|Coupe du monde|compétitions|1|72|compétition;pays;tous les quatre ans;médailles ou trophée;cérémonie|JO multisport
+Escalade|Alpinisme|montagne|2|84|grimper;corde;baudrier;montagne;mousqueton|alpinisme en haute montagne
+Patinage artistique|Danse sur glace|sports de glace|3|90|patins;glace;musique;costume;figures|danse en couple
+Hockey sur glace|Curling|sports de glace|1|72|glace;équipe;palet ou pierre;patinoire;hiver|curling avec un balai
+Pétanque|Bowling|jeux de boules|2|78|boules;viser;loisir;lancer;quilles ou cochonnet|pétanque en extérieur
+Musculation|CrossFit|salle de sport|2|84|salle;poids;sueur;coach;séries|CrossFit en circuit intense
+Yoga|Pilates|bien-être|3|88|tapis;souplesse;respiration;posture;cours|Pilates centré sur les abdos
+Rollers|Skateboard=skate|glisse urbaine|2|82|roues;glisse;rue;casque;figures|skate une seule planche
+Plongée|Snorkeling|activités aquatiques|2|84|mer;masque;poissons;tuba;fonds marins|plongée avec bouteille
+Canoë|Kayak|sports nautiques|3|92|pagaie;rivière;bateau;gilet;eau|pagaie simple ou double
+Voile|Planche à voile|sports nautiques|2|84|vent;voile;mer;gilet;naviguer|planche à voile seule debout
+Équitation|Polo|sports équestres|2|80|cheval;selle;bombe;galop;écurie|polo avec maillet et balle
+Escrime|Kendo|sports de sabre|3|86|épée ou sabre;masque;duel;touche;tenue blanche|kendo japonais en bambou
+Lutte|Sumo|sports de combat|2|84|corps à corps;combat;projeter;tapis ou cercle;force|sumo japonais
+Tir à l'arc|Fléchettes|sports de précision|2|80|viser;cible;centre;lancer ou tirer;précision|fléchettes au bar
+Athlétisme|Décathlon|athlétisme|3|88|stade;course;saut;lancer;records|décathlon dix épreuves
+Saut en hauteur|Saut à la perche|athlétisme|3|92|saut;barre;tapis;élan;hauteur|perche pour s'élever
+Sprint|Haies|athlétisme|3|88|course;piste;starting-blocks;100 mètres;chrono|haies à franchir
+Ski de fond|Biathlon|sports d'hiver|3|90|ski;neige;endurance;forêt;nordique|biathlon avec carabine
+Billard|Snooker|jeux de queue|3|92|queue;boules;table;trou;bande|snooker anglais à boules rouges
+Échecs|Dames|jeux de plateau|2|82|plateau;pions;stratégie;damier;noir et blanc|échecs avec roi et reine
+Parachute|Parapente|sports aériens|3|88|ciel;voile;sauter;harnais;vol|parapente décolle d'une pente
+Trail|Randonnée|montagne|2|84|chemin;montagne;sac;chaussures;nature|trail en courant
+Football|Basket-ball=basket|sports collectifs|1|72|ballon;équipe;match;stade ou salle;arbitre|pied contre main
+Tennis|Golf|sports de balle|1|68|balle;club ou raquette;individuel;tenue;tournoi|golf sans adversaire direct
+Natation|Course à pied|sports d'endurance|1|70|endurance;chrono;entraînement;individuel;compétition|eau contre piste
+Boxe|Judo|sports de combat|1|74|combat;adversaire;catégories de poids;ceinture ou gants;arbitre|boxe avec des coups
+Vélo|Moto|deux-roues|1|72|deux roues;casque;guidon;route;vitesse|vélo à pédales
+
+@foot | Football
+Messi|Ronaldo=cristiano ronaldo=cr7|légendes|2|86|Ballon d'or;buts;légende;attaquant;records|Messi argentin, Ronaldo portugais
+Mbappé|Neymar|stars|2|84|PSG;attaquant;vitesse;dribbles;stars|Mbappé français, Neymar brésilien
+Zidane|Platini|légendes françaises|2|84|numéro 10;équipe de France;Ballon d'or;Juventus;légende|Zidane champion du monde 1998
+Benzema|Giroud|attaquants français|2|84|attaquant;équipe de France;buteur;Real ou Chelsea;avant-centre|Benzema Ballon d'or 2022
+Griezmann|Dembélé|attaquants français|2|80|équipe de France;Barcelone;champion du monde;attaquant;buts|Dembélé dribbleur rapide
+PSG=paris saint-germain|OM=olympique de marseille=marseille|clubs français|2|84|Ligue 1;clubs;classico;stade;supporters|Paris contre Marseille
+OL=olympique lyonnais=lyon|ASSE=saint-étienne|clubs français|3|88|derby;Rhône-Alpes;Ligue 1;vert ou bleu;histoire|derby du Rhône
+Real Madrid|FC Barcelone=barça=barcelone|clubs espagnols|2|86|Liga;clasico;Espagne;Ligue des champions;blanc ou blaugrana|Madrid contre Catalogne
+Manchester United|Manchester City|clubs anglais|3|92|Premier League;Manchester;derby;rouge ou bleu ciel;Angleterre|deux clubs de la même ville
+Liverpool|Arsenal|clubs anglais|2|84|Premier League;rouge;Angleterre;supporters;stade|Liverpool au nord, Arsenal à Londres
+Ligue des champions|Ligue Europa|coupes d'Europe|3|90|Europe;clubs;hymne;mardi ou jeudi;finale|Ligue des champions plus prestigieuse
+Coupe du monde|Euro|compétitions|2|86|sélections;tous les quatre ans;trophée;phases de groupes;finale|Euro réservé à l'Europe
+Ballon d'or|The Best|trophées individuels|3|90|meilleur joueur;trophée;cérémonie;vote;individuel|Ballon d'or du magazine France Football
+Gardien|Défenseur|postes|2|80|défense;arrêter;surface;but;protéger|gardien utilise les mains
+Attaquant|Milieu de terrain=milieu|postes|2|80|ballon;passes;terrain;buts;équipe|attaquant marque, milieu distribue
+Penalty|Coup franc|phases arrêtées|3|88|tir;arbitre;faute;mur ou point;gardien|penalty face au gardien seul
+Carton jaune|Carton rouge|arbitrage|3|90|arbitre;sanction;faute;carton;joueur|rouge = expulsion
+Corner|Touche|phases arrêtées|2|82|ligne;remise en jeu;sortie;ballon;arbitre|corner au pied, touche à la main
+Hors-jeu|VAR=vidéo|arbitrage|1|70|arbitre;polémique;but annulé;ligne;décision|VAR est la vidéo
+Stade Vélodrome=vélodrome|Parc des Princes|stades|2|84|stade;Ligue 1;supporters;tribunes;mythique|Marseille contre Paris
+Deschamps|Blanc=laurent blanc|entraîneurs|2|80|sélectionneur;champion du monde 1998;équipe de France;défenseur;entraîneur|Deschamps capitaine 98, sélectionneur 2018
+Mourinho|Guardiola|entraîneurs|2|84|entraîneur;Ligue des champions;titres;tactique;banc|Guardiola Barça et City
+Pelé|Maradona|légendes|2|86|légende;numéro 10;Coupe du monde;Amérique du Sud;dribble|Pelé brésilien, Maradona argentin
+Henry=thierry henry|Trezeguet|attaquants français|2|82|champion du monde 1998;buteur;Juventus;attaquant;Euro 2000|Henry Arsenal, Trezeguet but en or
+Hakimi|Mendes=nuno mendes|latéraux|3|86|PSG;latéral;rapide;centres;défense|Hakimi à droite, Mendes à gauche
+Coupe de France|Trophée des champions|compétitions françaises|2|78|trophée;France;finale;clubs;match|Trophée des champions en un seul match
+Ligue 1|Premier League|championnats|2|80|championnat;clubs;saison;classement;droits télé|Premier League anglaise
+Supporter|Ultra|tribunes|3|88|stade;chants;écharpe;tribune;club|ultra organisé et fumigènes
+Crampons|Protège-tibias|équipement|2|78|équipement;jambes;match;football;sac|crampons aux pieds
+Retourné|Ciseau=bicyclette|gestes techniques|3|92|acrobatie;volée;but spectaculaire;en l'air;reprise|retourné dos au but
+Gardien|Arbitre|rôles du terrain|1|68|terrain;match;tenue différente;décisions ou arrêts;sifflet ou gants|arbitre neutre
+But|Penalty|actions|1|70|marquer;gardien;filets;célébration;tir|penalty est une sanction
+Stade|Vestiaire|lieux|1|68|club;match;joueurs;tribunes ou bancs;avant-match|vestiaire à l'intérieur
+Supporter|Joueur|acteurs du match|1|68|maillot;club;match;stade;passion|joueur sur le terrain
+
+@culture | Culture générale
+Paris|Londres|capitales|2|82|capitale;Europe;tour ou Big Ben;touristes;métro|Paris en France, Londres au Royaume-Uni
+Soleil|Lune|astres|1|72|ciel;rond;éclipse;lumière;astre|Soleil le jour, Lune la nuit
+Planète|Étoile|astronomie|2|80|espace;ciel;astronomie;télescope;briller|étoile produit sa lumière
+Mars|Jupiter|planètes|2|82|planète;système solaire;télescope;espace;Romains|Mars rouge, Jupiter géante
+Volcan|Geyser|géologie|2|80|chaleur;jaillir;terre;Islande;éruption|geyser crache de l'eau
+Tsunami|Ouragan|catastrophes naturelles|2|80|catastrophe;vague ou vent;alerte;destructeur;côte|tsunami vient de la mer
+Pyramide|Sphinx|Égypte|2|82|Égypte;pharaon;désert;pierre;Gizeh|sphinx est une statue
+Château|Palais|monuments|3|88|roi;grand;visite;histoire;salles|château fortifié, palais en ville
+Église|Cathédrale|monuments religieux|3|90|clocher;vitraux;messe;religion;cloches|cathédrale plus grande avec un évêque
+Musée|Galerie d'art=galerie|culture|3|88|tableaux;exposition;visite;art;œuvres|galerie souvent pour vendre
+Roman|Bande dessinée=BD|livres|2|80|livre;histoire;lire;auteur;librairie|BD en images et bulles
+Poème|Chanson|écriture|2|82|rimes;vers;texte;refrain ou strophe;auteur|chanson se chante
+Mozart|Beethoven|compositeurs|3|90|compositeur;classique;piano;symphonie;Vienne|Beethoven devenu sourd
+Picasso|Dalí|peintres|2|84|peintre;Espagnol;tableau;moderne;musée|Dalí surréaliste à moustache
+Molière|Racine|écrivains classiques|3|88|théâtre;XVIIe siècle;Louis XIV;pièce;classique|Molière comédies, Racine tragédies
+Victor Hugo|Émile Zola|écrivains|2|84|écrivain;XIXe siècle;roman;Panthéon;misère|Hugo poète, Zola naturaliste
+Napoléon|Louis XIV|souverains français|2|82|empereur ou roi;France;histoire;guerres;Versailles ou Austerlitz|Napoléon empereur
+Révolution française|Mai 68|histoire de France|2|78|révolte;Paris;barricades;histoire;contestation|1789 contre 1968
+Moyen Âge|Renaissance|périodes historiques|2|80|histoire;époque;château;art;Europe|Renaissance après le Moyen Âge
+Chevalier|Mousquetaire|histoire|2|84|épée;roi;honneur;cheval;bataille|mousquetaire avec un mousquet
+Pirate|Corsaire|marins|3|92|bateau;sabre;mer;trésor;attaque|corsaire autorisé par le roi
+Viking|Gaulois|peuples anciens|2|80|casque;guerre;barbe;Antiquité ou Moyen Âge;village|vikings scandinaves en drakkar
+Romain|Grec|Antiquité|2|84|Antiquité;dieux;temples;toge;philosophie ou empire|Rome contre Athènes
+Zeus|Jupiter|mythologie|3|92|dieu;foudre;roi des dieux;Olympe;mythologie|Zeus grec, Jupiter romain
+Hercule|Achille|héros grecs|2|84|héros;mythologie;force;guerre;demi-dieu|Achille vulnérable au talon
+Euro|Dollar|monnaies|2|84|monnaie;billet;argent;change;pièce|euro en Europe, dollar américain
+Démocratie|République|politique|3|86|vote;peuple;élection;liberté;constitution|république sans roi
+Maire|Préfet|institutions|2|80|ville;élu ou nommé;mairie ou préfecture;administration;écharpe|préfet nommé par l'État
+Atome|Molécule|sciences|3|88|chimie;minuscule;électrons;matière;physique|molécule faite d'atomes
+Virus|Bactérie|biologie|3|90|microbe;maladie;microscope;contagion;infection|antibiotiques contre les bactéries
+ADN|Gène|biologie|3|88|hérédité;cellule;génétique;chromosome;code|gène est un morceau d'ADN
+Einstein|Newton|scientifiques|2|86|physicien;génie;gravité;théorie;formule|Newton et la pomme
+Mathématiques=maths|Physique|matières scolaires|2|82|école;formules;calcul;bac;sciences|physique étudie la nature
+Histoire|Géographie|matières scolaires|2|82|école;cartes;dates;cours;collège|géographie des lieux
+Dictionnaire|Encyclopédie|livres de référence|3|90|définitions;ordre alphabétique;gros livre;savoir;Larousse|encyclopédie plus détaillée
+Journal|Magazine|presse|3|88|presse;articles;kiosque;papier;abonnement|magazine hebdomadaire illustré
+Radio|Podcast|médias audio|2|84|écouter;émission;micro;voix;casque|podcast à la demande
+Noël|Nouvel An|fêtes|2|82|fête;décembre;famille;repas;cadeaux ou feu d'artifice|Noël le 25, Nouvel An le 31
+Halloween|Carnaval|fêtes costumées|2|84|déguisement;masque;fête;bonbons ou défilé;enfants|Halloween fin octobre
+Anniversaire|Mariage|célébrations|1|72|fête;gâteau;invités;cadeaux;photos|mariage une fois
+Tour Eiffel|Arc de Triomphe|monuments de Paris|2|84|Paris;monument;touristes;illuminé;Champs-Élysées|tour en métal
+Statue de la Liberté|Christ Rédempteur|statues célèbres|2|78|statue;géante;bras levés;touristes;symbole|New York contre Rio
+Joconde|Vénus de Milo|œuvres du Louvre|2|80|Louvre;œuvre;célèbre;femme;touristes|Joconde peinture, Vénus sculpture
+Roi|Président|chefs d'État|1|72|pouvoir;pays;palais;chef;discours|roi héréditaire
+Peinture|Sculpture|arts|1|74|art;musée;artiste;œuvre;atelier|sculpture en volume
+Livre|Film|œuvres|1|70|histoire;auteur;personnages;adaptation;fin|film à l'écran
+Hiver|Été|saisons|1|68|saison;vacances;météo;vêtements;trois mois|froid contre chaud
+Matin|Soir|moments|1|68|journée;heure;routine;repas;lumière|matin au réveil
+
+@marques | Marques
+Netflix|Prime Video|streaming vidéo|3|90|streaming;séries;abonnement;films;télé|Prime Video d'Amazon
+Nike|Adidas|sport|3|90|baskets;sport;logo;sportswear;maillots|virgule contre trois bandes
+Apple|Samsung|téléphones|2|86|smartphone;tablette;écran;haut de gamme;rivaux|Apple américain, Samsung coréen
+PlayStation|Xbox|consoles|3|92|console;manette;jeux vidéo;Sony ou Microsoft;en ligne|Sony contre Microsoft
+Spotify|Deezer|streaming musical|3|94|musique;playlist;abonnement;streaming;application|Deezer français
+Uber|Bolt|VTC|3|94|VTC;application;chauffeur;course;voiture|marques concurrentes
+Instagram|Snapchat|réseaux sociaux|2|84|photos;stories;filtres;réseau social;application|Snapchat éphémère
+McDonald's=mcdo|Burger King|fast-food|3|92|fast-food;burger;frites;menu;drive|Big Mac contre Whopper
+KFC|Popeyes|fast-food poulet|3|92|poulet frit;fast-food;bucket;américain;épicé|KFC du colonel
+Coca-Cola=coca|Fanta|sodas|2|82|soda;canette;bulles;sucre;Coca-Cola Company|Fanta à l'orange
+Red Bull|Monster|boissons énergisantes|3|92|énergie;canette;caféine;taureau ou griffe;sport extrême|Red Bull taureau, Monster griffes
+Zara|H&M|mode|3|92|vêtements;boutique;fast fashion;centre commercial;collections|Zara espagnol, H&M suédois
+Ikea|Conforama|ameublement|3|88|meubles;magasin;canapé;cuisine;déco|Ikea suédois à monter soi-même
+Amazon|AliExpress|e-commerce|2|86|commande en ligne;colis;livraison;pas cher;site|AliExpress chinois
+Carrefour|Leclerc|supermarchés|3|92|supermarché;caddie;courses;promo;drive|enseignes concurrentes
+Lidl|Aldi|supermarchés|3|95|discount;supermarché;allemand;pas cher;promo|marques allemandes rivales
+Decathlon|Intersport|magasins de sport|3|92|sport;magasin;équipement;vélo;baskets|Decathlon fabrique ses produits
+Fnac|Darty|enseignes culture et électroménager|2|86|électronique;magasin;high-tech;garantie;vendeurs|Darty électroménager, Fnac livres et culture
+Sephora|Nocibé|parfumeries|3|92|parfum;maquillage;cosmétiques;boutique;cadeaux|Sephora noir et blanc
+Lacoste|Ralph Lauren|mode|3|88|polo;logo;chic;sport;broderie|crocodile contre joueur de polo
+Louis Vuitton|Gucci|luxe|3|88|luxe;sac;monogramme;mode;cher|Vuitton français, Gucci italien
+Chanel|Dior|luxe|3|90|luxe;parfum;haute couture;Paris;mode|marques rivales
+Rolex|Omega|montres|3|90|montre;luxe;suisse;cadran;bracelet|Rolex couronne
+Ferrari|Lamborghini|voitures de sport|3|92|voiture de sport;italienne;rouge ou jaune;vitesse;luxe|cheval contre taureau
+Renault|Peugeot|voitures françaises|3|90|voiture;française;garage;citadine;constructeur|losange contre lion
+Mercedes|BMW|voitures allemandes|3|90|allemande;voiture;luxe;berline;étoile ou hélice|marques rivales
+Tesla|Toyota|voitures|1|70|voiture;constructeur;électrique ou hybride;concession;batterie|Tesla 100 % électrique
+Airbus|Boeing|avionneurs|3|92|avion;constructeur;aéroport;long-courrier;ailes|Airbus européen
+Air France|EasyJet|compagnies aériennes|2|84|avion;billet;vol;compagnie;aéroport|EasyJet low cost orange
+SNCF|RATP|transports|2|84|train ou métro;transports;grève;ticket;voyageurs|RATP à Paris
+Lego|Playmobil|jouets|3|90|jouet;figurine;construction;enfants;briques ou personnages|Lego danois, Playmobil allemand
+Barbie|Polly Pocket|jouets|2|80|poupée;enfants;rose;mode;jouet|Polly Pocket minuscule
+Haribo|Kinder|confiseries|2|80|bonbons ou chocolat;enfants;sachet;goûter;marque|Haribo bonbons, Kinder chocolat
+Nutella|Kinder Bueno|marques Ferrero|2|80|noisette;chocolat;Ferrero;goûter;sucré|Nutella à tartiner
+Oasis|Ice Tea|boissons|2|84|boisson;sucrée;fruits ou thé;canette;été|Oasis aux fruits
+Evian|Vittel|eaux minérales|3|94|eau minérale;bouteille;plate;France;montagne|sources différentes
+Nespresso|Senseo|machines à café|3|90|café;capsules ou dosettes;machine;matin;tasse|Senseo à dosettes souples
+Gillette|Bic|rasoirs|2|84|rasoir;lames;salle de bain;jetable;barbe|Bic aussi des stylos
+Dior Sauvage|Bleu de Chanel|parfums|3|90|parfum homme;flacon;luxe;bleu;cadeau|marques différentes
+Converse|Vans|chaussures|3|92|baskets;toile;skate;semelle blanche;style|étoile contre damier
+Puma|Reebok|sportswear|3|88|baskets;sport;logo;maillots;sportswear|félin contre drapeau
+Hermès|Louis Vuitton|luxe|3|88|luxe;sac;Paris;maroquinerie;cher|Hermès Birkin, Vuitton monogramme
+Apple|Microsoft|tech|1|74|ordinateurs;informatique;américain;logiciels;milliardaires|Apple iPhone
+McDonald's=mcdo|KFC|fast-food|1|74|fast-food;menu;drive;frites;américain|KFC au poulet
+Nike|Lacoste|vêtements|1|70|logo;vêtements;sport;polo ou baskets;marque|Lacoste crocodile chic
+Netflix|YouTube|vidéo|1|72|vidéos;écran;abonnement ou gratuit;séries ou créateurs;streaming|YouTube gratuit
+Coca-Cola=coca|Orangina|sodas|1|72|soda;bulles;bouteille;sucré;frais|Orangina à l'orange
+
+@tech | Technologie
+Ordinateur|Tablette|appareils|2|84|écran;internet;applications;batterie;travail|tablette tactile sans clavier
+Ordinateur portable|Ordinateur fixe|ordinateurs|3|90|ordinateur;clavier;écran;travail;jeux|portable se transporte
+Smartphone|Tablette|appareils|2|84|tactile;applications;écran;batterie;photos|tablette plus grande
+iPhone|Android|téléphones|2|86|smartphone;applications;écran;système;store|iPhone d'Apple
+Casque audio|Écouteurs|audio|3|90|musique;oreilles;Bluetooth;son;batterie|écouteurs dans l'oreille
+Montre|Bracelet connecté|poignet|2|84|poignet;heure;écran;bracelet;notifications|bracelet connecté pour le sport
+Clé USB|Disque dur externe=disque dur|stockage|3|88|stockage;fichiers;brancher;sauvegarde;USB|disque dur plus gros
+Wi-Fi|Bluetooth|connexions sans fil|2|84|sans fil;connexion;réseau;téléphone;appairer|Bluetooth à courte portée
+Clavier|Souris|périphériques|1|74|ordinateur;bureau;clic ou touche;sans fil;périphérique|souris pour pointer
+Imprimante|Scanner|périphériques|3|88|papier;bureau;document;feuille;ordinateur|scanner numérise
+Télécommande|Manette|contrôleurs|2|82|boutons;piles;canapé;télé ou console;appuyer|manette pour jouer
+Télévision=télé|Vidéoprojecteur|écrans|2|82|écran;films;salon;HDMI;image|vidéoprojecteur sur un mur
+Chargeur|Batterie externe|énergie|2|84|recharger;câble;téléphone;batterie;USB|batterie externe portable
+Email=mail|SMS|messages|2|82|message;envoyer;recevoir;écrire;notification|SMS sur téléphone
+WhatsApp|Messenger|messageries|3|90|messagerie;appels;groupes;vocal;application|Messenger de Facebook
+TikTok|Instagram Reels=reels|vidéos courtes|3|90|vidéos courtes;scroller;danse;tendance;algorithme|Reels dans Instagram
+YouTube|Twitch|vidéo en ligne|2|84|vidéos;créateurs;abonnés;live;commentaires|Twitch en direct
+Google|Bing|moteurs de recherche|3|90|moteur de recherche;internet;résultats;recherche;barre|Bing de Microsoft
+ChatGPT|Siri|assistants|2|80|intelligence artificielle;questions;répondre;assistant;voix ou texte|Siri sur iPhone
+Facebook|Twitter=x|réseaux sociaux|2|84|réseau social;publications;abonnés;likes;partager|Twitter messages courts
+LinkedIn|Indeed|emploi en ligne|2|82|emploi;CV;recrutement;profil;offres|LinkedIn réseau social pro
+Windows|macOS=mac|systèmes d'exploitation|3|88|ordinateur;système;mises à jour;bureau;fenêtres|macOS d'Apple
+Robot|Drone|machines|1|72|machine;télécommandé;technologie;capteurs;batterie|drone vole
+Réalité virtuelle=VR|Réalité augmentée=AR|immersion|3|88|casque ou lunettes;3D;immersion;jeux;virtuel|réalité augmentée mêle au réel
+Mot de passe|Code PIN=pin|sécurité|3|88|secret;sécurité;chiffres;se connecter;oublier|code PIN court en chiffres
+Antivirus|Pare-feu|sécurité informatique|3|86|sécurité;ordinateur;pirates;protection;logiciel|pare-feu filtre le réseau
+Hacker|Virus informatique=virus|cyberattaques|2|80|piratage;ordinateur;attaque;données;danger|hacker est une personne
+Application|Site internet=site web|logiciels|2|84|internet;écran;utiliser;interface;mise à jour|application à installer
+Cloud|Disque dur|stockage|2|82|stockage;fichiers;sauvegarde;données;mémoire|cloud en ligne
+Selfie|Photo|photographie|3|88|photo;téléphone;appareil;souvenir;cadre|selfie de soi-même
+Appareil photo|Caméra|image|2|84|objectif;filmer ou photographier;image;zoom;batterie|caméra pour la vidéo
+GPS|Boussole|orientation|2|82|direction;nord;se repérer;voyage;carte|GPS par satellites
+Calculatrice|Ordinateur|calcul|1|70|calcul;touches;écran;électronique;chiffres|ordinateur fait tout
+Électricité|Batterie|énergie|1|70|énergie;courant;recharge;prise;volts|batterie stocke
+Trottinette électrique|Vélo électrique|mobilité|2|84|électrique;batterie;ville;roues;casque|vélo avec pédales
+Téléphone|Ordinateur|appareils|1|70|écran;internet;clavier;batterie;applications|téléphone dans la poche
+Télé|Radio|médias|1|70|écouter;émissions;publicités;salon;chaînes ou stations|télé avec l'image
+Internet|Télévision|médias|1|68|écran;contenus;publicités;vidéos;actualité|internet interactif
+Console|Ordinateur|jeux|1|74|jeux vidéo;manette ou clavier;écran;jouer;en ligne|console dédiée au jeu
+
+@metiers | Métiers
+Médecin|Infirmier=infirmière|santé|2|84|hôpital;soins;blouse;patients;santé|médecin prescrit
+Avocat|Juge|justice|2|84|tribunal;robe;procès;loi;justice|juge décide
+Boulanger|Pâtissier|métiers de bouche|3|90|four;farine;tôt le matin;boulangerie;tablier|pâtissier fait les gâteaux
+Policier|Gendarme|forces de l'ordre|3|92|uniforme;sécurité;contrôle;menottes;sirène|gendarme militaire, à la campagne
+Pilote|Copilote|aviation|3|92|cockpit;avion;uniforme;vol;tableau de bord|copilote seconde le pilote
+Architecte|Ingénieur|construction|2|82|plans;bâtiment;calculs;chantier;bureau d'études|architecte conçoit le design
+Professeur|Instituteur=professeur des écoles=maîtresse|enseignement|3|88|école;élèves;cours;tableau;correction|instituteur en primaire
+Pompier|Secouriste|secours|2|84|urgence;sauver;premiers secours;sirène;uniforme|pompier éteint les feux
+Dentiste|Orthodontiste|santé dentaire|3|92|dents;fauteuil;cabinet;sourire;soins|orthodontiste pose des appareils
+Vétérinaire|Médecin|soins|2|82|soigner;cabinet;diagnostic;blouse;ordonnance|vétérinaire soigne les animaux
+Chef cuisinier=chef|Serveur|restauration|2|80|restaurant;plats;service;tablier;clients|chef en cuisine, serveur en salle
+Coiffeur|Barbier|beauté|3|90|ciseaux;cheveux;salon;miroir;tondeuse|barbier pour la barbe
+Plombier|Électricien|artisans|2|84|artisan;dépannage;chantier;outils;maison|eau contre courant
+Maçon|Charpentier|bâtiment|2|84|chantier;construire;maison;outils;BTP|charpentier travaille le bois
+Journaliste|Présentateur=présentateur télé|médias|2|84|médias;télé;information;micro;actualité|présentateur à l'écran
+Acteur|Chanteur|artistes|1|74|célèbre;scène;public;artiste;tournée ou tournage|acteur joue des rôles
+Photographe|Vidéaste|image|3|88|caméra ou appareil;images;montage;mariage;objectif|vidéaste filme
+Banquier|Comptable|finance|2|84|argent;chiffres;bureau;comptes;finance|banquier en agence
+Agent immobilier|Notaire|immobilier|2|82|maison;vente;signature;contrat;achat|notaire officialise
+Caissier=caissière|Vendeur=vendeuse|commerce|2|84|magasin;clients;payer;rayons;commerce|caissier à la caisse
+Facteur|Livreur|livraison|3|88|colis;tournée;adresse;courrier;sonner|facteur de La Poste
+Chauffeur de taxi=taxi|Chauffeur VTC=VTC|transport|3|94|voiture;client;course;GPS;compteur ou application|VTC réservé par application
+Agriculteur|Éleveur|campagne|2|86|ferme;campagne;tracteur;récolte ou animaux;bottes|éleveur s'occupe des animaux
+Mécanicien|Garagiste|automobile|3|94|voiture;garage;réparation;moteur;cambouis|garagiste tient le garage
+Psychologue|Psychiatre|santé mentale|3|90|écoute;patients;séances;cabinet;divan|psychiatre est médecin
+Pharmacien|Préparateur en pharmacie|pharmacie|3|90|médicaments;ordonnance;pharmacie;conseils;blouse|pharmacien diplômé docteur
+Kinésithérapeute=kiné|Ostéopathe=ostéo|soins du corps|3|90|dos;massage;séances;rééducation;table|ostéo manipule
+Steward=hôtesse de l'air|Pilote|aviation|2|80|avion;uniforme;voyage;équipage;compagnie|steward en cabine
+Astronaute|Pilote de chasse|ciel|2|80|combinaison;casque;entraînement;ciel ou espace;vitesse|astronaute dans l'espace
+Footballeur|Basketteur|sportifs|2|82|sportif;équipe;match;maillot;entraînement|ballon au pied ou à la main
+Youtubeur|Streamer|créateurs|3|90|vidéos;abonnés;caméra;internet;communauté|streamer en direct
+Influenceur|Mannequin|image|2|80|photos;mode;réseaux sociaux;style;marques|mannequin défile
+Écrivain|Journaliste|écriture|2|82|écrire;textes;publier;stylo;lecteurs|écrivain écrit des livres
+DJ|Musicien|musique|2|82|musique;scène;soirée;mixer ou jouer;public|DJ mixe des morceaux
+Militaire|Policier|uniformes|2|82|uniforme;arme;ordres;sécurité;grade|militaire pour la défense
+Jardinier|Paysagiste|nature|3|90|jardin;plantes;tondre;arbres;outils|paysagiste conçoit
+Électricien|Informaticien|technique|1|72|câbles;technique;panne;réparer;installer|informaticien sur ordinateur
+Ministre|Député|politique|3|88|politique;Assemblée ou gouvernement;élu;lois;Paris|ministre au gouvernement
+Arbitre|Entraîneur|sport|2|80|match;sifflet ou tactique;terrain;équipe;sport|arbitre neutre
+Baby-sitter|Nounou|garde d'enfants|3|90|enfants;garder;parents;jouer;soir|nounou en journée
+Pompier|Policier|services d'urgence|1|74|uniforme;sirène;urgence;caserne ou commissariat;secours|pompier éteint le feu
+Médecin|Pharmacien|santé|1|74|santé;médicaments;blouse;ordonnance;patients|pharmacien en officine
+Cuisinier|Boulanger|métiers de bouche|1|74|four;tablier;nourriture;tôt;recette|boulanger fait le pain
+Professeur|Directeur|école|1|70|école;élèves;bureau;rentrée;réunion|directeur dirige
+Acteur|Réalisateur|cinéma|1|74|film;tournage;cinéma;Oscar;plateau|réalisateur derrière la caméra
+
+@voyages | Voyages
+Hôtel|Airbnb|hébergement|2|86|dormir;réservation;vacances;chambre;nuit|Airbnb chez un particulier
+Plage|Piscine|baignade|1|74|maillot;nager;soleil;serviette;été|plage naturelle
+Aéroport|Gare|transports|2|82|valise;billet;départs;voyageurs;tableau d'affichage|avions contre trains
+Cinéma|Théâtre|sorties|2|82|salle;spectacle;sièges;billet;acteurs|théâtre en direct
+Supermarché|Hypermarché|commerces|3|92|courses;caddie;rayons;caisse;parking|hypermarché plus grand
+Dubaï|Abu Dhabi|villes du Golfe|3|94|Émirats;désert;luxe;gratte-ciel;chaleur|Abu Dhabi capitale
+New York|Los Angeles|villes américaines|2|84|États-Unis;gratte-ciel;films;célèbre;touristes|New York côte Est
+Rome|Florence|villes italiennes|3|88|Italie;monuments;pizza;Renaissance;touristes|Rome capitale
+Barcelone|Madrid|villes espagnoles|3|88|Espagne;tapas;football;soleil;touristes|Barcelone en Catalogne
+Marseille|Nice|villes du Sud|3|88|Méditerranée;soleil;Sud;port;plage|Nice sur la Côte d'Azur
+Lyon|Bordeaux|villes françaises|2|84|grande ville;gastronomie;fleuve;vin;centre historique|Lyon bouchons, Bordeaux vin
+Montagne|Colline|reliefs|2|82|altitude;randonnée;paysage;sommet;pente|montagne plus haute
+Lac|Étang|eau douce|3|90|eau;calme;pêche;bord;nature|étang plus petit
+Rivière|Fleuve|cours d'eau|3|92|eau;courant;pont;berges;poissons|le fleuve va à la mer
+Île|Presqu'île|géographie|3|90|mer;côte;bateau;plage;bord de l'eau|presqu'île reliée à la terre
+Désert|Savane|paysages|2|80|chaud;sec;animaux;Afrique;sable ou herbes|savane herbeuse
+Forêt|Jungle|paysages|2|84|arbres;animaux;végétation;se perdre;sauvage|jungle tropicale
+Camping|Gîte|hébergement|2|80|vacances;nature;nuit;réservation;campagne|camping sous tente
+Croisière|Ferry|bateaux|2|82|bateau;mer;cabine;traversée;port|croisière de loisir
+Train|Métro|transports|2|82|rails;wagon;ticket;quai;voyageurs|métro en ville
+TGV|TER|trains|3|90|train;SNCF;gare;billet;wagon|TGV à grande vitesse
+Bus|Tramway=tram|transports urbains|3|88|ville;arrêt;ticket;transport en commun;chauffeur|tram sur rails
+Avion|Hélicoptère|transports aériens|1|74|voler;pilote;ciel;moteur;décoller|hélicoptère avec hélices
+Voiture|Moto|véhicules|1|74|moteur;route;permis;essence;casque ou ceinture|moto deux roues
+Valise|Sac de voyage|bagages|3|88|bagages;vacances;affaires;fermeture;aéroport|valise à roulettes
+Passeport|Carte d'identité|documents|3|90|papiers;photo;frontière;mairie;identité|passeport pour l'étranger
+Plage de sable|Plage de galets|plages|3|90|plage;mer;serviette;baignade;soleil|galets durs
+Station de ski|Station balnéaire|vacances|1|72|vacances;station;touristes;location;saison|neige contre mer
+Japon|Corée du Sud|pays asiatiques|3|88|Asie;technologie;baguettes;culture pop;Tokyo ou Séoul|archipel contre péninsule
+Thaïlande|Vietnam|pays d'Asie du Sud-Est|3|88|Asie;plages;street food;temples;riz|Thaïlande royaume
+Maroc|Tunisie|Maghreb|3|90|Maghreb;soleil;couscous;médina;vacances|Maroc plus grand
+Italie|Espagne|pays méditerranéens|2|84|Méditerranée;soleil;cuisine;football;vacances|pizza contre paella
+Canada|Québec|Amérique du Nord|2|84|Amérique du Nord;neige;érable;français ou anglais;froid|Québec est une province
+Grèce|Croatie|vacances méditerranéennes|3|86|îles;mer;soleil;vacances;côtes|Grèce antique
+Égypte|Turquie|destinations|2|80|soleil;histoire;bazar;vacances;Méditerranée|pyramides contre Istanbul
+Venise|Amsterdam|villes de canaux|2|86|canaux;bateaux;ponts;touristes;Europe|Venise gondoles
+Disneyland|Parc Astérix|parcs d'attractions|3|90|parc d'attractions;manèges;famille;files d'attente;mascottes|Parc Astérix gaulois
+Zoo|Aquarium|visites animales|2|84|animaux;visite;enfants;billet;enclos ou bassins|aquarium poissons
+Restaurant|Fast-food|repas|2|80|manger;menu;commander;serveur ou comptoir;addition|fast-food rapide
+Bar|Boîte de nuit|soirées|2|84|soirée;boissons;musique;amis;nuit|boîte pour danser
+Mer|Océan|étendues d'eau|3|90|eau salée;vagues;plage;bateau;poissons|océan plus vaste
+Mer|Montagne|vacances|1|68|vacances;paysage;sport;été ou hiver;nature|mer avec plage
+Paris|Marseille|villes françaises|1|72|grande ville;France;football;monuments;métro|Marseille au bord de la mer
+Hôtel|Camping|hébergement|1|70|vacances;dormir;réservation;nuit;accueil|camping en plein air
+Train|Avion|transports|1|72|voyage;billet;passagers;vitesse;bagages|avion vole
+Ville|Village|lieux de vie|1|70|habitants;mairie;rues;maisons;place|ville plus grande
+
+@objets | Objets du quotidien
+Stylo|Crayon|écriture|2|86|écrire;trousse;mine ou encre;école;papier|crayon s'efface
+Canapé|Fauteuil|meubles|2|86|s'asseoir;salon;coussins;confortable;meuble|canapé à plusieurs places
+Four|Micro-ondes|cuisine|2|84|cuisine;chauffer;minuterie;porte;plat|micro-ondes plus rapide
+Douche|Baignoire|salle de bain|2|86|eau;salle de bain;savon;se laver;robinet|baignoire pour s'allonger
+Sac à dos|Valise|bagages|2|82|affaires;voyage;porter;fermeture éclair;bagage|valise à roulettes
+Lit|Canapé-lit|dormir|3|88|dormir;matelas;couette;chambre;oreiller|canapé-lit se replie
+Oreiller|Coussin|literie|3|90|moelleux;tête;taie;doux;plumes|oreiller pour dormir
+Couette|Couverture|literie|3|90|lit;chaud;hiver;dormir;housse|couette rembourrée
+Table|Bureau|meubles|2|84|meuble;plateau;pieds;chaise;travailler ou manger|bureau pour travailler
+Chaise|Tabouret|sièges|3|90|s'asseoir;pieds;cuisine;bois;siège|tabouret sans dossier
+Armoire|Commode|rangements|3|88|ranger;vêtements;tiroirs ou portes;chambre;meuble|commode à tiroirs
+Frigo=réfrigérateur|Congélateur|électroménager|3|92|froid;cuisine;aliments;porte;glaçons|congélateur plus froid
+Lave-linge=machine à laver|Lave-vaisselle|électroménager|3|90|lavage;eau;programme;hublot ou paniers;pastille|vaisselle contre linge
+Aspirateur|Balai|ménage|2|84|ménage;sol;poussière;nettoyer;sol|aspirateur électrique
+Fer à repasser|Défroisseur=défroisseur vapeur|vêtements|3|90|vapeur;vêtements;plis;chemise;chaud|défroisseur vertical
+Brosse à dents|Fil dentaire|hygiène|2|84|dents;salle de bain;matin et soir;hygiène;dentiste|fil entre les dents
+Savon|Gel douche|hygiène|3|92|se laver;mousse;douche;parfum;mains|gel douche liquide en flacon
+Shampoing|Après-shampoing|cheveux|3|94|cheveux;douche;flacon;rincer;mousse|après-shampoing démêle
+Peigne|Brosse à cheveux|coiffure|3|92|cheveux;coiffer;démêler;salle de bain;dents|brosse plus large
+Lunettes|Lentilles|vue|3|88|vue;opticien;voir;myopie;correction|lentilles sur l'œil
+Lunettes de soleil|Casquette|été|1|72|soleil;été;protéger;accessoire;plage|casquette sur la tête
+Bonnet|Écharpe|hiver|2|82|hiver;laine;chaud;tricot;froid|écharpe autour du cou
+Gants|Moufles|hiver|3|94|mains;hiver;laine;froid;ski|moufles sans doigts séparés
+Chaussettes|Collants|vêtements|2|82|pieds;tissu;tiroir;mettre;jambes|collants jusqu'à la taille
+Jean|Jogging|pantalons|2|84|pantalon;jambes;quotidien;poches;confortable|jogging de sport
+T-shirt|Chemise|hauts|2|84|haut;manches;coton;col;vêtement|chemise boutonnée
+Pull|Sweat|hauts chauds|3|90|chaud;hiver;manches longues;haut;capuche|sweat en coton molletonné
+Manteau|Doudoune|vestes|3|90|hiver;chaud;veste;fermeture;dehors|doudoune rembourrée
+Basket=baskets|Chaussure de ville|chaussures|2|82|chaussures;lacets;pieds;semelle;marcher|basket de sport
+Tongs|Sandales|chaussures d'été|3|90|été;pieds;plage;ouvertes;semelle|tongs avec une lanière entre les doigts
+Parapluie|Imperméable|pluie|2|84|pluie;mouillé;se protéger;automne;dehors|parapluie s'ouvre
+Clé|Badge|accès|2|84|ouvrir;porte;trousseau;accès;entrer|badge électronique
+Portefeuille|Porte-monnaie|accessoires|3|92|argent;poche;cartes;pièces;sac|porte-monnaie pour les pièces
+Sac à main|Pochette|sacs|3|88|sac;accessoire;ranger;femme;sortie|pochette plus petite
+Bougie|Lampe|éclairage|2|80|lumière;nuit;ambiance;allumer;flamme ou ampoule|bougie avec flamme
+Lampe de chevet|Lampadaire|éclairage|3|88|lumière;ampoule;abat-jour;allumer;maison|lampadaire sur pied
+Réveil|Montre|heure|2|82|heure;aiguilles;sonner;matin;cadran|réveil sur la table de nuit
+Ciseaux|Cutter|outils de coupe|3|88|couper;lame;papier;bricolage;tranchant|cutter à lame rétractable
+Marteau|Tournevis|outils|2|84|bricolage;outil;boîte à outils;clou ou vis;manche|tournevis pour visser
+Scotch=ruban adhésif|Colle|fournitures|2|84|coller;bureau;école;fixer;bricolage|scotch en rouleau
+Cahier|Carnet|papeterie|3|90|pages;écrire;notes;spirale;papier|carnet plus petit
+Agenda|Calendrier|organisation|3|90|dates;rendez-vous;année;mois;planning|calendrier au mur
+Poubelle|Bac de recyclage=recyclage|déchets|2|84|déchets;jeter;sac;couvercle;tri|recyclage trié
+Miroir|Fenêtre|verre|1|72|verre;reflet ou vue;mur;cadre;nettoyer|miroir réfléchit
+Rideau|Store|fenêtre|3|90|fenêtre;lumière;fermer;chambre;soleil|store se baisse
+Tapis|Paillasson|sol|3|88|sol;pieds;entrée;tissu;poussière|paillasson devant la porte
+Casserole|Poêle|cuisine|3|90|cuisine;feu;manche;cuire;plaque|poêle plate
+Fourchette|Cuillère|couverts|2|84|couvert;manger;tiroir;métal;table|fourchette à dents
+Verre|Tasse|vaisselle|2|84|boire;vaisselle;table;remplir;anse ou pied|tasse pour boissons chaudes
+Assiette|Bol|vaisselle|2|84|vaisselle;manger;table;rond;céramique|bol creux
+Bouilloire|Cafetière|cuisine|3|88|eau chaude;cuisine;matin;bouillir;boisson|cafetière fait le café
+Grille-pain|Gaufrier|appareils de cuisine|2|80|appareil;petit-déjeuner;chauffer;pain ou pâte;cuisine|gaufrier pour les gaufres
+Mixeur|Robot de cuisine=robot|appareils de cuisine|3|88|cuisine;lames;mixer;bol;soupe|robot multifonction
+Ventilateur|Climatisation=clim|fraîcheur|3|86|frais;été;air;chaleur;pièce|climatisation refroidit l'air
+Radiateur|Cheminée|chauffage|2|82|chaleur;hiver;maison;chauffer;salon|cheminée avec flammes
+Chaise|Canapé|sièges|1|72|s'asseoir;salon;meuble;coussin;dossier|canapé à plusieurs
+Clé|Cadenas|sécurité|1|70|fermer;sécurité;métal;ouvrir;serrure|cadenas se clipse
+Montre|Bracelet|poignet|1|72|poignet;accessoire;bijou;fermoir;cadeau|montre donne l'heure
+Livre|Magazine|lecture|1|72|lire;pages;papier;librairie;couverture|magazine périodique
+Chaussures|Chaussettes|pieds|1|70|pieds;paire;tiroir ou entrée;enfiler;pointure|chaussures par-dessus
+
+@ecrans | Cinéma et séries
+Harry Potter|Le Seigneur des Anneaux|sagas fantastiques|2|84|magie;saga;anneau ou baguette;livres;combat contre le mal|école de sorciers contre Terre du Milieu
+Star Wars|Star Trek|science-fiction|3|90|espace;vaisseaux;saga;science-fiction;extraterrestres|Jedi contre Starfleet
+Batman|Superman|super-héros DC|2|86|super-héros;cape;DC;justicier;ville|Superman venu d'ailleurs, Batman sans pouvoirs
+Spider-Man|Iron Man|super-héros Marvel|2|86|Marvel;costume;Avengers;New York;héros|Iron Man milliardaire en armure
+Marvel|DC Comics=dc|univers de super-héros|3|90|super-héros;comics;films;costumes;univers|Avengers contre Justice League
+Le Roi Lion|Le Livre de la jungle|Disney animaux|2|84|Disney;animaux;Afrique ou Inde;chansons;jeune héros|lionceau contre petit d'homme
+La Reine des neiges|Raiponce|princesses Disney|3|88|princesse;Disney;château;chansons;sœur ou tour|Elsa et ses pouvoirs de glace
+Toy Story|Monstres et Cie|Pixar|2|84|Pixar;animation;amis;enfants;aventure|jouets contre monstres
+Shrek|L'Âge de glace|films d'animation|2|80|animation;humour;compagnons;aventure;suites|ogre contre animaux préhistoriques
+Titanic|Pearl Harbor|films romantiques et catastrophe|2|80|amour;catastrophe;bateau ou avions;guerre ou naufrage;drame|Titanic naufrage
+James Bond|Mission impossible|films d'espionnage|3|90|espion;gadgets;cascades;agent secret;méchant|Bond anglais, Ethan Hunt américain
+Fast and Furious|Taxi|films de voitures|2|84|voitures;course;vitesse;poursuites;suites|Taxi à Marseille
+Les Bronzés|Camping|comédies françaises|3|86|vacances;comédie française;camping ou club;bande;culte|Les Bronzés au Club Med
+Bienvenue chez les Ch'tis|Les Visiteurs|comédies françaises|2|80|comédie;France;culte;accent;humour|Visiteurs voyagent dans le temps
+Astérix|Obélix|personnages gaulois|3|90|Gaulois;potion;village;Romains;moustache|Obélix gros, livreur de menhirs
+Tintin|Spirou|héros de BD|3|88|BD belge;reporter;aventure;houppe ou groom;chien ou écureuil|Tintin et Milou
+Mickey|Donald|Disney|3|88|Disney;personnage;dessin animé;voix;gants blancs|souris contre canard
+Tom et Jerry|Bip Bip et Coyote|courses-poursuites|2|84|dessin animé;poursuite;chat ou coyote;gags;sans paroles|chat et souris
+Les Simpson|Les Griffin=family guy|séries animées|3|88|famille;dessin animé;humour;américain;père maladroit|Homer contre Peter
+Bob l'éponge|Oggy et les Cafards|dessins animés|2|80|dessin animé;humour;enfants;absurde;maison|Bob sous la mer
+Pokémon|Digimon|anime de créatures|3|90|créatures;dresseur;évolution;combats;anime|Pikachu contre Agumon
+Naruto|One Piece|anime|2|84|anime;manga;aventure;combats;amitié|ninja contre pirate
+Dragon Ball|One Punch Man|anime de combat|2|80|anime;combats;puissance;héros;transformations|Goku contre Saitama
+Friends|How I Met Your Mother|sitcoms|3|90|sitcom;bande d'amis;New York;café ou bar;rires|Central Perk contre MacLaren's
+Game of Thrones|Vikings|séries épiques|2|84|batailles;rois;Moyen Âge;épées;trahisons|Game of Thrones avec des dragons
+La Casa de Papel|Lupin|séries de casse|2|84|braquage;masque;voleur;plan;série Netflix|Lupin gentleman cambrioleur
+Stranger Things|Dark|séries mystérieuses|3|86|mystère;années 80;enfants;surnaturel;Netflix|Dark allemande, voyages dans le temps
+Squid Game|Alice in Borderland|séries de survie|3|90|jeux mortels;survie;Asie;Netflix;épreuves|Squid Game coréen
+Breaking Bad|Narcos|séries de drogue|3|86|drogue;trafiquant;police;Amérique;famille|Narcos sur Pablo Escobar
+The Walking Dead|The Last of Us|séries post-apocalyptiques|3|88|zombies;survie;apocalypse;groupe;armes|The Last of Us adaptée d'un jeu
+Sherlock Holmes|Hercule Poirot|détectives|3|90|détective;enquête;meurtre;déduction;Angleterre|Poirot belge à moustache
+Dracula|Frankenstein|monstres classiques|2|84|monstre;horreur;château;roman;nuit|vampire contre créature
+Avatar|Pocahontas|histoires de nature|1|70|forêt;peuple indigène;amour;colons;nature|Avatar sur Pandora
+Les Minions|Les Schtroumpfs|petits personnages|2|82|petits;nombreux;bleus ou jaunes;dessin animé;rigolos|Minions jaunes
+Joker|Harley Quinn|méchants DC|3|90|méchant;Batman;Gotham;folie;maquillage|Harley est la complice
+Thanos|Dark Vador|grands méchants|2|80|méchant;puissant;saga;casque ou gant;père|Thanos dans Marvel
+Netflix|Disney+|plateformes|3|90|streaming;abonnement;séries;films;application|Disney+ pour Marvel et Pixar
+Oscar|César|récompenses|3|90|cérémonie;cinéma;statuette;meilleur film;tapis rouge|César français
+Festival de Cannes|Oscars|cinéma|2|84|cinéma;tapis rouge;stars;palmarès;récompense|Cannes en France
+Pirates des Caraïbes|Le Hobbit|films d'aventure|1|70|aventure;trésor;saga;voyage;compagnie|pirates contre nains
+Film|Série|formats|1|72|écran;acteurs;histoire;Netflix;scénario|série en épisodes
+Comédie|Film d'horreur|genres|1|68|film;cinéma;émotions;rires ou peur;soirée|horreur fait peur
+Dessin animé|Film|formats|1|70|écran;histoire;personnages;cinéma;enfants ou adultes|dessin animé en animation
+Super-héros|Méchant|personnages|1|72|pouvoirs;costume;combat;film;Marvel|le méchant veut détruire
+
+@jeux | Jeux vidéo
+Minecraft|Roblox|jeux de construction|3|88|blocs;construire;enfants;mondes;multijoueur|Roblox plateforme de mini-jeux
+Fortnite|Apex Legends=apex|battle royale|3|90|battle royale;armes;zone;dernier survivant;skins|Fortnite avec constructions
+Call of Duty=cod|Battlefield|FPS militaires|3|92|guerre;armes;FPS;multijoueur;soldats|Battlefield grandes cartes avec véhicules
+FIFA=EA FC=ea sports fc|PES=eFootball|jeux de football|3|94|football;manette;équipes;tournoi;ultimate team|EA contre Konami
+Mario|Luigi|personnages Nintendo|3|90|Nintendo;plombier;moustache;casquette;champignons|Luigi en vert, plus grand
+Mario Kart|Crash Team Racing|courses en kart|3|90|kart;courses;objets;banane;multijoueur|Mario contre Crash
+Zelda|Skyrim|aventure|2|82|épée;quête;monde ouvert;dragons ou Hyrule;héros|Link contre l'Enfant de dragon
+Pokémon|Yu-Gi-Oh|cartes à collectionner|2|84|cartes;monstres;collection;duels;anime|Pokémon créatures, Yu-Gi-Oh duels
+GTA|Red Dead Redemption=red dead|Rockstar|3|86|monde ouvert;Rockstar;crimes;missions;chevaux ou voitures|Red Dead au Far West
+League of Legends=lol|Dota 2=dota|MOBA|3|94|MOBA;champions ou héros;tours;équipes de cinq;e-sport|Riot contre Valve
+Valorant|Counter-Strike=CS|FPS tactiques|3|92|FPS;bombe;équipes;tactique;e-sport|Valorant avec des pouvoirs
+Among Us|Loup-garou|jeux de déduction|2|84|imposteur;vote;tromper;déduction;éliminer|Among Us dans l'espace
+Tetris|Candy Crush|jeux de puzzle|2|80|puzzle;lignes ou bonbons;couleurs;niveaux;addictif|Tetris pièces qui tombent
+Pac-Man|Space Invaders|jeux d'arcade|3|86|arcade;rétro;années 80;pixels;score|Pac-Man mange des pac-gommes
+Sonic|Mario|mascottes|2|84|mascotte;plateforme;rétro;Sega ou Nintendo;sauter|Sonic hérisson rapide
+Nintendo Switch=switch|Steam Deck|consoles portables|3|86|console portable;jeux;écran;manettes;nomade|Steam Deck de Valve
+PlayStation 5=ps5|Xbox Series X=xbox|consoles|3|92|console;nouvelle génération;manette;4K;jeux|Sony contre Microsoft
+Game Boy|Nintendo DS=ds|consoles portables rétro|3|88|Nintendo;portable;rétro;cartouches;écran|DS à deux écrans
+Clash Royale|Clash of Clans|jeux Supercell|3|92|Supercell;mobile;cartes ou village;stratégie;gemmes|Clash Royale en arène rapide
+Les Sims|Animal Crossing|jeux de vie|2|84|simulation;maison;vie quotidienne;décorer;personnages|Animal Crossing sur une île
+Assassin's Creed|Hitman|jeux d'infiltration|2|84|assassin;cibles;discrétion;missions;déguisements|Assassin's Creed historique
+Resident Evil|Silent Hill|survival horror|3|90|horreur;zombies ou monstres;peur;survie;brouillard ou manoir|Resident Evil à Raccoon City
+Street Fighter|Tekken|jeux de combat|3|92|combat;un contre un;combos;arcade;personnages|Street Fighter en 2D
+Overwatch|Team Fortress 2=tf2|FPS de héros|3|88|héros;équipe;FPS;classes;objectifs|Overwatch de Blizzard
+World of Warcraft=wow|Final Fantasy|RPG|2|80|RPG;quêtes;magie;guildes ou équipe;monstres|WoW en ligne massivement
+Twitch|Discord|plateformes de gamers|2|82|gamers;communauté;vocal ou live;chat;serveurs ou chaînes|Twitch pour streamer
+Manette|Clavier-souris|contrôles|2|84|jouer;contrôles;boutons;PC ou console;réflexes|clavier-souris sur PC
+Speedrun|Let's Play|vidéos de jeux|2|80|vidéos;jeux;streamer;YouTube;partie|speedrun le plus vite possible
+Pikachu|Rondoudou|Pokémon|3|88|Pokémon;mignon;rose ou jaune;dessin animé;électrique ou chant|Rondoudou endort en chantant
+Link|Zelda|personnages Zelda|3|92|Hyrule;Nintendo;épée;Triforce;héros|Zelda est la princesse
+Jeu vidéo|Jeu de société|jeux|1|72|jouer;règles;amis;gagner;soirée|jeu de société sur une table
+Mario|Pac-Man|personnages rétro|1|70|jeu rétro;arcade ou console;mascotte;pixels;niveaux|Mario saute
+Minecraft|Fortnite|jeux populaires|1|72|enfants;construire;multijoueur;mondes;skins|Fortnite battle royale
+Console|Borne d'arcade=arcade|machines|1|72|jeux vidéo;manette ou joystick;écran;jouer;pièces ou cartouches|borne dans une salle
+
+@musique | Musique
+Guitare|Basse|instruments à cordes|3|90|cordes;manche;ampli;concert;groupe|basse quatre cordes graves
+Piano|Synthétiseur|claviers|3|88|touches;clavier;notes;musique;électrique ou à queue|synthé électronique
+Violon|Violoncelle|cordes frottées|3|92|archet;cordes;orchestre;classique;bois|violoncelle grand et grave
+Batterie|Percussions|rythme|3|88|rythme;taper;baguettes;tambours;groupe|batterie un kit complet
+Trompette|Saxophone|cuivres et vents|2|84|souffler;jazz;doré;fanfare;instrument|saxophone avec une anche
+Rap|R'n'B|styles urbains|2|84|urbain;voix;beat;clip;Américain|R'n'B plus chanté
+Rock|Métal|styles|3|88|guitare électrique;batterie;concert;cheveux longs;bruyant|métal plus lourd
+Pop|Variété|styles|3|86|radio;tubes;chanteurs;grand public;refrain|variété française
+Jazz|Blues|styles|3|90|improvisation;saxophone ou guitare;Amérique;noirs américains;mélancolie|blues plus lent et triste
+Techno|House|musique électronique|3|92|électronique;DJ;club;basses;danser|house plus groovy
+Reggae|Ska|styles jamaïcains|3|90|Jamaïque;rythme;contretemps;cuivres ou guitare;détente|ska plus rapide
+Concert|Festival|événements|2|86|scène;musique;public;billet;artistes|festival sur plusieurs jours
+Album|Single|sorties|3|88|musique;sortie;titres;artiste;streaming|single un seul titre
+Clip|Live|performances|2|80|musique;vidéo;artiste;chanson;public ou tournage|live en direct
+Chorale|Orchestre|ensembles|2|84|ensemble;chef;concert;répétition;musiciens ou chanteurs|chorale chante
+Rappeur|Beatmaker|métiers du rap|2|84|rap;studio;son;beat;album|beatmaker fait la musique
+Karaoké|Blind test|jeux musicaux|2|82|chansons;soirée;micro ou buzzer;paroles ou titres;amis|karaoké on chante
+Vinyle|CD|supports|3|88|disque;album;pochette;rond;lecteur ou platine|vinyle plus grand et ancien
+Micro|Haut-parleur=enceinte|matériel audio|2|82|son;audio;fil;concert;volume|micro capte, haut-parleur diffuse
+Tube|Hymne|chansons|2|80|chanson;refrain;populaire;chanter;célèbre|hymne d'un pays ou d'un club
+Jul|Naps|rap marseillais|3|90|rap;Marseille;tubes;quartiers;studio|artistes différents
+Booba|Kaaris|rap français|3|88|rap;Sevran ou Boulogne;punchlines;clashs;muscles|artistes rivaux
+PNL|Orelsan|rap français|2|80|rap;albums;succès;français;clips|PNL duo de frères
+Daft Punk|Justice|électro française|3|90|électro;français;casques ou croix;DJ;duo|Daft Punk robots casqués
+Céline Dion|Lara Fabian|chanteuses à voix|3|90|voix puissante;ballades;Québec ou Belgique;français et anglais;divas|Céline Dion québécoise
+Beyoncé|Rihanna|stars de la pop|3|88|chanteuse;américaine ou barbadienne;R'n'B;tubes;icône|Beyoncé des Destiny's Child
+Michael Jackson|Prince|légendes de la pop|3|86|légende;pop;danse;années 80;mort trop tôt|Michael Jackson roi de la pop
+Johnny Hallyday|Michel Sardou|chanteurs français|3|88|chanteur français;légende;variété;concerts;tubes|Johnny rockeur
+Stromae|Angèle|artistes belges|3|86|belge;chanteur;tubes;clips;francophone|Stromae Alors on danse
+Aya Nakamura|Shy'm|chanteuses françaises|2|80|chanteuse;pop urbaine;tubes;clips;française|Aya Djadja
+Guitare|Piano|instruments|1|74|instrument;notes;cours;chansons;accords|piano à touches
+Rap|Rock|styles|1|70|concert;guitare ou beat;artistes;clips;fans|rock à guitares
+Chanteur|Danseur|artistes de scène|1|72|scène;spectacle;clip;public;répétition|danseur bouge
+Concert|Opéra|spectacles|1|72|scène;public;musique;billets;salle|opéra classique chanté
+
+@perso | Personnalités
+Squeezie|Cyprien|youtubeurs français|3|88|youtubeur;vidéos;millions d'abonnés;humour;Internet|Squeezie aussi streamer
+Inoxtag|Michou|youtubeurs|3|88|youtubeur;jeune;Internet;défis;abonnés|Inoxtag a gravi l'Everest
+Amixem|Mister V|youtubeurs|2|84|youtubeur;humour;vidéos;Internet;sketchs|Mister V aussi rappeur
+Kylian Mbappé=mbappé|Antoine Griezmann=griezmann|footballeurs français|2|84|équipe de France;attaquant;champion du monde;star;buts|Mbappé plus jeune et rapide
+Teddy Riner=riner|Tony Parker=parker|sportifs français|2|80|légende française;JO ou NBA;titres;grand;champion|judo contre basket
+Usain Bolt=bolt|Carl Lewis|sprinteurs|3|88|sprint;100 mètres;JO;record;rapide|Bolt jamaïcain
+Roger Federer=federer|Rafael Nadal=nadal|tennismen|3|92|tennis;Grand Chelem;légende;rivaux;raquette|Nadal roi de la terre battue
+Michael Jordan=jordan|LeBron James=lebron|basketteurs|3|90|NBA;basket;légende;dunks;Chicago ou Los Angeles|Jordan aux Bulls
+Muhammad Ali=ali|Mike Tyson=tyson|boxeurs|3|88|boxe;poids lourds;légende;champion;KO|Ali papillon, Tyson puissance
+Elon Musk=musk|Jeff Bezos=bezos|milliardaires de la tech|3|88|milliardaire;fusées;entreprises;tech;riche|Musk Tesla, Bezos Amazon
+Steve Jobs=jobs|Bill Gates=gates|fondateurs de la tech|3|88|informatique;fondateur;milliardaire;ordinateurs;génie|Jobs Apple, Gates Microsoft
+Mark Zuckerberg=zuckerberg|Elon Musk=musk|patrons de la tech|2|82|milliardaire;réseaux sociaux;tech;patron;américain|Zuckerberg Facebook
+Albert Einstein=einstein|Stephen Hawking=hawking|physiciens|3|86|physicien;génie;univers;théorie;célèbre|Hawking en fauteuil roulant
+Napoléon|Jules César=césar|conquérants|2|84|conquérant;empereur;guerres;histoire;général|César romain
+Louis XIV|Marie-Antoinette|monarchie française|2|80|Versailles;roi ou reine;monarchie;château;luxe|Marie-Antoinette guillotinée
+Jeanne d'Arc|Vercingétorix|héros français|2|80|héros national;guerre;histoire de France;mort tragique;chef|Jeanne d'Arc contre les Anglais
+Omar Sy|Jamel Debbouze|humoristes et acteurs|3|86|acteur;humoriste;français;comédies;populaire|Omar Sy Intouchables
+Gad Elmaleh|Kev Adams|humoristes|2|84|humoriste;stand-up;spectacles;français;films|Kev Adams plus jeune
+Brad Pitt|Leonardo DiCaprio=dicaprio|acteurs américains|3|88|acteur;Hollywood;star;Oscar;beau|DiCaprio dans Titanic
+Tom Cruise|Keanu Reeves|stars d'action|3|86|acteur;action;cascades;Hollywood;franchises|Cruise Mission impossible
+Dwayne Johnson=the rock|Vin Diesel|stars d'action|3|90|acteur;muscles;crâne rasé;Fast and Furious;action|The Rock ancien catcheur
+Kim Kardashian|Paris Hilton|célébrités de télé-réalité|3|88|célébrité;télé-réalité;riche;réseaux sociaux;américaine|Paris Hilton héritière
+Zinédine Zidane=zidane|Didier Deschamps=deschamps|légendes de 1998|2|84|champion du monde 1998;équipe de France;entraîneur;Juventus;légende|Zidane numéro 10
+Adele|Ed Sheeran|chanteurs anglais|3|86|chanteur;Angleterre;ballades;tubes;guitare ou piano|Ed Sheeran roux
+Taylor Swift|Selena Gomez|stars américaines|3|88|chanteuse;américaine;pop;fans;réseaux sociaux|Taylor Swift en tournée record
+Barack Obama=obama|Joe Biden=biden|présidents américains|3|88|président des États-Unis;démocrate;Maison-Blanche;discours;président|Obama premier président noir
+Jacques Chirac=chirac|Nicolas Sarkozy=sarkozy|présidents français|3|86|président de la République;Élysée;droite;Paris;mandat|Chirac avant Sarkozy
+Thomas Pesquet=pesquet|Neil Armstrong=armstrong|astronautes|2|84|astronaute;espace;fusée;combinaison;héros|Armstrong a marché sur la Lune
+Cyril Hanouna=hanouna|Arthur|animateurs télé|3|86|animateur;télé;émissions;divertissement;plateau|Hanouna TPMP
+Mbappé|Teddy Riner=riner|champions français|1|70|champion;France;JO ou Coupe du monde;star;sportif|foot contre judo
+Beyoncé|Céline Dion|chanteuses|1|72|chanteuse;voix;star;concerts;tubes|Céline Dion québécoise
+Napoléon|Charles de Gaulle=de gaulle|grands Français|1|70|histoire de France;général;dirigeant;guerre;célèbre|Napoléon empereur

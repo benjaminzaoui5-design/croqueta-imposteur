@@ -1,26 +1,30 @@
 // Jeu : L'Imposteur
-const { PAIRS, POP } = require('./words');
+// Base de mots : imposteur-mots.js / mots-imposteur.txt (associations validées, difficulté, catégories).
+// Nouveauté : « la dernière chance » — démasqué, l'imposteur a quelques secondes pour deviner le mot des autres.
+const M = require('./imposteur-mots');
 const { rnd, shuffle, clean } = require('./util');
-const CATS = ['Pop culture (tout)', ...POP, 'Classique', 'Tout mélanger', 'Mes mots'];
+
+const CATS = M.CATS.map(c => ({ id: c.id, label: c.label }));
+const current = room => room.g.order[room.g.turn % room.g.order.length];
 
 function pickPair(room) {
   const s = room.settings;
-  if (s.cat === 'Mes mots') { const [a, b] = s.custom.map(x => clean(x, 30)); if (a && b) return [a, b]; }
-  const cats = s.cat === 'Pop culture (tout)' ? POP : s.cat === 'Tout mélanger' ? Object.keys(PAIRS) : PAIRS[s.cat] ? [s.cat] : POP;
-  const all = cats.flatMap(c => PAIRS[c]);
-  room.used = room.used || new Set();
-  let pool = all.filter(p => !room.used.has(p.join('|')));
-  if (!pool.length) { all.forEach(p => room.used.delete(p.join('|'))); pool = all; }
-  const p = pool[rnd(pool.length)];
-  room.used.add(p.join('|'));
-  return Math.random() < 0.5 ? [p[1], p[0]] : [p[0], p[1]];
+  if (s.mode === 'perso') {
+    const [a, b] = s.custom.map(x => clean(x, 30));
+    if (a && b) return { id: null, cat: null, catLabel: 'Mes mots', d: 0, civ: { w: a, alts: [] }, imp: { w: b, alts: [] } };
+  }
+  return M.pick(room, { cats: s.cats, rand: !!s.rand, diff: M.DIFF_N[s.diff] || 2 });
 }
-
-const current = room => room.g.order[room.g.turn % room.g.order.length];
 
 function setTimer(room, ctx) {
   clearTimeout(room.timer); room.deadline = 0;
   const t = room.settings.turnTime;
+  if (room.phase === 'last') {
+    const s = room.settings.lcTime;
+    room.deadline = Date.now() + s * 1000;
+    room.timer = setTimeout(() => endLast(room, null, ctx), s * 1000 + 250);
+    return;
+  }
   if (!t) return;
   if (room.phase === 'write') {
     room.deadline = Date.now() + t * 1000;
@@ -50,6 +54,7 @@ function checkVotes(room, ctx) {
   if (voters.length && voters.every(p => room.g.votes[p.id])) finish(room, ctx);
 }
 
+// fin du vote
 function finish(room, ctx) {
   if (room.phase !== 'vote') return;
   clearTimeout(room.timer);
@@ -58,45 +63,91 @@ function finish(room, ctx) {
   const max = Math.max(0, ...Object.values(tally));
   const top = Object.keys(tally).filter(id => tally[id] === max);
   const caught = max > 0 && top.length === 1 && top[0] === g.impId;
-  g.tally = tally;
-  g.result = { impId: g.impId, word: g.pair[0], impWord: g.pair[1], caught, tie: top.length > 1 };
-  room.players.forEach(p => { if (caught ? p.id !== g.impId : p.id === g.impId) p.score += caught ? 1 : 3; });
+  g.tally = tally; g.caught = caught; g.tie = top.length > 1;
+  // démasqué : la dernière chance (si elle est activée et que l'imposteur est encore dans le salon)
+  if (caught && room.settings.lc && room.players.some(p => p.id === g.impId)) {
+    g.last = { guess: null, ok: null, timeout: false };
+    room.phase = 'last'; setTimer(room, ctx); ctx.broadcast(room);
+    return;
+  }
+  conclude(room, ctx);
+}
+
+// l'imposteur tente sa chance (une seule fois) — ou le temps est écoulé (guess = null)
+function endLast(room, guess, ctx) {
+  const g = room.g;
+  if (room.phase !== 'last' || !g.last || g.last.guess !== null || g.last.done) return;
+  g.last.done = true; clearTimeout(room.timer);
+  if (guess == null) { g.last.timeout = true; g.last.ok = false; }
+  else { g.last.guess = guess; g.last.ok = M.check(guess, g.pair.civ, g.pair.imp); }
+  conclude(room, ctx);
+}
+
+function conclude(room, ctx) {
+  const g = room.g, lcWin = !!(g.last && g.last.ok);
+  const impWin = !g.caught || lcWin;
+  g.result = {
+    impId: g.impId, word: g.pair.civ.w, impWord: g.pair.imp.w, caught: g.caught, tie: g.tie, impWin,
+    last: g.last ? { guess: g.last.guess, ok: !!g.last.ok, timeout: g.last.timeout } : null,
+    cat: g.pair.catLabel, diff: M.DIFF[g.pair.d] || null, rated: !!g.pair.id
+  };
+  room.players.forEach(p => { if (impWin ? p.id === g.impId : p.id !== g.impId) p.score += impWin ? 3 : 1; });
+  if (g.pair.id) M.record(g.pair.id, { impWin, caught: g.caught, lc: !!g.last, lcWin });
   room.phase = 'result'; room.deadline = 0;
   ctx.broadcast(room);
 }
 
 module.exports = {
   name: "L'Imposteur", min: 3,
-  defaults: () => ({ tours: 2, cat: 'Pop culture (tout)', turnTime: 45, custom: ['', ''] }),
+  defaults: () => ({ tours: 2, turnTime: 45, mode: 'base', cats: [], rand: 0, diff: 'normal', lc: 1, lcTime: 15, custom: ['', ''] }),
   cats: CATS,
   settings(room, s) {
     const st = room.settings;
     if (Number.isInteger(s.tours)) st.tours = Math.min(5, Math.max(1, s.tours));
-    if (CATS.includes(s.cat)) st.cat = s.cat;
     if ([0, 30, 45, 60, 90].includes(s.turnTime)) st.turnTime = s.turnTime;
+    if (['base', 'perso'].includes(s.mode)) st.mode = s.mode;
+    if (Array.isArray(s.cats)) st.cats = [...new Set(s.cats.filter(id => CATS.some(c => c.id === id)))];
+    if (s.toggleCat && CATS.some(c => c.id === s.toggleCat)) { const l = new Set(st.cats); l.has(s.toggleCat) ? l.delete(s.toggleCat) : l.add(s.toggleCat); st.cats = [...l]; if (st.cats.length === CATS.length) st.cats = []; }
+    if ([0, 1].includes(s.rand)) st.rand = s.rand;
+    if (['facile', 'normal', 'difficile'].includes(s.diff)) st.diff = s.diff;
+    if ([0, 1].includes(s.lc)) st.lc = s.lc;
+    if ([10, 15, 20, 30].includes(s.lcTime)) st.lcTime = s.lcTime;
     if (Array.isArray(s.custom)) st.custom = [clean(s.custom[0], 30), clean(s.custom[1], 30)];
+    // ancien réglage « Thème des mots »
+    if (s.cat === 'Mes mots') st.mode = 'perso';
   },
   start(room, ctx) {
     const ps = room.players.filter(p => p.online);
     if (ps.length < 3) return 'Il faut au moins 3 joueurs connectés.';
-    if (room.settings.cat === 'Mes mots' && !room.settings.custom.every(x => clean(x, 30))) return 'Entrez les deux mots personnalisés.';
-    const pair = pickPair(room), imp = ps[rnd(ps.length)];
-    room.g = { pair, impId: imp.id, words: {}, order: shuffle(ps.map(p => p.id)), turn: 0, votes: {}, result: null, tally: {} };
-    room.g.words = [];
-    room.g.secret = Object.fromEntries(ps.map(p => [p.id, p.id === imp.id ? pair[1] : pair[0]]));
+    if (room.settings.mode === 'perso' && !room.settings.custom.every(x => clean(x, 30))) return 'Entrez les deux mots personnalisés.';
+    const pair = pickPair(room); if (!pair) return 'Aucune association disponible pour ces catégories.';
+    const imp = ps[rnd(ps.length)];
+    room.g = { pair, impId: imp.id, words: [], order: shuffle(ps.map(p => p.id)), turn: 0, votes: {}, result: null, tally: {}, rated: {} };
+    room.g.secret = Object.fromEntries(ps.map(p => [p.id, p.id === imp.id ? pair.imp.w : pair.civ.w]));
     room.phase = 'write';
     setTimer(room, ctx); ctx.broadcast(room);
   },
   view(room, me) {
-    const g = room.g; if (!g) return {};
+    const g = room.g; if (!g) return { catInfo: M.countBy() };
+    const last = room.phase === 'last';
     return {
       order: g.order, turn: g.turn, words: g.words,
+      // chaque joueur ne reçoit que son propre mot : le navigateur de l'imposteur n'a jamais le mot des autres avant la fin
       myWord: me ? g.secret[me.id] || null : null,
       myVote: me ? g.votes[me.id] || null : null,
       voted: Object.keys(g.votes),
-      tally: room.phase === 'result' ? g.tally : null,
-      result: room.phase === 'result' ? g.result : null
+      tally: last || room.phase === 'result' ? g.tally : null,
+      last: last ? { impId: g.impId, sent: g.last.guess !== null } : null,
+      result: room.phase === 'result' ? g.result : null,
+      myRate: me ? g.rated[me.id] || null : null,
+      theme: g.pair.catLabel, level: M.DIFF[g.pair.d] || null,
+      catInfo: room.phase === 'result' ? M.countBy() : null
     };
+  },
+  // pendant la dernière chance, le chat ne peut pas souffler le mot à l'imposteur
+  chatGuard(room, me, text) {
+    if (room.phase === 'last' && room.g && M.contains(text, room.g.pair.civ)) return 'Message bloqué : il contient le mot secret.';
+    return null;
   },
   events: {
     word(room, me, text, ctx) { submitWord(room, me.id, text, ctx); },
@@ -104,14 +155,27 @@ module.exports = {
       const g = room.g;
       if (room.phase !== 'vote' || g.votes[me.id] || target === me.id || !room.players.find(p => p.id === target)) return;
       g.votes[me.id] = target; ctx.broadcast(room); checkVotes(room, ctx);
+    },
+    guess(room, me, text, ctx) {
+      const g = room.g;
+      if (room.phase !== 'last' || me.id !== g.impId) return;
+      const t = clean(text, 40); if (!t) return;
+      endLast(room, t, ctx);
+    },
+    rate(room, me, v, ctx) {
+      const g = room.g;
+      if (room.phase !== 'result' || !g || g.rated[me.id] || !['loin', 'ok', 'proche'].includes(v)) return;
+      g.rated[me.id] = v; if (g.pair.id) M.rate(g.pair.id, v); ctx.broadcast(room);
     }
   },
   leave(room, p, ctx) {
     if (room.phase === 'write' && current(room) === p.id) submitWord(room, p.id, '…', ctx);
+    if (room.phase === 'last' && p.id === room.g.impId) endLast(room, null, ctx);
     checkVotes(room, ctx);
   },
   offline(room, p, ctx) {
     checkVotes(room, ctx);
+    // une déconnexion ne relance pas le chrono de la dernière chance et ne donne pas de nouvel essai
     setTimeout(() => { if (!p.online && room.phase === 'write' && current(room) === p.id) submitWord(room, p.id, '…', ctx); }, 20000);
   }
 };

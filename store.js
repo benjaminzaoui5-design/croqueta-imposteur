@@ -18,7 +18,9 @@ function normalize(d) {
     disabled: { tracks: [].concat(d.disabled?.tracks || []), jeopardy: [].concat(d.disabled?.jeopardy || []), quiz: [].concat(d.disabled?.quiz || []) },
     extra: d.extra && typeof d.extra === 'object' ? d.extra : {},
     boards: Array.isArray(d.boards) ? d.boards : [],
-    lg: d.lg && typeof d.lg === 'object' ? d.lg : {}
+    lg: d.lg && typeof d.lg === 'object' ? d.lg : {},
+    qreports: Array.isArray(d.qreports) ? d.qreports : [],
+    imp: d.imp && typeof d.imp === 'object' ? d.imp : {}
   };
 }
 

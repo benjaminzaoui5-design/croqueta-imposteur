@@ -42,7 +42,7 @@ const SND=(()=>{
  });
  /* ---------------- ambiances par écran ---------------- */
  const ROOMMUS={
-  imposteur:{lobby:['imp-music',.55],write:['imp-music',.8],vote:['imp-music',.55]},
+  imposteur:{lobby:['imp-music',.55],write:['imp-music',.8],vote:['imp-music',.55],last:['imp-music',.35]},
   jeopardy:{lobby:['jeo-lobby',.8],board:['jeo-lobby',.55],reveal:['jeo-lobby',.45],finalbet:['jeo-think',.85],finalq:['jeo-think',.85]},
   qpuc:{lobby:['m-hub',.55],run:['qp-suite',.85],q3:['qp-face',.8],ans:null,check:null},
   blindtest:{lobby:['bt-groove',.75],loading:['bt-groove',.5],result:null},
@@ -75,8 +75,10 @@ const SND=(()=>{
  function amb(){
   const on=S&&S.game==='qpuc'&&S.phase!=='lobby'&&S.phase!=='result';
   if(on)A.loop('crowd','qp-crowd',{bus:'amb',vol:S.phase==='q3'?.35:.6});else A.unloop('crowd',1.2);
-  const hb=S&&S.game==='imposteur'&&S.phase==='vote';
-  if(hb){const l=S.deadline?S.deadline-S.now-(Date.now()-SKEW.at):99e3;A.loop('heart','imp-heart',{vol:l<12000?1:.55})}else A.unloop('heart',.8);
+  const hb=S&&S.game==='imposteur'&&(S.phase==='vote'||S.phase==='last');
+  if(hb){const l=S.deadline?S.deadline-S.now-(Date.now()-SKEW.at):99e3;
+   if(S.phase==='last'&&l<5200)A.loop('heart','imp-heart-fast',{vol:1,fade:.3});else A.loop('heart','imp-heart',{vol:S.phase==='last'||l<12000?1:.55})}
+  else A.unloop('heart',.8);
  }
  setInterval(amb,500);
  /* ---------------- chronomètres ---------------- */
@@ -128,13 +130,20 @@ const SND=(()=>{
   const on=s.players.filter(x=>x.online).length;
   if(s.phase==='vote'&&on>2&&g.voted.length===on-1&&o.voted.length<on-1)A.once(k(base,'sus'),'imp-suspense',{vol:.8});
   if(s.phase==='vote'&&g.voted.length>o.voted.length)A.play(g.myVote&&!o.myVote?'card-flip':'ui-type',{gap:120,vol:g.myVote&&!o.myVote?1:.7});
-  if(p.phase==='vote'&&s.phase==='result'&&g.result){const r=g.result,K=k(base,'res');
+  // fin du vote : révélation (dans les deux cas, impact synchro avec le tampon « IMPOSTEUR » à 1,5 s)
+  if(p.phase==='vote'&&(s.phase==='result'||s.phase==='last')){const K=k(base,'res');
    if(A.seen(K))return;
    A.play('imp-final',{delay:.3,pr:2,duck:.1});
-   A.play(r.caught?'imp-elim':'imp-traitor',{delay:1.5,pr:2,vol:.9});
+   if(s.phase==='last'){A.play('imp-elim',{delay:1.5,pr:2,vol:.9});A.load('qp-gong').catch(()=>{});return}
+   const r=g.result;A.play(r.caught?'imp-elim':'imp-traitor',{delay:1.5,pr:2,vol:.9});
    A.play(r.caught?'imp-win-civ':'imp-win-imp',{delay:2.2,pr:2,maxLate:3});
   }
- };
+  // fin de la dernière chance
+  if(p.phase==='last'&&s.phase==='result'&&g.result&&g.result.last){const K=k(base,'lc');if(A.seen(K))return;const lc=g.result.last;
+   if(lc.ok){A.play('imp-steal',{pr:2,duck:.1,maxLate:2})}
+   else{A.play(lc.timeout?'qp-gong':'bad',{pr:2,maxLate:1.5});A.play('imp-win-civ',{delay:lc.timeout?1.2:.5,pr:2,maxLate:3})}
+  }
+  if(s.phase==='last'&&g.last&&g.last.sent&&!(o.last&&o.last.sent))A.once(k(base,'sent'),'card-place',{vol:.9}); };
  /* ===== Jeopardy ===== */
  G.jeopardy=(p,s,me,tv)=>{
   const g=s.g,o=p.g,cur=g.cur,K=s.code+(cur?cur.cat+cur.value:'')+(g.used||[]).flat().filter(Boolean).length;

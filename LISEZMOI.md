@@ -68,3 +68,9 @@ Sans `ADMIN_PASSWORD`, la page admin reste fermée. Sans `GITHUB_TOKEN`, les ré
 - `sons.js` : direction sonore. Réglages (bouton haut-parleur = muet, bouton curseurs = menu du son), ambiance de chaque écran, et bruitages déclenchés par l'état réel des parties (une seule fois par événement).
 - `sons/` : 116 fichiers MP3 (7,8 Mo au total, ~0,4 à 1,7 Mo par jeu). Origines et licences dans `sons/CREDITS.txt` : créations originales + bruitages Kenney (CC0).
 - Pendant un extrait de Blind test ou de Devine la langue, la musique se coupe et les bruitages se taisent automatiquement.
+
+## L'Imposteur : base de mots et dernière chance
+
+- `mots-imposteur.txt` : 649 associations validées (14 catégories, 3 difficultés). Une ligne = mot A | mot B | sous-catégorie | difficulté | proximité | indices communs | différence. Variantes acceptées après « = ».
+- `imposteur-mots.js` : tirage (catégories multiples, mode aléatoire, pas de répétition dans un salon, sens tiré au hasard), validation de la dernière chance côté serveur, avis et statistiques.
+- Admin → onglet « Imposteur » : statistiques, avis des joueurs, désactiver ou corriger une association (gardé dans admin-data.json, le fichier de base n'est pas modifié).

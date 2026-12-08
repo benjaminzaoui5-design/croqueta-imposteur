@@ -97,6 +97,7 @@ app.get('/api/lg/info', (_, res) => res.json({ modes: Object.fromEntries(Object.
 const { TRACKS } = require('./tracks');
 const { JEOPARDY } = require('./questions');
 const { QUIZ } = require('./quizq');
+const impMots = require('./imposteur-mots');
 let failedAt = 0;
 function auth(req, res, next) {
   const pw = process.env.ADMIN_PASSWORD;
@@ -127,6 +128,9 @@ app.get('/api/admin/state', auth, (_, res) => {
 });
 app.get('/api/admin/studio', auth, (_, res) => res.json({ list: studio.adminList(), status: studio.status(), ai: ai.status('admin') }));
 app.post('/api/admin/studio-hide', auth, (req, res) => { try { studio.adminHide(String(req.body.id || ''), !!req.body.on); res.json({ ok: true }); } catch (e) { res.status(400).json({ error: e.message }); } });
+app.get('/api/admin/imp', auth, (req, res) => res.json(impMots.admin()));
+app.post('/api/admin/imp', auth, (req, res) => res.json(impMots.admin()));
+app.post('/api/admin/imp-edit', auth, (req, res) => { try { impMots.edit(String(req.body.id || ''), req.body); res.json({ ok: true }); } catch (e) { res.status(400).json({ error: e.message }); } });
 app.post('/api/admin/qreport-del', auth, (req, res) => {
   const d = store.get(); d.qreports = (d.qreports || []).filter(r => r.id !== String(req.body.id || ''));
   store.save(); res.json({ ok: true });
@@ -330,6 +334,8 @@ io.on('connection', socket => {
     if (!room || !me) return;
     const t = clean(text, 200); if (!t) return;
     const now = Date.now(); if (me.lastChat && now - me.lastChat < 700) return; me.lastChat = now;
+    const G = GAMES[room.game]; const block = G.chatGuard && G.chatGuard(room, me, t);
+    if (block) return socket.emit('toast', block);
     const m = { pid: me.id, name: me.name, text: t, at: now };
     room.chat.push(m); if (room.chat.length > 100) room.chat.shift();
     // message ciblé : seul le chat se met à jour chez les autres, pas toute la partie

@@ -38,11 +38,11 @@ const avc=(a,s=40)=>`<span class="avc" style="width:${s}px;height:${s}px">${avSV
 
 /* ---------- Catalogue des jeux ---------- */
 const GAMES={
- imposteur:{name:"L'Imposteur",kind:'room',need:3,players:'3 à 16',modes:['Mots pop culture','Mots perso'],ico:'mask',
+ imposteur:{name:"L'Imposteur",kind:'room',need:3,players:'3 à 16',modes:['649 associations','3 difficultés','Dernière chance'],ico:'mask',
   tag:"Un mot pour tous, sauf un. Démasquez l'imposteur.",
   pitch:"Tout le monde reçoit le même mot secret, sauf l'imposteur. Écrivez un indice chacun votre tour, puis votez.",
   card:{bg:'#160c24',accent:'#e5484d',ink:'#fff',glow:'rgba(229,72,77,.45)'},
-  rules:[["Le mot","Tout le monde reçoit le même mot, sauf l'imposteur qui reçoit un mot proche. Il ne sait pas lui-même qu'il est l'imposteur."],["Les tours","Chacun votre tour, écrivez un mot en lien avec votre mot secret. Tous les mots sont visibles."],["Le vote","À la fin des tours, chacun vote pour l'imposteur. On ne peut pas voter pour soi."],["Victoire","L'imposteur gagne s'il n'est pas le plus voté (égalité en tête comprise) : +3 points. Sinon, chaque autre joueur gagne 1 point."]]},
+  rules:[["Le mot","Tout le monde reçoit le même mot, sauf l'imposteur qui reçoit un mot proche. Il ne sait pas lui-même qu'il est l'imposteur."],["Les tours","Chacun votre tour, écrivez un mot en lien avec votre mot secret. Tous les mots sont visibles."],["Le vote","À la fin des tours, chacun vote pour l'imposteur. On ne peut pas voter pour soi."],["La dernière chance","Si l'imposteur est démasqué, il a 15 secondes (réglable) pour deviner le mot exact des autres, en une seule tentative. S'il le trouve, il gagne quand même."],["Victoire","L'imposteur gagne s'il n'est pas le plus voté (égalité en tête comprise) ou s'il réussit sa dernière chance : +3 points. Sinon, chaque autre joueur gagne 1 point."]]},
  jeopardy:{name:'Jeopardy',kind:'room',need:3,players:'1 animateur + 2 à 15',modes:['Plateau au hasard','Plateaux de la commu','Import JeopardyLabs'],ico:'tv',
   tag:"Choisis ta catégorie, buzze le premier, rafle les points.",
   pitch:"Un tableau de thèmes et de questions de 100 à 500 points. L'hôte anime, les autres buzzent.",
@@ -370,7 +370,7 @@ function tring(size=96,stroke=8,cls=''){const r=(size-stroke)/2,C=2*Math.PI*r;re
 
 /* ---------- Salle d'attente ---------- */
 const SETTINGS={
- imposteur:st=>[['cat','Thème des mots','book',S.cats.map(c=>[c,c]),'select'],['tours',"Tours d'écriture",'refresh',[1,2,3,4,5].map(n=>[n,n])],['turnTime','Temps par mot','clock',[[0,'Illimité'],[30,'30 s'],[45,'45 s'],[60,'60 s'],[90,'90 s']]]],
+ imposteur:st=>[['mode','Mots','book',[['base','Base La Croqueta'],['perso','Mes mots']]],...(st.mode==='perso'?[]:[['diff','Difficulté','target',[['facile','Facile'],['normal','Normal'],['difficile','Difficile']]]]),['tours',"Tours d'écriture",'refresh',[1,2,3,4,5].map(n=>[n,n])],['turnTime','Temps par mot','clock',[[0,'Illimité'],[30,'30 s'],[45,'45 s'],[60,'60 s'],[90,'90 s']]],['lc','Dernière chance','bolt',[[1,'Activée'],[0,'Non']]],...(st.lc?[['lcTime','Durée de la dernière chance','clock',[[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']]]]:[])],
  quiz:st=>[['level','Difficulté','target',['Facile','Moyen','Difficile','Mélange'].map(x=>[x,x])],['count','Questions','list',[5,10,15,20,30].map(n=>[n,n])],['time','Temps par question','clock',[[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']]],['cat','Thème','book',S.cats.map(c=>[c,c]),'select']],
  blindtest:st=>[['cat','Catégorie','music',S.cats.map(c=>[c,c]),'select'],['rounds',"Nombre d'extraits",'list',[5,10,15,20,30].map(n=>[n,n])],['time','Temps par extrait','clock',[[15,'15 s'],[20,'20 s'],[30,'30 s']]]],
  langue:st=>[['mode','Mode','target',[['facile','Facile'],['intermediaire','Intermédiaire'],['expert','Expert']]],['rounds','Manches','list',[5,10,15,20].map(n=>[n,n])]],
@@ -414,12 +414,22 @@ function lobby(){
  app.querySelectorAll('select[id^="s-"]').forEach(el=>el.onchange=()=>{const k=el.id.slice(2);const v=/^\d+$/.test(el.value)?+el.value:el.value;send({[k]:v})});
  app.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const v=/^\d+$/.test(b.dataset.val)?+b.dataset.val:b.dataset.val;send({[b.dataset.set]:v})});
  if($('w1')){const cw=()=>send({custom:[$('w1').value,$('w2').value]});$('w1').onchange=cw;$('w2').onchange=cw}
+ app.querySelectorAll('[data-icat]').forEach(b=>b.onclick=()=>send(b.dataset.icat==='all'?{cats:[]}:{toggleCat:b.dataset.icat}));
+ if($('irand'))$('irand').onchange=()=>send({rand:$('irand').checked?1:0});
  $('go').onclick=()=>socket.emit('start');
  if($('jimf'))$('jimf').onsubmit=e=>{e.preventDefault();const v=$('ji').value.trim();if(v){act('jimport',v);toast('Import en cours…')}};
  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>socket.emit('kick',b.dataset.k));
 }
 function lobbyExtra(h,st){
- if(S.game==='imposteur'&&st.cat==='Mes mots'&&h)return `<div class="settings" style="margin-top:14px"><label class="field"><span>Mot des joueurs</span><input class="input" id="w1" maxlength="30" value="${esc(st.custom[0])}"></label><label class="field"><span>Mot de l'imposteur</span><input class="input" id="w2" maxlength="30" value="${esc(st.custom[1])}"></label></div>`;
+ if(S.game==='imposteur'){
+  if(st.mode==='perso')return h?`<div class="settings" style="margin-top:14px"><label class="field"><span>Mot des joueurs</span><input class="input" id="w1" maxlength="30" value="${esc(st.custom[0])}"></label><label class="field"><span>Mot de l'imposteur</span><input class="input" id="w2" maxlength="30" value="${esc(st.custom[1])}"></label></div>`:'<p class="muted" style="margin:14px 0 0">L’hôte a choisi ses propres mots.</p>';
+  const all=!st.cats.length,info=(S.g&&S.g.catInfo)||{},di={facile:0,normal:1,difficile:2}[st.diff]??1;
+  const n=id=>{const c=info[id];return c?c[di]:0};
+  const desc={facile:'Différence repérable, mais assez de points communs pour bluffer (ex. Chat / Chien).',normal:'Mots proches avec beaucoup d’indices possibles (ex. Tennis / Padel).',difficile:'Mots très proches, différences subtiles (ex. Crocodile / Alligator).'}[st.diff]||'';
+  return `<div class="impcats"><span class="lbl">${ic('layers','sm')} Catégories ${all?'':`<small>${st.cats.length} choisie${st.cats.length>1?'s':''}</small>`}</span>
+  <div class="chips" role="group" aria-label="Catégories de mots"><button type="button" class="chip" data-icat="all" aria-pressed="${all}" ${h?'':'disabled'}>Toutes</button>${(S.cats||[]).map(c=>`<button type="button" class="chip" data-icat="${esc(c.id)}" aria-pressed="${!all&&st.cats.includes(c.id)}" ${h?'':'disabled'}>${esc(c.label)}${info[c.id]?` <small>${n(c.id)}</small>`:''}</button>`).join('')}</div>
+  <label class="snd-tg imp-rand"><span>Mode aléatoire<small>Une seule catégorie tirée au sort à chaque partie${all?'':' parmi celles choisies'}.</small></span><input type="checkbox" id="irand" ${st.rand?'checked':''} ${h?'':'disabled'}><i aria-hidden="true"></i></label>
+  <p class="tiny" style="margin:10px 0 0">${ic('target','sm')} ${esc(desc)} ${st.lc?`Démasqué, l’imposteur aura ${st.lcTime} s pour deviner le mot des enquêteurs.`:''}</p></div>`}
  if(S.game==='qpuc'){
   const tvl=location.origin+location.pathname+'#/tv/'+S.code;
   let t='';
