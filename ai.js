@@ -1,7 +1,11 @@
-// Génération de parties par IA (API Anthropic). La clé reste sur le serveur (variable Render ANTHROPIC_API_KEY).
+// Génération de parties par IA. La clé reste sur le serveur (variable Render).
+// Fournisseurs : Google Gemini (GEMINI_API_KEY, offre gratuite) ou Anthropic (ANTHROPIC_API_KEY, payant). Gemini est prioritaire s'il est configuré.
 // Garde-fous : quota par joueur et par jour, plafond global par jour, plafond de jetons par jour, taille des documents limitée.
-const KEY = process.env.ANTHROPIC_API_KEY || '';
-const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
+const GKEY = process.env.GEMINI_API_KEY || '';
+const AKEY = process.env.ANTHROPIC_API_KEY || '';
+const PROVIDER = GKEY ? 'gemini' : AKEY ? 'anthropic' : '';
+const KEY = GKEY || AKEY;
+const MODEL = PROVIDER === 'gemini' ? (process.env.GEMINI_MODEL || 'gemini-flash-latest') : (process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5');
 const USER_DAY = Math.max(1, +process.env.AI_USER_DAY || 5);          // générations par joueur et par jour
 const GLOBAL_DAY = Math.max(1, +process.env.AI_DAY_LIMIT || 60);       // générations par jour pour tout le site
 const TOKENS_DAY = Math.max(10000, +process.env.AI_TOKENS_DAY || 1500000); // jetons (entrée + sortie) par jour
@@ -61,17 +65,24 @@ async function generate(who, o) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 120000);
   let r;
   try {
-    r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST', signal: ctl.signal,
-      headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODEL, max_tokens: 12000, system: SYSTEM + '\n' + SCHEMA[g], messages: [{ role: 'user', content: user }] })
-    });
+    r = PROVIDER === 'gemini'
+      ? await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'x-goog-api-key': KEY, 'content-type': 'application/json' },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM + '\n' + SCHEMA[g] }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 16000 } })
+      })
+      : await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+        body: JSON.stringify({ model: MODEL, max_tokens: 12000, system: SYSTEM + '\n' + SCHEMA[g], messages: [{ role: 'user', content: user }] })
+      });
   } catch (e) { used.by[who]--; used.n--; throw new Error(e.name === 'AbortError' ? "L'IA a mis trop de temps à répondre, réessaie avec une demande plus courte." : "Impossible de joindre l'IA pour le moment."); }
   finally { clearTimeout(t); }
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) { used.by[who]--; used.n--; console.error('[ia]', r.status, j.error && j.error.message); throw new Error("L'IA a refusé la demande (" + r.status + ').'); }
+  if (!r.ok) { used.by[who]--; used.n--; console.error('[ia]', PROVIDER, r.status, j.error && j.error.message); throw new Error(r.status === 429 ? "L'IA gratuite est très demandée en ce moment : réessaie dans une minute." : "L'IA a refusé la demande (" + r.status + ').'); }
   if (j.usage) used.tokens += (j.usage.input_tokens || 0) + (j.usage.output_tokens || 0);
-  const text = (j.content || []).map(c => c.text || '').join('');
+  if (j.usageMetadata) used.tokens += j.usageMetadata.totalTokenCount || 0;
+  const text = PROVIDER === 'gemini' ? (((j.candidates || [])[0] || {}).content || { parts: [] }).parts.filter(p => !p.thought).map(p => p.text || '').join('') : (j.content || []).map(c => c.text || '').join('');
   const a = text.indexOf('{'), b = text.lastIndexOf('}');
   let out; try { out = JSON.parse(text.slice(a, b + 1)); } catch (e) { throw new Error("La réponse de l'IA était mal formée, réessaie."); }
   out.game = g; out.source = 'ai';
