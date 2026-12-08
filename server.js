@@ -7,7 +7,8 @@ const { rnd, clean } = require('./util');
 
 const store = require('./store');
 const daily = require('./daily');
-const GAMES = { imposteur: require('./imposteur'), jeopardy: require('./jeopardy'), blindtest: require('./blindtest'), quiz: require('./quiz'), langue: require('./langue') };
+const GAMES = { imposteur: require('./imposteur'), jeopardy: require('./jeopardy'), blindtest: require('./blindtest'), quiz: require('./quiz'), langue: require('./langue'), qpuc: require('./qpuc') };
+const qengine = require('./qengine');
 const lg = require('./lg');
 
 const app = express();
@@ -15,13 +16,14 @@ app.get(['/', '/index.html'], (_, res) => res.sendFile(path.join(__dirname, 'ind
 app.get('/dishes.js', (_, res) => res.type('application/javascript').sendFile(path.join(__dirname, 'dishes.js')));
 app.get('/rappers.js', (_, res) => res.type('application/javascript').sendFile(path.join(__dirname, 'rappers.js')));
 // fichiers de l'interface (liste fermée : aucun autre fichier du dépôt n'est servi)
-const CLIENT = new Set(['app.css', 'games.css', 'art.js', 'core.js', 'boot.js', 'g-imposteur.js', 'g-jeopardy.js', 'g-blindtest.js', 'g-quiz.js', 'g-foodle.js', 'g-rapdle.js', 'g-langue.js', 'g-qpuc.js', 'studio.js', 'studio.css', 'qimport.js']);
+const CLIENT = new Set(['app.css', 'games.css', 'art.js', 'core.js', 'boot.js', 'g-imposteur.js', 'g-jeopardy.js', 'g-blindtest.js', 'g-quiz.js', 'g-foodle.js', 'g-rapdle.js', 'g-langue.js', 'g-qpuc.js', 'g-studio.js', 'studio.css', 'qimport.js']);
 app.get('/:f', (req, res, next) => {
   if (!CLIENT.has(req.params.f)) return next();
   res.set('Cache-Control', 'no-cache');
   res.type(req.params.f.endsWith('.css') ? 'text/css' : 'application/javascript').sendFile(path.join(__dirname, req.params.f), e => e && next());
 });
 app.get('/health', (_, res) => res.send('ok'));
+app.get('/api/qbank', (_, res) => res.json(qengine.stats()));
 // accueil : joueurs en ligne, salons publics en attente, jeux populaires
 const PLAYS = {};
 const plays = () => { const d = store.get(); d.stats = d.stats || {}; d.stats.plays = d.stats.plays || {}; return d.stats.plays; };
@@ -92,8 +94,12 @@ app.get('/api/admin/state', auth, (_, res) => {
     tracks: Object.entries(TRACKS).flatMap(([cat, l]) => l.map(t => ({ cat, q: t[0], title: t[1], artist: t[2] || null }))),
     jeopardy: Object.entries(JEOPARDY).flatMap(([cat, l]) => l.map((x, k) => ({ key: cat + '#' + k, cat, value: (k % 5 + 1) * 100, q: x[0], a: x[1] }))),
     quiz: QUIZ.map((q, i) => ({ key: 'q' + i, q: q[0], a: q[1], diff: q[5], cat: q[6] })),
-    data: store.get(), rooms: liveRooms(), boards: GAMES.jeopardy.boards()
+    data: store.get(), rooms: liveRooms(), boards: GAMES.jeopardy.boards(), qbank: qengine.stats()
   });
+});
+app.post('/api/admin/qreport-del', auth, (req, res) => {
+  const d = store.get(); d.qreports = (d.qreports || []).filter(r => r.id !== String(req.body.id || ''));
+  store.save(); res.json({ ok: true });
 });
 app.post('/api/admin/day', auth, (req, res) => {
   const { game, num, name } = req.body || {};
@@ -161,15 +167,21 @@ function cleanAvatar(a) {
   return { tint: TINTS.includes(a.tint) ? a.tint : TINTS[rnd(TINTS.length)], face: FACES.includes(a.face) ? a.face : 'smile', hat: HATS.includes(a.hat) ? a.hat : 'none' };
 }
 const rooms = new Map();
+const SCREEN_GAMES = ['qpuc', 'jeopardy'];
 
 const newCode = () => { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c; do { c = Array.from({ length: 4 }, () => L[rnd(L.length)]).join(''); } while (rooms.has(c)); return c; };
 
 function makeRoom(game, isPublic) {
-  const room = { code: newCode(), game, isPublic, hostId: null, phase: 'lobby', players: [], settings: { ...GAMES[game].defaults(), theme: 'A' }, g: null, timer: null, deadline: 0, chat: [], created: Date.now() };
+  const room = { code: newCode(), game, isPublic, hostId: null, phase: 'lobby', players: [], settings: { theme: 'A', ...GAMES[game].defaults() }, g: null, timer: null, deadline: 0, chat: [], created: Date.now() };
   rooms.set(room.code, room);
   return room;
 }
 
+// une erreur dans un jeu ne doit jamais faire tomber tout le serveur
+function safeView(room, me) {
+  try { return GAMES[room.game].view(room, me); } catch (e) { console.error('[vue ' + room.game + ']', e); return {}; }
+}
+process.on('uncaughtException', e => console.error('[erreur non gérée]', e));
 function view(room, me) {
   // début du compte à rebours actuel (pour que la barre ne reparte pas à fond à chaque mise à jour)
   if (room.deadline !== room.dlFor) { room.dlFor = room.deadline; room.dlStart = Date.now(); }
@@ -178,13 +190,17 @@ function view(room, me) {
     settings: room.settings, cats: GAMES[room.game].cats, maxPlayers: GAMES[room.game].max || MAX_PLAYERS,
     players: room.players.map(p => ({ id: p.id, name: p.name, online: p.online, score: p.score, avatar: p.avatar })),
     deadline: room.deadline, dur: room.deadline ? Math.max(1, room.deadline - room.dlStart) : 0, now: Date.now(), you: me ? { id: me.id } : null,
-    chat: room.chat.slice(-60), g: GAMES[room.game].view(room, me),
+    chat: room.chat.slice(-60), g: safeView(room, me),
     boards: room.phase === 'lobby' && GAMES[room.game].boards ? GAMES[room.game].boards() : undefined
   };
 }
 
 const ctx = {
-  broadcast(room) { room.players.forEach(p => { if (p.socketId) io.to(p.socketId).emit('state', view(room, p)); }); },
+  broadcast(room) {
+    room.players.forEach(p => { if (p.socketId) io.to(p.socketId).emit('state', view(room, p)); });
+    // écrans partagés (télévision) : vue sans joueur, donc sans les réponses
+    if (room.screens && room.screens.size) { const v = view(room, null); room.screens.forEach(id => io.to(id).emit('state', v)); }
+  },
   emitTo(p, ev, data) { if (p.socketId) io.to(p.socketId).emit(ev, data); }
 };
 
@@ -205,7 +221,7 @@ function removePlayer(room, p) {
 }
 
 io.on('connection', socket => {
-  let room = null, me = null;
+  let room = null, me = null, screenOf = null;
   const fail = msg => socket.emit('errorMsg', msg);
   const isHost = () => room && me && room.hostId === me.id;
 
@@ -235,6 +251,15 @@ io.on('connection', socket => {
     if (!r) return fail('Salon introuvable. Vérifie le code.');
     enter(r, name, token, avatar);
   });
+  // écran partagé : affiche le plateau sur une télévision, sans jouer
+  socket.on('screen', code => {
+    if (room) return;
+    const r = rooms.get(clean(code, 4).toUpperCase());
+    if (!r) return fail('Salon introuvable. Vérifie le code.');
+    if (!SCREEN_GAMES.includes(r.game)) return fail("Ce jeu n'a pas d'écran partagé.");
+    r.screens = r.screens || new Set(); r.screens.add(socket.id); screenOf = r;
+    socket.emit('state', view(r, null));
+  });
   socket.on('quick', ({ game, name, token, avatar } = {}) => {
     if (room || !GAMES[game]) return;
     const open = [...rooms.values()].filter(r => r.game === game && r.isPublic && r.phase === 'lobby' && r.players.length < (GAMES[game].max || MAX_PLAYERS))
@@ -245,7 +270,7 @@ io.on('connection', socket => {
   socket.on('settings', s => {
     if (!isHost() || room.phase !== 'lobby' || !s || typeof s !== 'object') return;
     if (typeof s.isPublic === 'boolean') room.isPublic = s.isPublic;
-    if (['A', 'B', 'C'].includes(s.theme)) room.settings.theme = s.theme;
+    if (['A', 'B', 'C'].includes(s.theme) && room.game !== 'qpuc') room.settings.theme = s.theme;
     GAMES[room.game].settings(room, s);
     ctx.broadcast(room);
   });
@@ -268,10 +293,11 @@ io.on('connection', socket => {
   socket.on('act', ({ type, data } = {}) => {
     if (!room || !me) return;
     const h = GAMES[room.game].events[type];
-    if (h) h(room, me, data, ctx);
+    if (h) { try { h(room, me, data, ctx); } catch (e) { console.error('[action ' + room.game + '/' + type + ']', e); } }
   });
   socket.on('leave', () => { if (room && me) { const r = room, p = me; room = null; me = null; removePlayer(r, p); } });
   socket.on('disconnect', () => {
+    if (screenOf && screenOf.screens) screenOf.screens.delete(socket.id);
     if (!room || !me) return;
     const r = room, p = me;
     p.online = false; p.socketId = null;

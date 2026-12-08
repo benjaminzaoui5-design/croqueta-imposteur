@@ -110,7 +110,7 @@ const GAMES=[['foodle','Foodle'],['rapdle:facile','Rapdle facile'],['rapdle:norm
 function render(){
  const d=ST.data;
  const status=ST.configured&&ST.status==='ok'?`<div class="note ok">Sauvegarde GitHub active : tes modifications sont gardées pour toujours.</div>`:`<div class="note warn">${esc(ST.status)}</div>`;
- const tabs=[['days','Réponses du jour'],['rooms','Salons en direct'],['tracks','Blind test'],['jeo','Jeopardy'],['quiz','Quiz'],['langue','Devine la langue']];
+ const tabs=[['days','Réponses du jour'],['rooms','Salons en direct'],['tracks','Blind test'],['jeo','Jeopardy'],['quiz','Quiz'],['langue','Devine la langue'],['qpuc','Questions (QPUC)']];
  let body='';
  if(TAB==='days'){
   const opts=g=>(g==='foodle'?ST.dishes:ST.rappers[g.split(':')[1]]);
@@ -140,6 +140,8 @@ function render(){
   body=search+`<div class="scroll"><table><thead><tr><th>Thème</th><th>Niveau</th><th>Question</th><th>Bonne réponse</th><th>Active</th></tr></thead><tbody>${list.map(x=>{const off=d.disabled.quiz.includes(x.key);return `<tr class="${off?'off':''}"><td>${esc(x.cat)}</td><td>${['','Facile','Moyen','Difficile'][x.diff]}</td><td>${esc(x.q)}</td><td>${esc(x.a)}</td><td><input type="checkbox" aria-label="Active" data-dis="quiz|${esc(x.key)}" ${off?'':'checked'}></td></tr>`}).join('')}</tbody></table></div>`;
  }
  if(TAB==='langue')body=lgAdmin();
+ if(TAB==='qpuc'){const b=ST.qbank,r=(d.qreports||[]).slice().reverse();
+  body=`<p>Banque commune à Question pour une Croquette et Jeopardy : <b>${b.questions}</b> questions et <b>${b.clues}</b> séries d'indices pour le face-à-face. Elles ont été rédigées avec l'IA et relues, sans vérification source par source.</p><div class="scroll" style="margin-bottom:18px"><table><thead><tr><th>Thème</th><th>Questions</th><th>Facile / moyen / difficile</th><th>Face-à-face</th></tr></thead><tbody>${b.themes.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.q}</td><td>${t.d.join(' / ')}</td><td>${t.f}</td></tr>`).join('')}</tbody></table></div><h3>Questions signalées par les joueurs (${r.length})</h3>${r.length?`<div class="scroll"><table><thead><tr><th>Question</th><th>Réponse</th><th>Par</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x.q)}${x.custom?' <span class="tag">création</span>':''}</td><td>${esc(x.a)}</td><td>${esc(x.by)}<br><small>${new Date(x.at).toLocaleString('fr-FR')}</small></td><td><button class="btn sm alt" data-qrd="${esc(x.id)}">Traité</button></td></tr>`).join('')}</tbody></table></div>`:'<p style="color:var(--mute)">Aucun signalement pour le moment.</p>'}`}
  const keep=document.activeElement&&document.activeElement.id==='q';
  app.innerHTML=status+`<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${TAB===k}" data-tab="${k}">${l}</button>`).join('')}<button class="btn alt sm" id="rl" style="margin-inline-start:auto">Actualiser</button></div><div class="card">${body}</div>`;
  if(keep&&$('q')){$('q').focus();$('q').setSelectionRange(Q.length,Q.length)}
@@ -148,6 +150,7 @@ function render(){
 }
 function bind(){
  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;Q='';render()});
+ app.querySelectorAll('[data-qrd]').forEach(b=>b.onclick=()=>api('/api/admin/qreport-del',{id:b.dataset.qrd}).then(()=>{toast('Signalement retiré');load()}).catch(e=>toast(e.message)));
  $('rl').onclick=load;
  if($('q'))$('q').oninput=e=>{Q=e.target.value;render()};
  app.querySelectorAll('select[data-day]').forEach(s=>s.onchange=async()=>{try{await api('/api/admin/day',{game:s.dataset.g,num:+s.dataset.day,name:s.value||null});toast('Réponse du jour enregistrée');load()}catch(e){toast(e.message)}});

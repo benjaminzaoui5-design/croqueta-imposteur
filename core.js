@@ -63,6 +63,11 @@ const GAMES={
   pitch:"Écoute une personne parler et trouve la langue. 72 langues, de vrais locuteurs natifs.",
   card:{bg:'#0c3a6b',accent:'#f9d71c',ink:'#0b1f3a',glow:'rgba(249,215,28,.35)'},
   rules:[["Le principe","Écoute une personne parler et trouve la langue. Réécoute autant que tu veux pendant les 30 secondes."],["Les points","Bonne réponse : 1 000 points, jusqu'à 500 de bonus de rapidité, et un bonus de série."],["Les modes","Facile, Intermédiaire, Expert, Survie et le Défi du jour, le même pour tout le monde."],["Progression","XP, niveaux, succès et classements du jour, de la semaine et de tous les temps."]]},
+ qpuc:{name:'Question pour une Croquette',kind:'room',need:1,players:'1 à 12 + présentateur',modes:['Classique 3 manches','Partie rapide','4 à la suite','Duel','Équipes','Entraînement','Présentateur'],ico:'buzzer',isNew:true,
+  tag:"Buzzer, 4 à la suite et face-à-face : le grand jeu de culture G.",
+  pitch:"Trois manches comme à la télé : 9 points gagnants, 4 à la suite puis le face-à-face final. Avec ou sans présentateur, sur un écran partagé.",
+  card:{bg:'#0a1633',accent:'#f2c14e',ink:'#1a1300',glow:'rgba(242,193,78,.4)'},
+  rules:[["9 points gagnants","Buzzez pour répondre. Les questions valent 1, 2 ou 3 points. Les premiers à 9 points se qualifient."],["4 à la suite","Chaque qualifié choisit une catégorie et doit enchaîner 4 bonnes réponses en 40 secondes. Une erreur remet la série à zéro."],["Face-à-face","Deux finalistes, des indices du plus dur au plus facile : 4, 3, 2 puis 1 point. Premier à 12 points."],["Présentateur et TV","Un présentateur peut animer, valider les réponses orales et gérer les points. Le plateau s'affiche sur une télé, les téléphones servent de buzzer."]]},
  foodle:{name:'Foodle',kind:'solo',players:'Solo · un plat par jour',modes:['Plat du jour','Entraînement'],ico:'utensils',
   tag:"Un plat mystère par jour. 6 essais pour le trouver.",
   pitch:"Le même plat mystère pour tout le monde. Origine, ingrédient, cuisson : chaque essai te rapproche.",
@@ -74,7 +79,7 @@ const GAMES={
   card:{bg:'#0b0b0b',accent:'#d4ff3a',ink:'#0b0b0b',glow:'rgba(212,255,58,.3)'},
   rules:[["Un rappeur par jour","Un rappeur ou groupe mystère par jour et par niveau, le même pour tout le monde."],["3 niveaux","Facile : les plus connus. Normal : un peu plus large. Difficile : toute la liste."],["Les cases","Origine, débuts (à 3 ans près, la flèche dit plus tôt ou plus tard), format et style."],["Indices","Un indice arrive après quelques essais ratés selon le niveau. 6 essais pour trouver."]]}
 };
-const ORDER_G=['imposteur','jeopardy','blindtest','quiz','langue','foodle','rapdle'];
+const ORDER_G=['qpuc','imposteur','jeopardy','blindtest','quiz','langue','foodle','rapdle'];
 const GV={},SV={}; // vues des jeux en salon / jeux solo (remplies par les fichiers g-*.js)
 
 /* ---------- État ---------- */
@@ -186,6 +191,7 @@ function routeFromHash(){
  if(/^[A-Za-z]{4}$/.test(h))return {name:'hub',code:h.toUpperCase()};
  const m=h.match(/^\/(game|play)\/([a-z]+)/);
  if(m&&GAMES[m[2]])return {name:m[1],id:m[2]};
+ const tvm=h.match(/^\/tv\/([A-Za-z]{4})/);if(tvm)return {name:'tv',code:tvm[1].toUpperCase()};
  const st=h.match(/^\/(studio)(?:\/(.+))?/);if(st)return {name:'studio',id:st[2]||null};
  return {name:'hub'};
 }
@@ -196,6 +202,7 @@ function render(){
  topbar();
  if(S)return renderRoom();
  clearInterval(tick);
+ if(VIEW.name==='tv'){setTheme('');page.hidden=false;roomwrap.hidden=true;page.innerHTML=`<div class="tv-wait"><span class="spin"></span><p>Connexion à l’écran du salon <b>${esc(VIEW.code||'')}</b>…</p><p class="tiny">${esc(err)}</p></div>`;return}
  roomwrap.hidden=true;page.hidden=false;document.body.classList.remove('in-room');
  if(VIEW.name==='game'&&GAMES[VIEW.id]){const g=GAMES[VIEW.id];if(g.kind==='solo'||g.kind==='hybrid')return soloView(VIEW.id);return gamePage(VIEW.id)}
  if(VIEW.name==='play'&&SV[VIEW.id])return soloView(VIEW.id);
@@ -209,7 +216,7 @@ function gameCard(id,i){
  const live=LIVE&&LIVE.rooms&&LIVE.rooms[id];
  return `<button type="button" class="gcard ${c.light?'light':''}" data-open="${id}" data-g="${id}" style="--c-bg:${c.bg};--c-accent:${c.accent};--c-accent-ink:${c.ink};--c-text:${c.text||'#fff'};--c-glow:${c.glow};animation-delay:${i*.05}s" aria-label="${esc(g.name)} : ${esc(g.tag)}">
   <div class="art">${ART[id]()}</div>
-  ${hot?`<span class="hot">${ic('flame','sm')} Populaire</span>`:''}
+  ${g.isNew?`<span class="hot new">${ic('sparkles','sm')} Nouveau</span>`:hot?`<span class="hot">${ic('flame','sm')} Populaire</span>`:''}
   <span class="go">${g.kind==='solo'?'Jouer':'Lancer'} ${ic('arrow','sm')}</span>
   <div class="body"><h3>${esc(g.name)}</h3><p class="desc">${esc(g.tag)}</p>
   <div class="meta"><span>${ic('users','sm')}${esc(g.players)}</span>${live?`<span>${ic('chat','sm')}${live} salon${live>1?'s':''} en cours</span>`:''}${g.modes.slice(0,2).map(m=>`<span>${esc(m)}</span>`).join('')}</div></div></button>`;
@@ -252,6 +259,7 @@ function gamePage(id){
  <aside class="card panel-play"><div class="who">${avc(MYAV,52)}<div class="grow" style="min-width:0"><label class="sr" for="nm">Pseudo</label><input class="input" id="nm" maxlength="16" placeholder="Ton pseudo" value="${esc(nm)}" autocomplete="nickname" style="min-height:42px"></div><button class="btn icon sm ghost" id="edav" aria-label="Modifier mon bonhomme">${ic('edit','sm')}</button></div>
  <button class="btn primary lg block" id="cr">${ic('plus')} Créer un salon privé</button>
  <button class="btn block" id="qk" style="margin-top:10px">${ic('users')} Rejoindre une partie publique</button>
+ ${id==='qpuc'?`<button class="btn block ghost" id="solo" style="margin-top:10px">${ic('target')} S’entraîner seul</button>`:''}
  <div class="or">ou avec un code</div>
  <form id="jf" class="row" style="flex-wrap:nowrap"><label class="sr" for="cd">Code du salon</label><input class="input code" id="cd" maxlength="4" placeholder="CODE" autocomplete="off" style="flex:1"><button class="btn">${ic('join')}<span class="sr">Rejoindre</span></button></form>
  <p class="err">${esc(err)}</p>
@@ -263,6 +271,7 @@ function gamePage(id){
  $('edav').onclick=()=>profileModal();
  $('cr').onclick=()=>{const n=nmv();if(n)join({ev:'create',game:id,name:n,isPublic:false})};
  $('qk').onclick=()=>{const n=nmv();if(n)join({ev:'quick',game:id,name:n})};
+ if($('solo'))$('solo').onclick=()=>{const n=nmv();if(n){autoSolo=true;join({ev:'create',game:id,name:n,isPublic:false})}};
  $('jf').onsubmit=e=>{e.preventDefault();const n=nmv();const c=$('cd').value.trim().toUpperCase();if(!n)return;if(c.length!==4){toast('Le code fait 4 lettres','bad');return}join({ev:'join',code:c,name:n})};
  $('cd').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'')};
  page.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{const n=nmv();if(n)join({ev:'join',code:b.dataset.room,name:n})});
@@ -281,12 +290,12 @@ const P=id=>S.players.find(p=>p.id===id);
 const nameOf=id=>P(id)?.name||'Joueur parti';
 const avOf=id=>P(id)?.avatar;
 const isHost=()=>S.you&&S.hostId===S.you.id;
-const me=()=>S.you.id;
+const me=()=>S.you?S.you.id:null;
 const TH=()=>'A';
 let lastSig='',lastPhase='',sideOpen=false,unread=0,seenChat=0;
 function renderRoom(){
- setTheme(S.game);page.hidden=true;roomwrap.hidden=false;roomwrap.classList.remove('solo');side.hidden=false;$('fab').hidden=false;document.body.classList.add('in-room');
- roombar();renderChat();renderScores();
+ setTheme(S.game);page.hidden=true;roomwrap.hidden=false;roomwrap.classList.remove('solo');const tv=!S.you;document.body.classList.toggle('tvmode',tv);side.hidden=tv;$('fab').hidden=tv;document.body.classList.add('in-room');
+ roombar();if(S.you){renderChat();renderScores()}
  if(S.phase!==lastPhase){lastPhase=S.phase;if(S.phase!=='lobby'||lastSig)window.scrollTo({top:0,behavior:'instant'})}
  const sig=JSON.stringify({...S,chat:0,now:0});
  if(sig===lastSig&&app.dataset.room===S.code)return;lastSig=sig;app.dataset.room=S.code;
@@ -296,6 +305,7 @@ function renderRoom(){
 }
 function roombar(){
  const g=GAMES[S.game];
+ if(!S.you){$('roombar').innerHTML=`<div class="gname"><i>${ic(g.ico)}</i><span>${esc(g.name)}<small class="tiny" style="display:block;font-family:var(--f-ui);font-weight:600">Écran partagé · rejoignez avec le code</small></span></div><span class="codechip big">${esc(S.code)}</span>`;return}
  $('roombar').innerHTML=`<div class="gname"><i>${ic(g.ico)}</i><span>${esc(g.name)}<small class="tiny" style="display:block;font-family:var(--f-ui);font-weight:600">${S.phase==='lobby'?'Salle d’attente':'Partie en cours'}</small></span></div>
  <button class="codechip" id="cchip" title="Copier le lien d'invitation">${esc(S.code)} ${ic('copy','sm')}</button>
  <button class="btn sm ghost" id="lv">${ic('logout','sm')}<span>Quitter</span></button>`;
@@ -347,6 +357,16 @@ const SETTINGS={
  quiz:st=>[['level','Difficulté','target',['Facile','Moyen','Difficile','Mélange'].map(x=>[x,x])],['count','Questions','list',[5,10,15,20,30].map(n=>[n,n])],['time','Temps par question','clock',[[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']]],['cat','Thème','book',S.cats.map(c=>[c,c]),'select']],
  blindtest:st=>[['cat','Catégorie','music',S.cats.map(c=>[c,c]),'select'],['rounds',"Nombre d'extraits",'list',[5,10,15,20,30].map(n=>[n,n])],['time','Temps par extrait','clock',[[15,'15 s'],[20,'20 s'],[30,'30 s']]]],
  langue:st=>[['mode','Mode','target',[['facile','Facile'],['intermediaire','Intermédiaire'],['expert','Expert']]],['rounds','Manches','list',[5,10,15,20].map(n=>[n,n])]],
+ qpuc:st=>{const m=st.mode,L=[['mode','Mode de jeu','gamepad',[['classique','Classique (3 manches)'],['rapide','Partie rapide (9 points)'],['suite','4 à la suite'],['duel','Duel (face-à-face)'],['equipes','Équipes'],['solo','Entraînement'],['perso','Personnalisé']],'select'],
+  ...(m!=='solo'?[['host','Animation','mic',[['auto','Automatique'],['presentateur','Avec présentateur']]]]:[]),
+  ['theme','Thème des questions','book',S.cats.map(c=>[c,c]),'select'],['level','Difficulté','target',[['mix','Mélange'],['1','Facile'],['2','Moyen'],['3','Difficile']]]];
+  if(['classique','rapide','perso','equipes'].includes(m))L.push(['target',m==='equipes'?'Score à atteindre':'Points pour gagner la manche 1','trophy',[5,7,9,12,15].map(n=>[n,n])]);
+  if(['classique','suite','perso'].includes(m))L.push(['suiteTime','Temps du 4 à la suite','clock',[[20,'20 s'],[30,'30 s'],[40,'40 s'],[60,'60 s']]]);
+  if(['classique','duel','perso'].includes(m))L.push(['faceTarget','Points du face-à-face','flag',[8,12,16,20].map(n=>[n,n])]);
+  if(m==='equipes')L.push(['teams',"Nombre d'équipes",'users',[2,3,4].map(n=>[n,n])]);
+  if(m==='solo')L.push(['count','Questions','list',[10,15,20,30].map(n=>[n,n])]);
+  if(m==='perso')L.push(['r1','Manche 1 : 9 points','check',[[1,'Oui'],[0,'Non']]],['r2','Manche 2 : 4 à la suite','check',[[1,'Oui'],[0,'Non']]],['r3','Manche 3 : face-à-face','check',[[1,'Oui'],[0,'Non']]]);
+  return L},
  jeopardy:st=>[['board','Plateau','grid',[['random','Questions Croqueta au hasard'],...(S.boards||[]).map(b=>[b.id,b.name+(b.mine?' (importé)':'')])],'select'],...(st.board==='random'?[['themes','Thèmes','list',[3,4,5,6].map(n=>[n,n])],['casino','Cases casino','roulette',[[0,'Aucune'],[1,'1'],[2,'2']]]]:[])]
 };
 function settingHTML([k,label,icon,opts,type],st,h){
@@ -367,6 +387,8 @@ function lobby(){
  <div class="startbar">${h?`<button class="btn primary lg" id="go" ${on<need?'disabled':''}>${ic('play')} Lancer la partie</button><span class="muted">${on<need?'Il faut au moins '+need+' joueur'+(need>1?'s':'')+' connecté'+(need>1?'s':'')+'.':'Tout le monde est là ? C’est parti !'}</span>`:`<span class="spin" style="width:22px;height:22px"></span><span class="muted">En attente du lancement par l'hôte…</span>`}</div></div>`;
  $('cp').onclick=copyInvite;
  if($('sh'))$('sh').onclick=()=>navigator.share({title:'La Croqueta · '+g.name,text:'Rejoins ma partie de '+g.name+' ! Code : '+S.code,url:inviteLink()}).catch(()=>{});
+ app.querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>act('team',b.dataset.team));
+ if($('cptv'))$('cptv').onclick=()=>navigator.clipboard?.writeText(location.origin+location.pathname+'#/tv/'+S.code).then(()=>toast('Lien de l’écran TV copié','good'));
  if(!h)return;
  const send=o=>socket.emit('settings',o);
  $('pubt').onclick=()=>send({isPublic:!S.isPublic});
@@ -379,6 +401,13 @@ function lobby(){
 }
 function lobbyExtra(h,st){
  if(S.game==='imposteur'&&st.cat==='Mes mots'&&h)return `<div class="settings" style="margin-top:14px"><label class="field"><span>Mot des joueurs</span><input class="input" id="w1" maxlength="30" value="${esc(st.custom[0])}"></label><label class="field"><span>Mot de l'imposteur</span><input class="input" id="w2" maxlength="30" value="${esc(st.custom[1])}"></label></div>`;
+ if(S.game==='qpuc'){
+  const tvl=location.origin+location.pathname+'#/tv/'+S.code;
+  let t='';
+  if(st.mode==='equipes'&&S.g&&S.g.teams){const tm=S.g.teams,ids=['A','B','C','D'].slice(0,st.teams);
+   t=`<div class="teampick">${ids.map(k=>`<div class="tcol" style="--tc:${TEAMC[k]}"><button class="btn sm" data-team="${k}" aria-pressed="${tm[me()]===k}">${ic('users','sm')} ${TEAMN[k]}</button><ul>${S.players.filter(p=>tm[p.id]===k).map(p=>`<li>${avc(p.avatar,24)} ${esc(p.name)}</li>`).join('')}</ul></div>`).join('')}</div>`}
+  return `${t}<div class="qp-lobinfo"><div><b>${ic('tv','sm')} Écran partagé</b><span>Affiche le plateau sur une télé ou un 2e écran. Les joueurs gardent leur téléphone comme buzzer.</span></div><div class="row"><a class="btn sm" href="${tvl}" target="_blank" rel="noopener">${ic('tv','sm')} Ouvrir l’écran TV</a><button class="btn sm ghost" id="cptv">${ic('copy','sm')} Copier le lien</button></div></div>
+  <p class="tiny" style="margin:12px 0 0">${st.host==='presentateur'?(h?"Tu es le présentateur : tu vois les réponses, tu valides les réponses orales, tu gères les buzzers, la pause et les points. Tu ne joues pas.":"L'hôte présente la partie : réponds à l'oral quand tu as buzzé."):"Mode automatique : le site pose les questions, gère le chrono et vérifie les réponses écrites (accents et petites fautes tolérés)."}${S.g&&S.g.bank?` · ${fmt(S.g.bank)} questions et 98 face-à-face, rédigés avec l’IA et relus, mais pas vérifiés un par un : signale toute erreur pendant la partie.`:''}</p>`}
  if(S.game==='jeopardy'){const b=(S.boards||[]).find(x=>x.id===st.board);
   return `${b?`<p class="muted" style="margin:14px 0 0">Thèmes : <b style="color:var(--text)">${b.cats.map(esc).join(' · ')}</b></p>`:''}
   ${h?`<form class="row" id="jimf" style="margin-top:14px;flex-wrap:nowrap"><label class="sr" for="ji">Lien JeopardyLabs</label><input class="input" id="ji" placeholder="Importer un plateau : jeopardylabs.com/play/…" maxlength="200"><button class="btn">${ic('download','sm')} Importer</button></form>`:''}
@@ -403,13 +432,16 @@ function podium(hideId){
 /* ---------- Connexion ---------- */
 let rejoin=false;
 const netUI=on=>{const n=$('net');n.classList.toggle('off',!on);n.querySelector('span').textContent=on?'En ligne':'Reconnexion…'};
-socket.on('connect',()=>{netUI(true);const c=store.get('croq-room');if(c){rejoin=!!S;join({ev:'join',code:c,name:myName()})}});
+socket.on('connect',()=>{netUI(true);if(VIEW.name==='tv'&&VIEW.code){socket.emit('screen',VIEW.code);return}const c=store.get('croq-room');if(c){rejoin=!!S;join({ev:'join',code:c,name:myName()})}});
 socket.on('disconnect',()=>netUI(false));
 socket.on('joined',d=>{store.set('croq-room',d.code);try{history.replaceState(null,'','#'+d.code)}catch(e){}});
-socket.on('errorMsg',m=>{if(!S||rejoin){S=null;rejoin=false;lastSig='';stopAudio();store.del('croq-room');err=m;toast(m,'bad');render()}else toast(m,'bad')});
+socket.on('errorMsg',m=>{if(VIEW.name==='tv'){err=m;return render()}if(!S||rejoin){S=null;rejoin=false;lastSig='';stopAudio();store.del('croq-room');err=m;toast(m,'bad');render()}else toast(m,'bad')});
 socket.on('toast',m=>toast(m));
 socket.on('kicked',()=>{S=null;store.del('croq-room');err="L'hôte t'a retiré du salon.";stopAudio();closeSide();render()});
-socket.on('state',st=>{const first=!S;S=st;rejoin=false;err='';if(first){lastSig='';window.scrollTo({top:0})}render()});
+socket.on('state',st=>{const first=!S;S=st;rejoin=false;err='';if(first){lastSig='';window.scrollTo({top:0})}
+ if(autoSolo&&S.you&&S.phase==='lobby'&&isHost()&&S.game==='qpuc'){autoSolo=false;socket.emit('settings',{mode:'solo'});setTimeout(()=>socket.emit('start'),150)}
+ render()});
+let autoSolo=false;
 socket.on('guessResult',r=>{
  if(r.got.length)toast(r.got.map(g=>({title:'Titre',artist:'Artiste',work:'Bonne réponse'}[g.key]+' +'+g.pts)).join(' · ')+' !','good');
  else toast('« '+r.text+' » : raté','bad');

@@ -70,10 +70,10 @@ GV.jeopardy=function(){
  const card=`<div class="qbig ${fresh?'open':''}"><small>${jico(q.cat)} ${esc(q.cat)} · <b>${q.value}</b></small>${q.q?`<p class="${long?'long':''}">${esc(q.q)}</p>`:''}${pics(q.qi)}</div>`;
  const failed=g.failed.length?`<p class="jnote">${ic('x','sm')} Déjà tenté : ${g.failed.map(id=>esc(nameOf(id))).join(', ')}</p>`:'';
  const answer=(q.a||(q.ai&&q.ai.length))?`<div class="ans">${q.a?`<b>${esc(q.a)}</b>`:''}${pics(q.ai)}</div>`:'';
- const canBuzz=!h&&!g.failed.includes(me())&&S.phase==='question';
+ const canBuzz=!!S.you&&!h&&!g.failed.includes(me())&&S.phase==='question';
  const buzzer=`<div class="jbz"><button id="bz" ${canBuzz?'':'disabled'} aria-label="Buzzer"><span>${canBuzz?'BUZZ':'Déjà tenté'}</span></button><p class="tiny">${canBuzz?'Ou appuie sur la barre d’espace':'Attends la prochaine question'}</p></div>`;
  if(S.phase==='question'){
-  app.innerHTML=`<div class="jeo">${head}${card}${h?`<div class="hostbox"><small>${ic('eye','sm')} Vue animateur · réponse</small>${answer||'<span class="muted">Pas de réponse enregistrée</span>'}<p class="tiny">Lis la question à voix haute. Le premier qui buzze répond.</p><div class="row"><button class="btn ghost" id="pass">${ic('eye','sm')} Personne ne trouve : révéler</button></div></div>`:buzzer}${failed}${podiums}</div>`;
+  app.innerHTML=`<div class="jeo">${head}${card}${!S.you?'':h?`<div class="hostbox"><small>${ic('eye','sm')} Vue animateur · réponse</small>${answer||'<span class="muted">Pas de réponse enregistrée</span>'}<p class="tiny">Lis la question à voix haute. Le premier qui buzze répond.</p><div class="row"><button class="btn ghost" id="pass">${ic('eye','sm')} Personne ne trouve : révéler</button></div></div>`:buzzer}${failed}${podiums}</div>`;
   if(h)$('pass').onclick=()=>act('pass');else if(canBuzz)$('bz').onclick=()=>{$('bz').classList.add('hit');act('buzz')};
   return bindAdj();
  }
