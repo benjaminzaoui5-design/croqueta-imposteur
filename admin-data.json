@@ -92,19 +92,28 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "foot:zidane~platini": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 9,
-   "impWins": 7,
-   "caught": 6,
-   "lc": 6,
-   "lcWin": 4
+   "games": 10,
+   "impWins": 8,
+   "caught": 7,
+   "lc": 7,
+   "lcWin": 5
   }
  },
  "stats": {
   "plays": {
-   "imposteur": 9
+   "imposteur": 10
   }
  }
 }
