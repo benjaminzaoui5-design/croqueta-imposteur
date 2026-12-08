@@ -82,6 +82,8 @@ function imAdmin(){
  let L=IMA.list.filter(r=>(!IMF.cat||r.cat===IMF.cat)&&(!Q||(r.a+' '+r.b+' '+r.sub).toLowerCase().includes(Q.toLowerCase())));
  if(IMF.sort==='pire')L.sort((a,b)=>(a.score??101)-(b.score??101)||b.votes-a.votes);else if(IMF.sort==='off')L=L.filter(r=>r.off||r.edited);else L.sort((a,b)=>b.games-a.games);
  return `<p>Base de <b>${IMA.list.length}</b> associations (${IMA.list.filter(r=>r.off).length} désactivées). Les avis des joueurs ne modifient jamais la base automatiquement : c’est toi qui décides ici.</p>
+ ${(()=>{const W=t.wins||{inn:0,imp:0,mw:0},tw=W.inn+W.imp+W.mw;return `<div class="kpis">${kpi(t.mwGames||0,'parties avec Mr. White')}${kpi(t.mwWins||0,'victoires de Mr. White')}${kpi(pct(t.mwWins||0,t.mwGames||0),'taux de victoire de Mr. White')}${kpi((t.mwLcWin||0)+' / '+(t.mwLc||0),'dernières chances de Mr. White réussies')}${kpi(pct(t.mwLcWin||0,t.mwLc||0),'taux de réussite (Mr. White)')}</div>
+ <p><b>Victoires par rôle</b> : innocents ${W.inn} (${pct(W.inn,tw)}) · imposteurs ${W.imp} (${pct(W.imp,tw)}) · Mr. White ${W.mw} (${pct(W.mw,tw)})</p>`})()}
  <div class="kpis">${kpi(t.games,'parties jouées')}${kpi(pct(t.impWins,t.games),'victoires de l’imposteur')}${kpi(pct(t.caught,t.games),'imposteurs démasqués')}${kpi(t.lc?pct(t.lcWin,t.lc):'—','dernières chances réussies'+(t.lc?' ('+t.lc+')':''))}</div>
  <div class="two"><div><h3>Les moins appréciées</h3>${mini(worst)}</div><div><h3>Les mieux notées</h3>${mini(best)}</div></div>
  <h3>Par catégorie</h3><div class="scroll">${agg(IMA.byCat,'Catégorie')}</div>

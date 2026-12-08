@@ -42,7 +42,7 @@ const SND=(()=>{
  });
  /* ---------------- ambiances par écran ---------------- */
  const ROOMMUS={
-  imposteur:{lobby:['imp-music',.55],write:['imp-music',.8],vote:['imp-music',.55],last:['imp-music',.35]},
+  imposteur:{lobby:['imp-music',.55],write:['imp-music',.8],vote:['imp-music',.55],elim:['imp-music',.3],last:['imp-music',.35]},
   jeopardy:{lobby:['jeo-lobby',.8],board:['jeo-lobby',.55],reveal:['jeo-lobby',.45],finalbet:['jeo-think',.85],finalq:['jeo-think',.85]},
   qpuc:{lobby:['m-hub',.55],run:['qp-suite',.85],q3:['qp-face',.8],ans:null,check:null},
   blindtest:{lobby:['bt-groove',.75],loading:['bt-groove',.5],result:null},
@@ -122,6 +122,7 @@ const SND=(()=>{
  /* ===== L'Imposteur ===== */
  G.imposteur=(p,s,me)=>{
   const g=s.g,o=p.g,base=s.code+(g.order||[]).join('');
+  if(g.ext)return impRolesSnd(p,s,me,base);
   if(s.phase==='write'&&g.words.length>o.words.length){const w=g.words[g.words.length-1];A.once(k(base,'w',g.words.length),'card-place',{vol:.9});
    if(s.phase==='write'&&g.order[g.turn%g.order.length]===me)A.once(k(base,'my',g.turn),'notify',{delay:.35})}
   if(p.phase==='lobby'&&s.phase==='write'&&g.order[0]===me)A.once(k(base,'my',0),'notify',{delay:3.2});
@@ -144,6 +145,22 @@ const SND=(()=>{
    else{A.play(lc.timeout?'qp-gong':'bad',{pr:2,maxLate:1.5});A.play('imp-win-civ',{delay:lc.timeout?1.2:.5,pr:2,maxLate:3})}
   }
   if(s.phase==='last'&&g.last&&g.last.sent&&!(o.last&&o.last.sent))A.once(k(base,'sent'),'card-place',{vol:.9}); };
+ // mode « rôles » (Mr. White / plusieurs imposteurs) : chaque élimination a son moment sonore, identique pour tous
+ function impRolesSnd(p,s,me,base){
+  const g=s.g,o=p.g;
+  if(s.phase==='write'&&g.words.length>o.words.length)A.once(k(base,'w',g.cycle,g.words.length),'card-place',{vol:.9});
+  if(s.phase==='write'&&p.phase!=='write'&&g.cycle>1)A.once(k(base,'cy',g.cycle),'round',{vol:.8});
+  if(s.phase==='vote'&&p.phase!=='vote')A.once(k(base,'v',g.cycle),'imp-vote',{pr:2});
+  if(s.phase==='vote'&&g.voted.length>o.voted.length)A.play(g.myVote&&!o.myVote?'card-flip':'ui-type',{gap:120,vol:g.myVote&&!o.myVote?1:.7});
+  if(s.phase==='elim'&&p.phase!=='elim'&&g.elimNow){const K=k(base,'el',g.cycle);if(!A.seen(K)){
+   if(g.elimNow.tie)A.play('round',{pr:2});
+   else{A.play('imp-final',{delay:.3,pr:2,duck:.1});const r=g.elimNow.role;A.play(r==='mw'?'mw-reveal':r==='imp'?'imp-elim':'lose',{delay:r==='mw'?.6:1.5,pr:2,vol:r==='inn'?.7:.95,maxLate:2.5});if(r!=='inn')A.load('qp-gong').catch(()=>{})}}}
+  if(p.phase==='last'&&s.phase!=='last'){const lc=(g.elim.filter(e=>e.lc).slice(-1)[0]||{}).lc||(g.result&&g.result.last);const K=k(base,'lc',g.cycle);
+   if(lc&&!A.seen(K)){if(!lc.ok)A.play(lc.timeout?'qp-gong':'bad',{pr:2,maxLate:1.5})}}
+  if(s.phase==='result'&&p.phase!=='result'&&g.result){const r=g.result,K=k(base,'end');if(A.seen(K))return;
+   const j=r.reason==='lc-mw'?'mw-win':r.reason==='lc-imp'?'imp-steal':r.winner==='mw'?'mw-win':r.winner==='imp'?'imp-win-imp':'imp-win-civ';
+   A.play(j,{pr:2,duck:.1,delay:p.phase==='last'&&!(r.last&&r.last.ok)?1:0,maxLate:3})}
+ }
  /* ===== Jeopardy ===== */
  G.jeopardy=(p,s,me,tv)=>{
   const g=s.g,o=p.g,cur=g.cur,K=s.code+(cur?cur.cat+cur.value:'')+(g.used||[]).flat().filter(Boolean).length;

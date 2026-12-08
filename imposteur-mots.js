@@ -98,6 +98,10 @@ const contains = (text, w) => { const t = ' ' + norm(text) + ' '; return [w.w, .
 function record(pairId, o) {
   const m = D(), t = m.tot;
   t.games++; if (o.impWin) t.impWins++; if (o.caught) t.caught++; if (o.lc) { t.lc++; if (o.lcWin) t.lcWin++; }
+  // répartition des victoires par rôle et statistiques Mr. White
+  t.wins = t.wins || { inn: 0, imp: 0, mw: 0 }; if (o.winner && o.winner in t.wins) t.wins[o.winner]++;
+  if (o.mw) { t.mwGames = (t.mwGames || 0) + 1; t.mwPlayers = (t.mwPlayers || 0) + o.mw.n; if (o.winner === 'mw') t.mwWins = (t.mwWins || 0) + 1;
+    t.mwLc = (t.mwLc || 0) + o.mw.lc; t.mwLcWin = (t.mwLcWin || 0) + o.mw.lcWin; }
   if (pairId) {
     const s = m.stats[pairId] = m.stats[pairId] || { loin: 0, ok: 0, proche: 0, games: 0, impWins: 0, lc: 0, lcWin: 0 };
     s.games++; if (o.impWin) s.impWins++; if (o.lc) { s.lc++; if (o.lcWin) s.lcWin++; }

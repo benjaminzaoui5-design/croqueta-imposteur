@@ -794,3 +794,63 @@ body.tvmode #view{max-width:1680px}body.tvmode .foot{display:none}
 @keyframes stealShake{0%,100%{transform:none}20%{transform:translateX(-8px) rotate(-1deg)}40%{transform:translateX(7px) rotate(1deg)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 @media(max-width:560px){.lc-form{flex-direction:column}.lc-form .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.lastc,.lastc::before,.lc-dots i,.vd-banner.steal{animation:none!important}}
+
+/* ---------- Imposteur : composition, rôles, Mr. White (blanc, argent, noir) ---------- */
+.impcompo{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.impcompo.bad{border-color:rgba(229,72,77,.6);background:rgba(229,72,77,.08)}
+.ic-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.ic-t{display:flex;align-items:center;gap:8px;font-weight:800}
+.ic-pills,.imp-compo{display:flex;flex-wrap:wrap;gap:6px}
+.imp-compo{margin-top:8px}
+.ic-p{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid var(--line-2);color:var(--text-2)}
+.ic-p b{display:inline;font-size:inherit;color:var(--text);font-variant-numeric:tabular-nums}
+.ic-p.inn{border-color:rgba(127,224,168,.45)}.ic-p.imp{border-color:rgba(229,72,77,.5)}
+.ic-p.mw{border-color:rgba(230,233,240,.7);background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(160,168,184,.08));color:#eef1f6}
+.ic-warn{display:flex;align-items:center;gap:6px;color:#ff8f94;font-weight:700;margin:10px 0 0}
+.ic-reco,.ic-rule{margin:8px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rolecard.is-mw .rc-front.mw-front{background:radial-gradient(130% 110% at 30% 0%,#ffffff 0%,#e4e7ee 40%,#a3abb9 75%,#3a3f4a 100%);color:#0d0f14;border-color:#eef1f6;box-shadow:0 0 0 1px rgba(255,255,255,.4),0 18px 40px -14px rgba(255,255,255,.35);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:12px;align-items:center;text-align:start;padding:14px 16px}
+.mw-front>.mw-sil{grid-row:1/-1}
+.mw-front .mw-sil{width:58px;height:68px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35));animation:mwFloat 3.2s ease-in-out infinite}
+.mw-front small{font-family:'Special Elite',monospace;letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:#3b4150}
+.mw-front b{font-family:var(--f-head);font-size:clamp(20px,2.6vw,26px);line-height:1.05;letter-spacing:.04em;color:#0d0f14;text-shadow:0 1px 0 #fff}
+.mw-front em{font-style:normal;font-size:12.5px;line-height:1.35;align-self:start;margin-top:4px;color:#1d222c;font-weight:600}
+.mw-front .rc-hint{color:#3b4150;position:static;font-size:11px}
+.rolecard.is-mw.on .mw-front{animation:mwShine 1.2s ease-out both}
+.dossier.out{opacity:.62;filter:saturate(.6)}
+.dossier.out .stamp{transform:rotate(-8deg)}
+.stamp.white{color:#eef1f6;border-color:#eef1f6;text-shadow:0 0 12px rgba(255,255,255,.4)}
+.rbadge{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:800;width:fit-content}
+.rbadge.r-inn{background:rgba(127,224,168,.15);color:#7fe0a8}.rbadge.r-imp{background:rgba(229,72,77,.18);color:#ff8f94}
+.rbadge.r-mw{background:linear-gradient(135deg,#fff,#b9c0cc);color:#0d0f14}
+.elimbox{text-align:center;padding:26px 20px;border-radius:24px;border:1px solid var(--line-2);background:linear-gradient(170deg,#211527,#120b16);animation:lcIn .6s var(--spring) both}
+.elimbox h3{font-family:var(--f-head);font-size:clamp(28px,6vw,48px);margin:10px 0 8px}
+.elimbox p{color:var(--text-2);margin:0}
+.elimbox .eb-who{display:flex;justify-content:center;margin:12px 0 4px;animation:ebPop .7s .5s var(--spring) both}
+.elimbox .eb-role{animation:ebPop .6s 1.5s var(--spring) both}
+.elimbox.r-imp{border-color:rgba(229,72,77,.6);background:radial-gradient(120% 90% at 50% 0%,rgba(229,72,77,.25),transparent 60%),linear-gradient(170deg,#2a0f18,#14080f)}
+.elimbox.r-imp h3{color:#ff8f94}
+.elimbox.r-inn h3{color:#7fe0a8}
+.elimbox.r-mw{border-color:rgba(235,238,244,.7);background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.28),transparent 55%),linear-gradient(170deg,#2b2f38,#0d0f14);box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 30px 60px -30px rgba(255,255,255,.35)}
+.elimbox.r-mw h3{background:linear-gradient(180deg,#fff,#c9ced8 55%,#8a93a3);-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase;letter-spacing:.03em}
+.elimbox .mw-sil,.lastc .mw-sil{width:86px;height:100px;filter:drop-shadow(0 10px 22px rgba(255,255,255,.25))}
+.elimbox.tie h3{color:#f2c14e}
+.lastc.mw{border-color:rgba(235,238,244,.65);background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.22),transparent 60%),linear-gradient(170deg,#2b2f38,#0b0d12 70%)}
+.lastc.mw::before{background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.14),transparent 30%)}
+.lastc.mw .lc-k{color:#dfe3ea}
+.lastc.mw h3{background:linear-gradient(180deg,#ffffff,#d7dbe3 50%,#8a93a3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lastc.mw .lc-ring .tring .tr-fg{stroke:#eef1f6}
+.lastc.mw .lc-form .input{border-color:rgba(235,238,244,.55)}
+.lastc.mw .lc-dots i{background:#eef1f6}
+.vd-banner.mwwin{border-color:#eef1f6;background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.35),transparent 55%),linear-gradient(160deg,#30343e,#0d0f14);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 40px 80px -30px rgba(255,255,255,.45);animation:drop .7s .15s var(--spring) both,stealShake .5s .85s both}
+.vd-banner.mwwin h3{background:linear-gradient(180deg,#fff,#dfe3ea 50%,#9aa3b2);-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase}
+.vd-roles{list-style:none;padding:0;margin:4px auto 12px;display:grid;gap:6px;max-width:640px;text-align:start}
+.vd-roles .rr{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:4px 10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line-2)}
+.vd-roles .rr.win{border-color:rgba(242,193,78,.6);background:rgba(242,193,78,.08)}
+.vd-roles .rr .rw{font-family:var(--f-head);font-size:16px}.vd-roles .rr .rw i{font-style:normal;color:var(--text-3)}
+.vd-roles .rr .rs{grid-column:2/-1;font-size:12px;color:var(--text-3)}
+.vd-roles .rr>svg{color:#f2c14e}
+@keyframes mwFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes mwShine{from{filter:brightness(1.8) contrast(.8)}to{filter:none}}
+@keyframes ebPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media(max-width:560px){.vd-roles .rr{grid-template-columns:auto minmax(0,1fr) auto}.vd-roles .rr .rw{grid-column:2}}
+@media(prefers-reduced-motion:reduce){.mw-front .mw-sil,.rolecard.is-mw.on .mw-front,.elimbox,.elimbox .eb-who,.elimbox .eb-role,.vd-banner.mwwin{animation:none!important}}

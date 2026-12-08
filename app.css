@@ -388,3 +388,4 @@ body.in-room .foot{display:none}
 .snd-tg input:focus-visible+i{outline:2px solid var(--brand);outline-offset:2px}
 @media(max-width:520px){.snd-row{grid-template-columns:1fr 46px}.snd-row input[type=range]{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){.snd-tg i::after{transition:none}}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--brand);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
