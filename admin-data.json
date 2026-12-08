@@ -8,9 +8,31 @@
  "extra": {},
  "boards": [],
  "lg": {},
+ "qreports": [],
+ "imp": {
+  "over": {},
+  "stats": {
+   "metiers:macon~charpentier": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
+   }
+  },
+  "tot": {
+   "games": 1,
+   "impWins": 1,
+   "caught": 0,
+   "lc": 0,
+   "lcWin": 0
+  }
+ },
  "stats": {
   "plays": {
-   "imposteur": 5
+   "imposteur": 1
   }
  }
 }
