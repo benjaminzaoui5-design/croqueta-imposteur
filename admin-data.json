@@ -83,19 +83,28 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "objets:jean~jogging": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 8,
-   "impWins": 6,
-   "caught": 5,
-   "lc": 5,
-   "lcWin": 3
+   "games": 9,
+   "impWins": 7,
+   "caught": 6,
+   "lc": 6,
+   "lcWin": 4
   }
  },
  "stats": {
   "plays": {
-   "imposteur": 8
+   "imposteur": 9
   }
  }
 }
