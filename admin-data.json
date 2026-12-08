@@ -87,7 +87,7 @@
    "objets:jean~jogging": {
     "loin": 0,
     "ok": 0,
-    "proche": 0,
+    "proche": 1,
     "games": 1,
     "impWins": 1,
     "lc": 1,
