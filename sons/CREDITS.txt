@@ -1,0 +1,44 @@
+Sons de La Croqueta — origine et licences
+
+1) Créations originales La Croqueta (2026)
+   Toutes les musiques, jingles, génériques, ambiances (public, applaudissements, battements de cœur), buzzers,
+   gongs et la plupart des bruitages ont été composés et synthétisés spécialement pour le site (Python, synthèse
+   additive/FM, Karplus-Strong, réverbération), sans aucun échantillon extérieur. Aucun générique ni musique
+   d'émission télévisée existante n'a été repris.
+
+2) Bruitages Kenney (kenney.nl) — licence Creative Commons CC0 1.0 (domaine public, usage commercial autorisé,
+   attribution facultative). Packs : Interface Sounds, Impact Sounds, Digital Audio, Casino Audio, RPG Audio.
+   Sources vérifiées : pages kenney.nl / opengameart.org des packs (licence CC0) et fichiers LICENSE des archives.
+
+   Fichiers du site qui contiennent un son Kenney (seul ou mélangé à une création originale) :
+   - card-flip.mp3 : Casino Audio / cardSlide3.ogg
+   - card-flip2.mp3 : Casino Audio / cardSlide5.ogg
+   - card-place.mp3 : Casino Audio / cardPlace1.ogg
+   - coins.mp3 : RPG Audio / handleCoins.ogg
+   - fd-chop.mp3 : RPG Audio / chop.ogg
+   - fd-lose.mp3 : RPG Audio / metalPot3.ogg
+   - fd-miss.mp3 : RPG Audio / metalPot2.ogg
+   - fd-tile.mp3 : Casino Audio / cardPlace2.ogg
+   - imp-elim.mp3 : Impact Sounds / impactPunch_heavy_000.ogg
+   - imp-role.mp3 : Casino Audio / cardSlide6.ogg
+   - imp-vote.mp3 : Impact Sounds / impactWood_heavy_000.ogg
+   - jeo-pick.mp3 : Casino Audio / cardPlace3.ogg
+   - join.mp3 : Interface Sounds / maximize_008.ogg
+   - leave.mp3 : Interface Sounds / minimize_008.ogg
+   - points.mp3 : Casino Audio / chipLay1.ogg
+   - qz-bad.mp3 : Digital Audio / lowDown.ogg
+   - qz-buzz.mp3 : Digital Audio / zapThreeToneUp.ogg
+   - qz-combo.mp3 : Digital Audio / powerUp7.ogg
+   - qz-combo-big.mp3 : Digital Audio / powerUp11.ogg
+   - qz-ok.mp3 : Digital Audio / powerUp2.ogg
+   - qz-points.mp3 : Digital Audio / pepSound2.ogg
+   - ready.mp3 : Interface Sounds / confirmation_004.ogg
+   - rp-bad.mp3 : Interface Sounds / scratch_003.ogg
+   - ui-click.mp3 : Interface Sounds / select_002.ogg
+   - ui-click2.mp3 : Interface Sounds / select_001.ogg
+   - ui-close.mp3 : Interface Sounds / minimize_009.ogg
+   - ui-open.mp3 : Interface Sounds / maximize_009.ogg
+   - ui-select.mp3 : Interface Sounds / toggle_001.ogg
+   - ui-type.mp3 : Interface Sounds / tick_004.ogg
+
+   Tous les autres fichiers de ce dossier sont des créations originales.
