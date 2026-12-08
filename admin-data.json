@@ -29,13 +29,22 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "ecrans:festival-de-cannes~oscars": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 1,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 2,
+   "games": 3,
    "impWins": 2,
-   "caught": 1,
-   "lc": 1,
+   "caught": 2,
+   "lc": 2,
    "lcWin": 1
   }
  },
