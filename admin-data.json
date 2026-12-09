@@ -146,24 +146,33 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "jeux:clash-royale~clash-of-clans": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 15,
-   "impWins": 12,
+   "games": 16,
+   "impWins": 13,
    "caught": 10,
    "lc": 10,
    "lcWin": 7,
    "wins": {
     "inn": 0,
-    "imp": 3,
+    "imp": 4,
     "mw": 0
    }
   }
  },
  "stats": {
   "plays": {
-   "imposteur": 3
+   "imposteur": 5
   }
  }
 }
