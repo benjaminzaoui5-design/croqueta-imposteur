@@ -155,17 +155,26 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "metiers:pilote~copilote": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 16,
-   "impWins": 13,
-   "caught": 10,
-   "lc": 10,
-   "lcWin": 7,
+   "games": 17,
+   "impWins": 14,
+   "caught": 11,
+   "lc": 11,
+   "lcWin": 8,
    "wins": {
     "inn": 0,
-    "imp": 4,
+    "imp": 5,
     "mw": 0
    }
   }
