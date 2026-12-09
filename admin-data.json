@@ -137,24 +137,33 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "foot:crampons~protege-tibias": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 14,
-   "impWins": 11,
+   "games": 15,
+   "impWins": 12,
    "caught": 10,
    "lc": 10,
    "lcWin": 7,
    "wins": {
     "inn": 0,
-    "imp": 2,
+    "imp": 3,
     "mw": 0
    }
   }
  },
  "stats": {
   "plays": {
-   "imposteur": 2
+   "imposteur": 3
   }
  }
 }
