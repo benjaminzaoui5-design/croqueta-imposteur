@@ -119,19 +119,33 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "tech:iphone~android": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 12,
-   "impWins": 9,
-   "caught": 8,
-   "lc": 8,
-   "lcWin": 5
+   "games": 13,
+   "impWins": 10,
+   "caught": 9,
+   "lc": 9,
+   "lcWin": 6,
+   "wins": {
+    "inn": 0,
+    "imp": 1,
+    "mw": 0
+   }
   }
  },
  "stats": {
   "plays": {
-   "imposteur": 12
+   "imposteur": 1
   }
  }
 }
