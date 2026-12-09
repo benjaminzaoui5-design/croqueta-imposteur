@@ -128,24 +128,33 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "objets:fourchette~cuillere": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 13,
-   "impWins": 10,
-   "caught": 9,
-   "lc": 9,
-   "lcWin": 6,
+   "games": 14,
+   "impWins": 11,
+   "caught": 10,
+   "lc": 10,
+   "lcWin": 7,
    "wins": {
     "inn": 0,
-    "imp": 1,
+    "imp": 2,
     "mw": 0
    }
   }
  },
  "stats": {
   "plays": {
-   "imposteur": 1
+   "imposteur": 2
   }
  }
 }
