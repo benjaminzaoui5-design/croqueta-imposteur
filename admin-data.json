@@ -200,16 +200,25 @@
     "impWins": 0,
     "lc": 1,
     "lcWin": 0
+   },
+   "metiers:pompier~secouriste": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 1,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 21,
+   "games": 22,
    "impWins": 17,
-   "caught": 12,
-   "lc": 12,
+   "caught": 13,
+   "lc": 13,
    "lcWin": 8,
    "wins": {
-    "inn": 1,
+    "inn": 2,
     "imp": 8,
     "mw": 0
    }
@@ -217,7 +226,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 4
+   "imposteur": 5
   }
  }
 }
