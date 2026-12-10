@@ -209,24 +209,33 @@
     "impWins": 0,
     "lc": 1,
     "lcWin": 0
+   },
+   "foot:mourinho~guardiola": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 22,
-   "impWins": 17,
+   "games": 23,
+   "impWins": 18,
    "caught": 13,
    "lc": 13,
    "lcWin": 8,
    "wins": {
     "inn": 2,
-    "imp": 8,
+    "imp": 9,
     "mw": 0
    }
   }
  },
  "stats": {
   "plays": {
-   "imposteur": 5
+   "imposteur": 6
   }
  }
 }
