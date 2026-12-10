@@ -236,28 +236,37 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "gastro:raclette~fondue": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 25,
-   "impWins": 19,
-   "caught": 15,
-   "lc": 15,
-   "lcWin": 9,
+   "games": 26,
+   "impWins": 20,
+   "caught": 16,
+   "lc": 16,
+   "lcWin": 10,
    "wins": {
     "inn": 3,
-    "imp": 10,
+    "imp": 11,
     "mw": 0
    },
-   "mwGames": 1,
-   "mwPlayers": 1,
+   "mwGames": 2,
+   "mwPlayers": 2,
    "mwLc": 1,
    "mwLcWin": 0
   }
  },
  "stats": {
   "plays": {
-   "imposteur": 8
+   "imposteur": 9
   }
  }
 }
