@@ -218,16 +218,25 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "jeux:world-of-warcraft~final-fantasy": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 1,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 23,
+   "games": 24,
    "impWins": 18,
-   "caught": 13,
-   "lc": 13,
+   "caught": 14,
+   "lc": 14,
    "lcWin": 8,
    "wins": {
-    "inn": 2,
+    "inn": 3,
     "imp": 9,
     "mw": 0
    }
@@ -235,7 +244,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 6
+   "imposteur": 7
   }
  }
 }
