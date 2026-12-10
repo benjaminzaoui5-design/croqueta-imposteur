@@ -164,24 +164,33 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "sport:ski~snowboard": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 17,
-   "impWins": 14,
+   "games": 18,
+   "impWins": 15,
    "caught": 11,
    "lc": 11,
    "lcWin": 8,
    "wins": {
     "inn": 0,
-    "imp": 5,
+    "imp": 6,
     "mw": 0
    }
   }
  },
  "stats": {
   "plays": {
-   "imposteur": 6
+   "imposteur": 1
   }
  }
 }
