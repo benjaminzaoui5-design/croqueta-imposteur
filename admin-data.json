@@ -182,24 +182,33 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "musique:clip~live": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 19,
-   "impWins": 16,
+   "games": 20,
+   "impWins": 17,
    "caught": 11,
    "lc": 11,
    "lcWin": 8,
    "wins": {
     "inn": 0,
-    "imp": 7,
+    "imp": 8,
     "mw": 0
    }
   }
  },
  "stats": {
   "plays": {
-   "imposteur": 2
+   "imposteur": 3
   }
  }
 }
