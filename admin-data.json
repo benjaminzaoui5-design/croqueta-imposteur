@@ -191,16 +191,25 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "objets:reveil~montre": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 1,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 20,
+   "games": 21,
    "impWins": 17,
-   "caught": 11,
-   "lc": 11,
+   "caught": 12,
+   "lc": 12,
    "lcWin": 8,
    "wins": {
-    "inn": 0,
+    "inn": 1,
     "imp": 8,
     "mw": 0
    }
@@ -208,7 +217,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 3
+   "imposteur": 4
   }
  }
 }
