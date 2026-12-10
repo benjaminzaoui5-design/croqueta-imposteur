@@ -173,24 +173,33 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "sport:equitation~polo": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 18,
-   "impWins": 15,
+   "games": 19,
+   "impWins": 16,
    "caught": 11,
    "lc": 11,
    "lcWin": 8,
    "wins": {
     "inn": 0,
-    "imp": 6,
+    "imp": 7,
     "mw": 0
    }
   }
  },
  "stats": {
   "plays": {
-   "imposteur": 1
+   "imposteur": 2
   }
  }
 }
