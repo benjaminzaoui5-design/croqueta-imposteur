@@ -245,10 +245,19 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "ecrans:batman~superman": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 26,
+   "games": 27,
    "impWins": 20,
    "caught": 16,
    "lc": 16,
@@ -256,12 +265,13 @@
    "wins": {
     "inn": 3,
     "imp": 11,
-    "mw": 0
+    "mw": 1
    },
-   "mwGames": 2,
-   "mwPlayers": 2,
-   "mwLc": 1,
-   "mwLcWin": 0
+   "mwGames": 3,
+   "mwPlayers": 3,
+   "mwLc": 2,
+   "mwLcWin": 1,
+   "mwWins": 1
   }
  },
  "stats": {
