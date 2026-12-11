@@ -7,7 +7,16 @@
  },
  "extra": {},
  "boards": [],
- "lg": {},
+ "lg": {
+  "players": {},
+  "scores": [],
+  "langs": {},
+  "custom": [],
+  "clips": [],
+  "daily": {},
+  "banned": [],
+  "langStats": {}
+ },
  "qreports": [],
  "imp": {
   "over": {},
@@ -276,7 +285,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 10
+   "langue": 1
   }
  }
 }
