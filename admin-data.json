@@ -317,17 +317,26 @@
     "impWins": 0,
     "lc": 1,
     "lcWin": 0
+   },
+   "metiers:plombier~electricien": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 33,
-   "impWins": 23,
-   "caught": 21,
-   "lc": 21,
-   "lcWin": 12,
+   "games": 34,
+   "impWins": 24,
+   "caught": 22,
+   "lc": 22,
+   "lcWin": 13,
    "wins": {
     "inn": 6,
-    "imp": 14,
+    "imp": 15,
     "mw": 1
    },
    "mwGames": 3,
@@ -339,7 +348,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 6
+   "imposteur": 7
   }
  }
 }
