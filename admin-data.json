@@ -281,17 +281,26 @@
     "impWins": 0,
     "lc": 1,
     "lcWin": 0
+   },
+   "voyages:venise~amsterdam": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 29,
-   "impWins": 21,
-   "caught": 17,
-   "lc": 17,
-   "lcWin": 10,
+   "games": 30,
+   "impWins": 22,
+   "caught": 18,
+   "lc": 18,
+   "lcWin": 11,
    "wins": {
     "inn": 4,
-    "imp": 12,
+    "imp": 13,
     "mw": 1
    },
    "mwGames": 3,
@@ -303,7 +312,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 2
+   "imposteur": 3
   }
  }
 }
