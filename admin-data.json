@@ -338,7 +338,7 @@
    },
    "foot:real-madrid~fc-barcelone": {
     "loin": 0,
-    "ok": 0,
+    "ok": 1,
     "proche": 0,
     "games": 1,
     "impWins": 1,
@@ -366,7 +366,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 9
+   "imposteur": 10
   }
  }
 }
