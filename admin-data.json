@@ -326,17 +326,26 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "objets:aspirateur~balai": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 34,
-   "impWins": 24,
+   "games": 35,
+   "impWins": 25,
    "caught": 22,
    "lc": 22,
    "lcWin": 13,
    "wins": {
     "inn": 6,
-    "imp": 15,
+    "imp": 16,
     "mw": 1
    },
    "mwGames": 3,
@@ -348,7 +357,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 7
+   "imposteur": 8
   }
  }
 }
