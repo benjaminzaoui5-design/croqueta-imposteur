@@ -263,17 +263,26 @@
     "impWins": 0,
     "lc": 0,
     "lcWin": 0
+   },
+   "metiers:caissier~vendeur": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 27,
-   "impWins": 20,
+   "games": 28,
+   "impWins": 21,
    "caught": 16,
    "lc": 16,
    "lcWin": 10,
    "wins": {
     "inn": 3,
-    "imp": 11,
+    "imp": 12,
     "mw": 1
    },
    "mwGames": 3,
@@ -285,7 +294,7 @@
  },
  "stats": {
   "plays": {
-   "langue": 1
+   "imposteur": 1
   }
  }
 }
