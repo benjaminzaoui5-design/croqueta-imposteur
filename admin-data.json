@@ -290,16 +290,25 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "sport:formule-1~karting": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 1,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 30,
+   "games": 31,
    "impWins": 22,
-   "caught": 18,
-   "lc": 18,
+   "caught": 19,
+   "lc": 19,
    "lcWin": 11,
    "wins": {
-    "inn": 4,
+    "inn": 5,
     "imp": 13,
     "mw": 1
    },
@@ -312,7 +321,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 3
+   "imposteur": 4
   }
  }
 }
