@@ -272,16 +272,25 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "tech:facebook~twitter": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 1,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 28,
+   "games": 29,
    "impWins": 21,
-   "caught": 16,
-   "lc": 16,
+   "caught": 17,
+   "lc": 17,
    "lcWin": 10,
    "wins": {
-    "inn": 3,
+    "inn": 4,
     "imp": 12,
     "mw": 1
    },
@@ -294,7 +303,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 1
+   "imposteur": 2
   }
  }
 }
