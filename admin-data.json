@@ -335,17 +335,26 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "foot:real-madrid~fc-barcelone": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 35,
-   "impWins": 25,
+   "games": 36,
+   "impWins": 26,
    "caught": 22,
    "lc": 22,
    "lcWin": 13,
    "wins": {
     "inn": 6,
-    "imp": 16,
+    "imp": 17,
     "mw": 1
    },
    "mwGames": 3,
@@ -357,7 +366,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 8
+   "imposteur": 9
   }
  }
 }
