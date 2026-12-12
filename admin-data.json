@@ -299,17 +299,26 @@
     "impWins": 0,
     "lc": 1,
     "lcWin": 0
+   },
+   "animaux:hippopotame~rhinoceros": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 31,
-   "impWins": 22,
-   "caught": 19,
-   "lc": 19,
-   "lcWin": 11,
+   "games": 32,
+   "impWins": 23,
+   "caught": 20,
+   "lc": 20,
+   "lcWin": 12,
    "wins": {
     "inn": 5,
-    "imp": 13,
+    "imp": 14,
     "mw": 1
    },
    "mwGames": 3,
@@ -321,7 +330,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 4
+   "imposteur": 5
   }
  }
 }
