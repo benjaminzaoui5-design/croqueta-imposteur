@@ -311,7 +311,7 @@
    },
    "objets:scotch~colle": {
     "loin": 0,
-    "ok": 0,
+    "ok": 1,
     "proche": 0,
     "games": 1,
     "impWins": 0,
