@@ -142,8 +142,8 @@
     "loin": 0,
     "ok": 0,
     "proche": 0,
-    "games": 1,
-    "impWins": 1,
+    "games": 2,
+    "impWins": 2,
     "lc": 1,
     "lcWin": 1
    },
@@ -347,14 +347,14 @@
    }
   },
   "tot": {
-   "games": 36,
-   "impWins": 26,
+   "games": 37,
+   "impWins": 27,
    "caught": 22,
    "lc": 22,
    "lcWin": 13,
    "wins": {
     "inn": 6,
-    "imp": 17,
+    "imp": 18,
     "mw": 1
    },
    "mwGames": 3,
