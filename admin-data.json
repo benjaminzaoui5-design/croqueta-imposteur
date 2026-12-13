@@ -362,17 +362,26 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "voyages:zoo~aquarium": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 39,
-   "impWins": 29,
-   "caught": 22,
-   "lc": 22,
-   "lcWin": 13,
+   "games": 40,
+   "impWins": 30,
+   "caught": 23,
+   "lc": 23,
+   "lcWin": 14,
    "wins": {
     "inn": 6,
-    "imp": 20,
+    "imp": 21,
     "mw": 1
    },
    "mwGames": 3,
@@ -384,7 +393,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 2
+   "imposteur": 1
   }
  }
 }
