@@ -371,16 +371,25 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "metiers:footballeur~basketteur": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 1,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 40,
+   "games": 41,
    "impWins": 30,
-   "caught": 23,
-   "lc": 23,
+   "caught": 24,
+   "lc": 24,
    "lcWin": 14,
    "wins": {
-    "inn": 6,
+    "inn": 7,
     "imp": 21,
     "mw": 1
    },
@@ -393,7 +402,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 1
+   "imposteur": 2
   }
  }
 }
