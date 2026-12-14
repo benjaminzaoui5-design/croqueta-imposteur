@@ -380,16 +380,25 @@
     "impWins": 0,
     "lc": 1,
     "lcWin": 0
+   },
+   "musique:batterie~percussions": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 1,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 41,
+   "games": 42,
    "impWins": 30,
-   "caught": 24,
-   "lc": 24,
+   "caught": 25,
+   "lc": 25,
    "lcWin": 14,
    "wins": {
-    "inn": 7,
+    "inn": 8,
     "imp": 21,
     "mw": 1
    },
@@ -402,7 +411,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 2
+   "imposteur": 1
   }
  }
 }
