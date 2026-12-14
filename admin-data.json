@@ -407,17 +407,26 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "marques:playstation~xbox": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 44,
-   "impWins": 31,
-   "caught": 26,
-   "lc": 26,
-   "lcWin": 14,
+   "games": 45,
+   "impWins": 32,
+   "caught": 27,
+   "lc": 27,
+   "lcWin": 15,
    "wins": {
     "inn": 9,
-    "imp": 22,
+    "imp": 23,
     "mw": 1
    },
    "mwGames": 3,
@@ -429,7 +438,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 3
+   "imposteur": 4
   }
  }
 }
