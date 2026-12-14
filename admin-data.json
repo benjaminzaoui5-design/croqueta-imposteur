@@ -389,16 +389,25 @@
     "impWins": 0,
     "lc": 1,
     "lcWin": 0
+   },
+   "animaux:gorille~chimpanze": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 1,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 42,
+   "games": 43,
    "impWins": 30,
-   "caught": 25,
-   "lc": 25,
+   "caught": 26,
+   "lc": 26,
    "lcWin": 14,
    "wins": {
-    "inn": 8,
+    "inn": 9,
     "imp": 21,
     "mw": 1
    },
@@ -411,7 +420,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 1
+   "imposteur": 2
   }
  }
 }
