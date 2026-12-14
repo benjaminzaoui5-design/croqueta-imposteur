@@ -398,17 +398,26 @@
     "impWins": 0,
     "lc": 1,
     "lcWin": 0
+   },
+   "foot:ballon-d-or~the-best": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 43,
-   "impWins": 30,
+   "games": 44,
+   "impWins": 31,
    "caught": 26,
    "lc": 26,
    "lcWin": 14,
    "wins": {
     "inn": 9,
-    "imp": 21,
+    "imp": 22,
     "mw": 1
    },
    "mwGames": 3,
@@ -420,7 +429,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 2
+   "imposteur": 3
   }
  }
 }
