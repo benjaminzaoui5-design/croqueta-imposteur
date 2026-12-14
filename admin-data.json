@@ -416,16 +416,25 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "objets:tongs~sandales": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 1,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 45,
+   "games": 46,
    "impWins": 32,
-   "caught": 27,
-   "lc": 27,
+   "caught": 28,
+   "lc": 28,
    "lcWin": 15,
    "wins": {
-    "inn": 9,
+    "inn": 10,
     "imp": 23,
     "mw": 1
    },
@@ -438,7 +447,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 4
+   "imposteur": 5
   }
  }
 }
