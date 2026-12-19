@@ -223,8 +223,8 @@
     "loin": 0,
     "ok": 0,
     "proche": 0,
-    "games": 1,
-    "impWins": 1,
+    "games": 2,
+    "impWins": 2,
     "lc": 0,
     "lcWin": 0
    },
@@ -428,14 +428,14 @@
    }
   },
   "tot": {
-   "games": 46,
-   "impWins": 32,
+   "games": 47,
+   "impWins": 33,
    "caught": 28,
    "lc": 28,
    "lcWin": 15,
    "wins": {
     "inn": 10,
-    "imp": 23,
+    "imp": 24,
     "mw": 1
    },
    "mwGames": 3,
@@ -447,7 +447,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 5
+   "imposteur": 1
   }
  }
 }
