@@ -425,16 +425,25 @@
     "impWins": 0,
     "lc": 1,
     "lcWin": 0
+   },
+   "ecrans:thanos~dark-vador": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 1,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 47,
+   "games": 48,
    "impWins": 33,
-   "caught": 28,
-   "lc": 28,
+   "caught": 29,
+   "lc": 29,
    "lcWin": 15,
    "wins": {
-    "inn": 10,
+    "inn": 11,
     "imp": 24,
     "mw": 1
    },
@@ -447,7 +456,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 1
+   "imposteur": 2
   }
  }
 }
