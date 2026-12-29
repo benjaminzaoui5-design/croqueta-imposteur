@@ -470,17 +470,26 @@
     "impWins": 0,
     "lc": 1,
     "lcWin": 0
+   },
+   "gastro:cafe~cappuccino": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 52,
-   "impWins": 36,
-   "caught": 31,
-   "lc": 31,
-   "lcWin": 16,
+   "games": 53,
+   "impWins": 37,
+   "caught": 32,
+   "lc": 32,
+   "lcWin": 17,
    "wins": {
     "inn": 12,
-    "imp": 27,
+    "imp": 28,
     "mw": 1
    },
    "mwGames": 3,
@@ -492,7 +501,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 4
+   "imposteur": 5
   }
  }
 }
