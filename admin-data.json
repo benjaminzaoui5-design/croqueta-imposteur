@@ -479,17 +479,26 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "voyages:lyon~bordeaux": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 53,
-   "impWins": 37,
+   "games": 54,
+   "impWins": 38,
    "caught": 32,
    "lc": 32,
    "lcWin": 17,
    "wins": {
     "inn": 12,
-    "imp": 28,
+    "imp": 29,
     "mw": 1
    },
    "mwGames": 3,
@@ -501,7 +510,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 5
+   "imposteur": 6
   }
  }
 }
