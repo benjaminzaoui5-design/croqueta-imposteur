@@ -515,16 +515,25 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "objets:oreiller~coussin": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 1,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 57,
+   "games": 58,
    "impWins": 41,
-   "caught": 33,
-   "lc": 33,
+   "caught": 34,
+   "lc": 34,
    "lcWin": 18,
    "wins": {
-    "inn": 12,
+    "inn": 13,
     "imp": 32,
     "mw": 1
    },
@@ -537,7 +546,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 10
+   "imposteur": 11
   }
  }
 }
