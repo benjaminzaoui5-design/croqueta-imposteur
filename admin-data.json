@@ -452,17 +452,26 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "foot:pele~maradona": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 50,
-   "impWins": 35,
-   "caught": 29,
-   "lc": 29,
-   "lcWin": 15,
+   "games": 51,
+   "impWins": 36,
+   "caught": 30,
+   "lc": 30,
+   "lcWin": 16,
    "wins": {
     "inn": 11,
-    "imp": 26,
+    "imp": 27,
     "mw": 1
    },
    "mwGames": 3,
@@ -474,7 +483,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 2
+   "imposteur": 3
   }
  }
 }
