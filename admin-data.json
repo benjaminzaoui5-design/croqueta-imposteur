@@ -488,17 +488,26 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "metiers:ministre~depute": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 54,
-   "impWins": 38,
-   "caught": 32,
-   "lc": 32,
-   "lcWin": 17,
+   "games": 55,
+   "impWins": 39,
+   "caught": 33,
+   "lc": 33,
+   "lcWin": 18,
    "wins": {
     "inn": 12,
-    "imp": 29,
+    "imp": 30,
     "mw": 1
    },
    "mwGames": 3,
@@ -510,7 +519,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 6
+   "imposteur": 8
   }
  }
 }
