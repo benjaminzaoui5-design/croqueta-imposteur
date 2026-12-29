@@ -524,17 +524,26 @@
     "impWins": 0,
     "lc": 1,
     "lcWin": 0
+   },
+   "perso:omar-sy~jamel-debbouze": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 58,
-   "impWins": 41,
-   "caught": 34,
-   "lc": 34,
-   "lcWin": 18,
+   "games": 59,
+   "impWins": 42,
+   "caught": 35,
+   "lc": 35,
+   "lcWin": 19,
    "wins": {
     "inn": 13,
-    "imp": 32,
+    "imp": 33,
     "mw": 1
    },
    "mwGames": 3,
@@ -546,7 +555,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 11
+   "imposteur": 12
   }
  }
 }
