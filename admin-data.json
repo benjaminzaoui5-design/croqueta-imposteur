@@ -506,17 +506,26 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "voyages:riviere~fleuve": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 56,
-   "impWins": 40,
+   "games": 57,
+   "impWins": 41,
    "caught": 33,
    "lc": 33,
    "lcWin": 18,
    "wins": {
     "inn": 12,
-    "imp": 31,
+    "imp": 32,
     "mw": 1
    },
    "mwGames": 3,
