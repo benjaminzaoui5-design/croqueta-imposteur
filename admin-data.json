@@ -533,17 +533,26 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "marques:lego~playmobil": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 1,
+    "lcWin": 1
    }
   },
   "tot": {
-   "games": 59,
-   "impWins": 42,
-   "caught": 35,
-   "lc": 35,
-   "lcWin": 19,
+   "games": 60,
+   "impWins": 43,
+   "caught": 36,
+   "lc": 36,
+   "lcWin": 20,
    "wins": {
     "inn": 13,
-    "imp": 33,
+    "imp": 34,
     "mw": 1
    },
    "mwGames": 3,
@@ -555,7 +564,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 12
+   "imposteur": 13
   }
  }
 }
