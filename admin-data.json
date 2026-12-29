@@ -434,17 +434,26 @@
     "impWins": 0,
     "lc": 1,
     "lcWin": 0
+   },
+   "sport:tir-a-l-arc~flechettes": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 48,
-   "impWins": 33,
+   "games": 49,
+   "impWins": 34,
    "caught": 29,
    "lc": 29,
    "lcWin": 15,
    "wins": {
     "inn": 11,
-    "imp": 24,
+    "imp": 25,
     "mw": 1
    },
    "mwGames": 3,
@@ -456,7 +465,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 2
+   "imposteur": 1
   }
  }
 }
