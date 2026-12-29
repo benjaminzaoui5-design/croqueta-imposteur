@@ -443,17 +443,26 @@
     "impWins": 1,
     "lc": 0,
     "lcWin": 0
+   },
+   "ecrans:naruto~one-piece": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 1,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 49,
-   "impWins": 34,
+   "games": 50,
+   "impWins": 35,
    "caught": 29,
    "lc": 29,
    "lcWin": 15,
    "wins": {
     "inn": 11,
-    "imp": 25,
+    "imp": 26,
     "mw": 1
    },
    "mwGames": 3,
@@ -465,7 +474,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 1
+   "imposteur": 2
   }
  }
 }
