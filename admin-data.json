@@ -461,16 +461,25 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "jeux:manette~clavier-souris": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 1,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 51,
+   "games": 52,
    "impWins": 36,
-   "caught": 30,
-   "lc": 30,
+   "caught": 31,
+   "lc": 31,
    "lcWin": 16,
    "wins": {
-    "inn": 11,
+    "inn": 12,
     "imp": 27,
     "mw": 1
    },
