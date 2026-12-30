@@ -542,16 +542,25 @@
     "impWins": 1,
     "lc": 1,
     "lcWin": 1
+   },
+   "perso:brad-pitt~leonardo-dicaprio": {
+    "loin": 0,
+    "ok": 0,
+    "proche": 0,
+    "games": 1,
+    "impWins": 0,
+    "lc": 0,
+    "lcWin": 0
    }
   },
   "tot": {
-   "games": 60,
+   "games": 61,
    "impWins": 43,
-   "caught": 36,
+   "caught": 37,
    "lc": 36,
    "lcWin": 20,
    "wins": {
-    "inn": 13,
+    "inn": 14,
     "imp": 34,
     "mw": 1
    },
@@ -564,7 +573,7 @@
  },
  "stats": {
   "plays": {
-   "imposteur": 13
+   "imposteur": 1
   }
  }
 }
